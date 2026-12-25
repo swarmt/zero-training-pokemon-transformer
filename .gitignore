@@ -3,7 +3,10 @@ roms/
 *.gb
 *.gbc
 *.gba
-states/*.state
+*.sav
+*.ram
+states/
+*.state
 
 # Python & environments
 .venv/

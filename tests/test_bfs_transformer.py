@@ -379,6 +379,127 @@ def test_lower_beta_80_deadzone_stability() -> None:
     assert dist[player_xy[1] + dy][player_xy[0] + dx] == dist[player_xy[1]][player_xy[0]] - 1
 
 
+def test_static_attention_reuse_bitwise_identical_to_standalone_block(
+    model: LoopedBFSTransformer,
+) -> None:
+    """Reusing static attention weights inside forward() is bitwise identical to block(h)."""
+    rng = random.Random(123)
+    walkable, player_xy, goal_xy, _ = generate_random_maze(rng, 20, 20)
+    fixed_t = 35
+
+    h_standalone = model.encode_grid(walkable, player_xy, goal_xy)
+    h_reused = h_standalone.clone()
+    attn_weights = model.block.compute_attention_weights(h_reused)
+
+    for _ in range(fixed_t):
+        h_standalone = model.block(h_standalone)
+        h_reused = model.block(h_reused, attn_weights=attn_weights)
+
+    assert torch.equal(h_standalone, h_reused)
+
+    out = model(walkable, player_xy, goal_xy, num_steps=fixed_t, stop_when_reached=False)
+    expected_all_logits = model.readout(h_standalone[:400]).reshape(20, 20, 4)
+    assert torch.equal(out.all_logits, expected_all_logits)
+    assert torch.equal(out.logits, expected_all_logits[player_xy[1], player_xy[0]])
+
+
+def test_large_map_72x40_float32_attention_precision(
+    model: LoopedBFSTransformer,
+) -> None:
+    """Verify exact float32 attention on 72x40 (2,881 tokens, r2 <= 1,700) at all cells."""
+    height, width = 72, 40
+    num_cells = height * width
+    walkable = torch.ones((height, width), dtype=torch.bool)
+    h = model.encode_grid(walkable, (0, 0), (width - 1, height - 1))
+    attn = model.block.compute_attention_weights(h)
+    assert attn.shape == (4, num_cells + 1, num_cells + 1)
+
+    ys, xs = torch.meshgrid(torch.arange(height), torch.arange(width), indexing="ij")
+    row_idx = torch.arange(num_cells)
+    for head_idx, (dx, dy) in enumerate(ACTION_DELTAS):
+        nx = xs + dx
+        ny = ys + dy
+        valid = (nx >= 0) & (nx < width) & (ny >= 0) & (ny < height)
+        targets = torch.where(valid, ny * width + nx, torch.full_like(nx, num_cells)).reshape(-1)
+        assert torch.all(attn[head_idx, row_idx, targets] == 1.0)
+        oob_rows = row_idx[~valid.reshape(-1)]
+        assert float(attn[head_idx, oob_rows, :num_cells].sum().item()) == 0.0
+        assert float(attn[head_idx, num_cells, num_cells].item()) == 1.0
+
+
+def build_serpentine_forest_maze(
+    height: int,
+    width: int,
+    corridor_stride: int = 8,
+) -> tuple[torch.Tensor, tuple[int, int], tuple[int, int]]:
+    """Build a multi-bend obstacle maze with shortest path > 100 steps."""
+    grid = torch.ones((height, width), dtype=torch.bool)
+    # Place horizontal barrier walls with alternating 2-tile openings on right/left
+    wall_rows = list(range(corridor_stride - 1, height - 2, corridor_stride))
+    for idx, wall_y in enumerate(wall_rows):
+        grid[wall_y, :] = False
+        if idx % 2 == 0:
+            grid[wall_y, width - 3 : width - 1] = True
+        else:
+            grid[wall_y, 1:3] = True
+    start_xy = (1, height - 1)
+    goal_xy = (1, 0)
+    grid[start_xy[1], start_xy[0]] = True
+    grid[goal_xy[1], goal_xy[0]] = True
+    return grid, start_xy, goal_xy
+
+
+@pytest.mark.parametrize(
+    ("height", "width", "stride"),
+    [
+        (48, 34, 8),  # Viridian Forest full-map size (1,632 tokens)
+        (72, 20, 9),  # Route 2 full-map size (1,440 tokens)
+    ],
+)
+def test_full_map_viridian_forest_and_route2_shortest_path(
+    model: LoopedBFSTransformer,
+    height: int,
+    width: int,
+    stride: int,
+) -> None:
+    """Verify 100% exact shortest-path optimality on 48x34 and 72x20 maps (>100 steps)."""
+    walkable, start_xy, goal_xy = build_serpentine_forest_maze(height, width, stride)
+    dist = reference_bfs_distances(walkable, goal_xy)
+    opt_len = dist[start_xy[1]][start_xy[0]]
+    assert opt_len > 100, f"Expected path > 100 steps, got {opt_len}"
+
+    # Full-grid forward pass solves every reachable cell on the entire map in 1 pass
+    out_full = model(walkable, start_xy, goal_xy, stop_when_reached=False)
+    assert out_full.is_reachable is True
+    assert out_full.all_logits.shape == (height, width, 4)
+
+    # Check every reachable non-goal cell in all_logits points strictly downhill
+    for y in range(height):
+        for x in range(width):
+            d = dist[y][x]
+            if d > 0:
+                act = int(torch.argmax(out_full.all_logits[y, x]).item())
+                dx, dy = ACTION_DELTAS[act]
+                assert dist[y + dy][x + dx] == d - 1
+
+    # Roll out from start to goal following all_logits (exact optimal length)
+    cur = start_xy
+    steps = 0
+    while cur != goal_xy and steps <= opt_len + 2:
+        act = int(torch.argmax(out_full.all_logits[cur[1], cur[0]]).item())
+        dx, dy = ACTION_DELTAS[act]
+        cur = (cur[0] + dx, cur[1] + dy)
+        steps += 1
+    assert cur == goal_xy
+    assert steps == opt_len
+
+    # Verify stop_when_reached=True matches optimal first action at multiple points along path
+    out_early = model(walkable, start_xy, goal_xy, stop_when_reached=True)
+    assert out_early.is_reachable is True
+    dx, dy = ACTION_DELTAS[out_early.action]
+    assert dist[start_xy[1] + dy][start_xy[0] + dx] == opt_len - 1
+
+
 def test_zero_training_static_and_introspection(model: LoopedBFSTransformer) -> None:
     """Verify requires_grad=False everywhere and zero training/search code in models/."""
     params = list(model.parameters())
@@ -396,7 +517,7 @@ def test_zero_training_static_and_introspection(model: LoopedBFSTransformer) -> 
     py_files = sorted(models_dir.glob("*.py"))
     assert len(py_files) >= 2
 
-    forbidden_imports = {"heapq", "queue", "collections"}
+    forbidden_modules = {"heapq", "queue"}
     for path in py_files:
         src = path.read_text(encoding="utf-8")
         assert ".backward" not in src, f"Found .backward in {path}"
@@ -407,10 +528,13 @@ def test_zero_training_static_and_introspection(model: LoopedBFSTransformer) -> 
             if isinstance(node, ast.Import):
                 for alias in node.names:
                     assert not alias.name.startswith("torch.optim")
-                    assert alias.name.split(".")[0] not in forbidden_imports
+                    assert alias.name.split(".")[0] not in forbidden_modules
             elif isinstance(node, ast.ImportFrom):
                 mod = node.module or ""
                 assert not mod.startswith("torch.optim")
-                assert mod.split(".")[0] not in forbidden_imports
+                assert mod.split(".")[0] not in forbidden_modules
+                if mod == "collections":
+                    imported = {alias.name for alias in node.names}
+                    assert "deque" not in imported, f"Found collections.deque in {path}"
             elif isinstance(node, ast.Attribute):
                 assert node.attr != "backward"

@@ -6,8 +6,10 @@ import json
 import threading
 import time
 from collections import deque
+from collections.abc import Callable
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -166,6 +168,60 @@ _VIEWER_HTML = """<!DOCTYPE html>
       background: #222933;
     }
 
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .btn-primary {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.22);
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 58px;
+      z-index: 50;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(22, 27, 34, 0.95);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      max-width: min(460px, calc(100vw - 36px));
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.ok {
+      border-color: rgba(52, 211, 153, 0.55);
+      color: var(--ok);
+    }
+
+    .toast.err {
+      border-color: rgba(248, 113, 113, 0.55);
+      color: var(--err);
+    }
+
     .stage {
       flex: 1 1 auto;
       min-height: 0;
@@ -260,6 +316,7 @@ _VIEWER_HTML = """<!DOCTYPE html>
       </div>
       <div class="actions">
         <button id="reconnect-btn" class="btn" type="button">Reconnect</button>
+        <button id="checkpoint-btn" class="btn btn-primary" type="button" title="Save emulator .state checkpoint (Shortcut: S)">Save .state (S)</button>
         <a id="snapshot-btn" class="btn" href="/frame.jpg" download="snapshot.jpg" target="_blank" rel="noopener">Snapshot</a>
       </div>
     </header>
@@ -277,6 +334,8 @@ _VIEWER_HTML = """<!DOCTYPE html>
     </footer>
   </div>
 
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
   <script>
     const img = document.getElementById("stream-img");
     const placeholder = document.getElementById("placeholder");
@@ -287,8 +346,47 @@ _VIEWER_HTML = """<!DOCTYPE html>
     const statClients = document.getElementById("stat-clients");
     const customTelemetry = document.getElementById("custom-telemetry");
     const reconnectBtn = document.getElementById("reconnect-btn");
+    const checkpointBtn = document.getElementById("checkpoint-btn");
+    const toast = document.getElementById("toast");
 
     let reconnectTimer = null;
+    let toastTimer = null;
+    let checkpointInFlight = false;
+
+    function showToast(message, kind = "ok") {
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+        toastTimer = null;
+      }
+      toast.textContent = message;
+      toast.className = "toast show " + kind;
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 3000);
+    }
+
+    async function triggerCheckpoint() {
+      if (checkpointInFlight) return;
+      checkpointInFlight = true;
+      checkpointBtn.disabled = true;
+      try {
+        const res = await fetch("/checkpoint", { method: "POST" });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
+          const savedPath = String(data.path || "checkpoint.state");
+          const filename = savedPath.split(/[\\/]/).pop() || savedPath;
+          showToast("Saved checkpoint: " + filename, "ok");
+        } else {
+          const msg = data.error || ("Checkpoint failed (HTTP " + res.status + ")");
+          showToast(msg, "err");
+        }
+      } catch (err) {
+        showToast("Checkpoint request failed", "err");
+      } finally {
+        checkpointInFlight = false;
+        checkpointBtn.disabled = false;
+      }
+    }
 
     function setBadge(state, label) {
       badge.className = "badge " + state;
@@ -317,6 +415,24 @@ _VIEWER_HTML = """<!DOCTYPE html>
     });
 
     reconnectBtn.addEventListener("click", reconnectStream);
+    checkpointBtn.addEventListener("click", triggerCheckpoint);
+
+    window.addEventListener("keydown", (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (event.key === "s" || event.key === "S") {
+        event.preventDefault();
+        triggerCheckpoint();
+      }
+    });
 
     function formatValue(val) {
       if (val === null || val === undefined) return "-";
@@ -442,6 +558,56 @@ class _LiveStreamRequestHandler(BaseHTTPRequestHandler):
                 b"404 Not Found\n",
             )
 
+    def do_POST(self) -> None:
+        path = urlsplit(self.path).path
+        # Drain any small request body cleanly so HTTP/1.1 clients don't hit reset.
+        content_length_hdr = self.headers.get("Content-Length")
+        if content_length_hdr:
+            try:
+                content_length = max(0, int(content_length_hdr))
+                if content_length > 0:
+                    self.rfile.read(min(content_length, 65536))
+            except (ValueError, *_DISCONNECT_ERRORS):
+                pass
+
+        if path == "/checkpoint":
+            self._handle_checkpoint()
+        else:
+            self._send_json(
+                HTTPStatus.NOT_FOUND,
+                {"ok": False, "error": "404 Not Found"},
+            )
+
+    def _send_json(self, status: HTTPStatus, payload: dict[str, Any]) -> None:
+        body = json.dumps(payload, default=_json_default).encode("utf-8")
+        self._send_bytes(status, "application/json; charset=utf-8", body)
+
+    def _handle_checkpoint(self) -> None:
+        stream = self.server.stream_server
+        callback = stream.on_checkpoint
+        if callback is None:
+            self._send_json(
+                HTTPStatus.NOT_IMPLEMENTED,
+                {"ok": False, "error": "Checkpoint callback not configured"},
+            )
+            return
+
+        try:
+            with stream._checkpoint_lock:
+                saved = callback()
+        except Exception as exc:
+            self._send_json(
+                HTTPStatus.INTERNAL_SERVER_ERROR,
+                {"ok": False, "error": str(exc)},
+            )
+            return
+
+        saved_path = str(saved) if saved is not None else ""
+        self._send_json(
+            HTTPStatus.OK,
+            {"ok": True, "path": saved_path},
+        )
+
     def _send_bytes(
         self,
         status: HTTPStatus,
@@ -547,6 +713,7 @@ class LiveStreamServer:
         port: int = 8080,
         jpeg_quality: int = 85,
         max_fps: float = 30.0,
+        on_checkpoint: Callable[[], str | Path | None] | None = None,
     ) -> None:
         if not 1 <= int(jpeg_quality) <= 100:
             raise ValueError(f"jpeg_quality must be in [1, 100], got {jpeg_quality}")
@@ -558,8 +725,10 @@ class LiveStreamServer:
         self.port = int(port)
         self.jpeg_quality = int(jpeg_quality)
         self.max_fps = float(max_fps)
+        self.on_checkpoint = on_checkpoint
 
         self._condition = threading.Condition()
+        self._checkpoint_lock = threading.Lock()
         self._latest_jpeg: bytes | None = None
         self._frame_seq: int = 0
         self._telemetry: dict[str, Any] = {}

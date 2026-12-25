@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -10,6 +11,8 @@ import cv2
 import imageio
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+
+logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # Color Palette (GitHub Dark / Technical Showcase HUD)
@@ -155,6 +158,8 @@ class VizFrameData:
     world_goal_xy: tuple[int, int] | None = None
     badges: int = 0
     step_index: int = 0
+    action_labels: tuple[str, ...] | None = None
+    quest_label: str = ""
 
 
 # ---------------------------------------------------------------------------
@@ -183,8 +188,11 @@ class SplitScreenVisualizer:
 
         self._writer: Any = None
         self._writer_kind: str | None = None  # "imageio" or "cv2"
+        self.video_backend: str | None = None  # "ffmpeg", "opencv", or None
         self._window_name = "Zero-Training Looped Transformer // Pokemon Red"
         self._window_opened = False
+        self._window_failed = False
+        self._pending_key: str | None = None
 
         # Resolve font paths once
         sans_bold = _find_font_path(_SANS_BOLD_CANDIDATES)
@@ -206,8 +214,13 @@ class SplitScreenVisualizer:
             "legend": _load_font(sans_reg, int(12 * self._s)),
             "cbar": _load_font(mono_reg, int(11 * self._s)),
             "bar_label": _load_font(sans_bold, int(14 * self._s)),
+            "bar_label_sm": _load_font(sans_bold, int(13 * self._s)),
             "bar_arrow": _load_font(symbol_font, int(14 * self._s)),
             "bar_val": _load_font(mono_bold, int(15 * self._s)),
+            "bar_val_sm": _load_font(mono_bold, int(14 * self._s)),
+            "bar_slot": _load_font(mono_bold, int(11 * self._s)),
+            "quest_badge": _load_font(sans_bold, int(11 * self._s)),
+            "quest_text": _load_font(sans_bold, int(14 * self._s)),
             "marker": _load_font(sans_bold, int(15 * self._s)),
         }
         self._marker_font_path = sans_bold
@@ -240,7 +253,7 @@ class SplitScreenVisualizer:
         self._right_card = (self._rx(972), self._ry(112), self._rx(1892), self._ry(1060))
 
         # Game Boy viewport (exact 800x720 = 5x 160x144 at 1080p)
-        self._gb_box = (self._rx(88), self._ry(174), self._rx(888), self._ry(894))
+        self._gb_box = (self._rx(88), self._ry(162), self._rx(888), self._ry(882))
         self._gb_bezel = (
             self._gb_box[0] - self._rs(10),
             self._gb_box[1] - self._rs(10),
@@ -248,16 +261,16 @@ class SplitScreenVisualizer:
             self._gb_box[3] + self._rs(10),
         )
 
-        # Left telemetry footer
-        self._footer_rect = (self._rx(52), self._ry(922), self._rx(924), self._ry(1038))
+        # Left telemetry footer (bottom aligned with right readout card at y=1044)
+        self._footer_rect = (self._rx(52), self._ry(906), self._rx(924), self._ry(1044))
 
         # Right BFS wave area + vertical colorbar + legend
-        self._grid_area = (self._rx(996), self._ry(170), self._rx(1808), self._ry(824))
-        self._cbar_rect = (self._rx(1826), self._ry(198), self._rx(1844), self._ry(796))
-        self._legend_y = self._ry(834)
+        self._grid_area = (self._rx(996), self._ry(166), self._rx(1808), self._ry(818))
+        self._cbar_rect = (self._rx(1826), self._ry(194), self._rx(1844), self._ry(790))
+        self._legend_y = self._ry(828)
 
-        # Right Readout Head panel
-        self._readout_rect = (self._rx(996), self._ry(864), self._rx(1868), self._ry(1038))
+        # Right Readout Head panel (188px tall to cleanly fit 4 or 5+ bars)
+        self._readout_rect = (self._rx(996), self._ry(856), self._rx(1868), self._ry(1044))
 
         # Dynamic ROI rects for fast PIL overlay compositing
         self._header_dyn_rect = (self._rx(810), self._ry(22), self._rx(1888), self._ry(90))
@@ -312,7 +325,7 @@ class SplitScreenVisualizer:
             width=bw,
         )
         lx0, ly0, lx1, ly1 = self._left_card
-        sub_y = ly0 + self._rs(30)
+        sub_y = ly0 + self._rs(25)
         # Live indicator dot (drawn anti-aliased on final numpy array below)
         dot_cx = lx0 + self._rs(30)
         self._left_dot_pos = (dot_cx, sub_y)
@@ -340,7 +353,7 @@ class SplitScreenVisualizer:
             width=bw,
         )
 
-        # Left Telemetry Footer Card
+        # Left Telemetry Footer Card (columns & optional objective strip rendered dynamically)
         draw.rounded_rectangle(
             self._footer_rect,
             radius=rad_inner,
@@ -348,28 +361,12 @@ class SplitScreenVisualizer:
             outline=BORDER_DIM,
             width=bw,
         )
-        # Subtle vertical dividers inside footer
-        fx0, fy0, fx1, fy1 = self._footer_rect
+        fx0, _, fx1, _ = self._footer_rect
         fw = fx1 - fx0
         col_fracs = (0.0, 0.32, 0.51, 0.70, 0.84, 1.0)
         self._footer_cols = [
             (fx0 + int(fw * col_fracs[i]), fx0 + int(fw * col_fracs[i + 1])) for i in range(5)
         ]
-        footer_labels = ("MAP", "WORLD POS", "TARGET", "BADGES", "STEP")
-        for i, (cx0, cx1) in enumerate(self._footer_cols):
-            if i > 0:
-                draw.line(
-                    (cx0, fy0 + self._rs(16), cx0, fy1 - self._rs(16)),
-                    fill=BORDER_DIM,
-                    width=1,
-                )
-            draw.text(
-                (cx0 + self._rs(16), fy0 + self._rs(26)),
-                footer_labels[i],
-                font=self._fonts["footer_label"],
-                fill=TEXT_MUTED,
-                anchor="lm",
-            )
 
         # 3. Right Pane Card
         draw.rounded_rectangle(
@@ -403,21 +400,13 @@ class SplitScreenVisualizer:
         # Compact Legend Row below Grid
         self._draw_static_legend(draw)
 
-        # Right Readout Head Card
+        # Right Readout Head Card (title rendered dynamically for OVERWORLD vs BATTLE_MLP)
         draw.rounded_rectangle(
             self._readout_rect,
             radius=rad_inner,
             fill=CARD_INNER,
             outline=BORDER_DIM,
             width=bw,
-        )
-        rx0, ry0, rx1, ry1 = self._readout_rect
-        draw.text(
-            (rx0 + self._rs(18), ry0 + self._rs(22)),
-            "READOUT HEAD  •  ACTION LOGITS",
-            font=self._fonts["subhead"],
-            fill=TEXT_SECONDARY,
-            anchor="lm",
         )
 
         out = np.array(img, dtype=np.uint8)
@@ -509,9 +498,9 @@ class SplitScreenVisualizer:
         ph = gh * tile
         pw = gw * tile
 
-        # Diagonal hatch pattern for walls (every 7px scaled)
+        # Diagonal hatch pattern for walls (scales cleanly down to small tiles)
         yy, xx = np.ogrid[:ph, :pw]
-        hatch_step = max(5, self._rs(7))
+        hatch_step = max(5, self._rs(6 if tile < 16 else 7))
         hatch = ((xx + yy) % hatch_step == 0)
 
         # 1px gridline mask on top/left edge of every cell
@@ -659,7 +648,41 @@ class SplitScreenVisualizer:
         fx0, fy0, fx1, fy1 = self._footer_rect
         roi = Image.fromarray(canvas[fy0:fy1, fx0:fx1])
         draw = ImageDraw.Draw(roi)
-        val_y = self._rs(68)
+        fw = fx1 - fx0
+        fh = fy1 - fy0
+
+        quest = data.quest_label.strip() if data.quest_label else ""
+        has_quest = bool(quest)
+        is_battle = "BATTLE" in data.mode.upper()
+
+        if has_quest:
+            quest_h = self._rs(38)
+            stats_h = fh - quest_h
+            lbl_y = self._rs(22)
+            val_y = self._rs(55)
+            pip_y = self._rs(80)
+            div_y0 = self._rs(14)
+            div_y1 = stats_h - self._rs(12)
+        else:
+            stats_h = fh
+            lbl_y = self._rs(30)
+            val_y = self._rs(72)
+            pip_y = self._rs(104)
+            div_y0 = self._rs(18)
+            div_y1 = fh - self._rs(18)
+
+        footer_labels = ("MAP", "WORLD POS", "TARGET", "BADGES", "STEP")
+        for i, (cx0, _) in enumerate(self._footer_cols):
+            lx = cx0 - fx0
+            if i > 0:
+                draw.line((lx, div_y0, lx, div_y1), fill=BORDER_DIM, width=1)
+            draw.text(
+                (lx + self._rs(16), lbl_y),
+                footer_labels[i],
+                font=self._fonts["footer_label"],
+                fill=TEXT_MUTED,
+                anchor="lm",
+            )
 
         map_str = (data.map_name.strip() or "UNKNOWN MAP").upper()
         # Truncate map name cleanly if too wide
@@ -682,10 +705,44 @@ class SplitScreenVisualizer:
             local_x = (cx0 - fx0) + self._rs(16)
             draw.text((local_x, val_y), txt, font=font, fill=color, anchor="lm")
 
+        # Optional Quest / Objective Banner Strip
+        if has_quest:
+            accent = ACCENT_AMBER if is_battle else ACCENT_CYAN
+            pill_bg = ACCENT_AMBER_BG if is_battle else ACCENT_CYAN_BG
+            strip_bg = (26, 22, 16) if is_battle else (15, 24, 34)
+            draw.rounded_rectangle(
+                (self._rs(1), stats_h, fw - self._rs(2), fh - self._rs(2)),
+                radius=self._rs(9),
+                fill=strip_bg,
+                corners=(False, False, True, True),
+            )
+            draw.line((self._rs(1), stats_h, fw - self._rs(2), stats_h), fill=BORDER_DIM, width=1)
+
+            qcy = stats_h + (fh - stats_h) // 2
+            badge_txt = "OBJECTIVE"
+            bw = int(round(draw.textlength(badge_txt, font=self._fonts["quest_badge"]) + self._rs(16)))
+            bh = self._rs(22)
+            bx0 = self._rs(14)
+            bx1 = bx0 + bw
+            draw.rounded_rectangle(
+                (bx0, qcy - bh // 2, bx1, qcy + bh // 2),
+                radius=self._rs(5),
+                fill=pill_bg,
+                outline=accent,
+                width=1,
+            )
+            draw.text(((bx0 + bx1) // 2, qcy), badge_txt, font=self._fonts["quest_badge"], fill=accent, anchor="mm")
+
+            q_text = quest.upper()
+            q_x = bx1 + self._rs(12)
+            max_qw = fw - q_x - self._rs(16)
+            while len(q_text) > 4 and draw.textlength(q_text, font=self._fonts["quest_text"]) > max_qw:
+                q_text = q_text[:-2] + "…"
+            draw.text((q_x, qcy), q_text, font=self._fonts["quest_text"], fill=TEXT_PRIMARY, anchor="lm")
+
         # Subtle anti-aliased badge progress pips in the BADGES column
         roi_arr = np.array(roi, dtype=np.uint8)
         bx0 = (self._footer_cols[3][0] - fx0) + self._rs(16)
-        pip_y = self._rs(94)
         pip_r = max(2, self._rs(3.5))
         pip_step = self._rs(11)
         earned = max(0, min(8, int(data.badges)))
@@ -716,7 +773,7 @@ class SplitScreenVisualizer:
         draw.text((dot_cx + self._rs(14), cy), title, font=self._fonts["subhead"], fill=TEXT_SECONDARY, anchor="lm")
 
         gh, gw = data.walkable.shape[:2]
-        meta = f"{gh} × {gw} GRID  •  {gh * gw} TOKENS"
+        meta = f"{gh} × {gw} MAP  •  {gh * gw:,} TOKENS"
         draw.text((w - self._rs(12), cy), meta, font=self._fonts["subhead_mono"], fill=TEXT_MUTED, anchor="rm")
 
         roi_arr = np.array(roi, dtype=np.uint8)
@@ -772,61 +829,86 @@ class SplitScreenVisualizer:
             reached_px = np.repeat(np.repeat(reached, tile, axis=0), tile, axis=1)
             grid_img[gm & wall_px] = WALL_BORDER
             grid_img[gm & unreached_px] = UNREACHED_GRID
-            # Subtle darkened gridline inside reached region so discrete cells remain crisp
+            # Subtle darkened gridline inside reached region (gentler on small full-map tiles)
             if np.any(reached):
                 gm_r = gm & reached_px
-                grid_img[gm_r] = (grid_img[gm_r].astype(np.uint16) * 72 // 100).astype(np.uint8)
+                shade_pct = 82 if tile < 16 else 72
+                grid_img[gm_r] = (grid_img[gm_r].astype(np.uint16) * shade_pct // 100).astype(np.uint8)
 
-        # 4. Highlight expanding wavefront edge (reached cells touching unreached walkable cells)
-        if np.any(reached) and tile >= 8:
+        # 4. Vectorized wavefront contour highlight along edges bordering unreached walkable cells
+        if np.any(reached) and tile >= 6:
             unreached_walk = walkable & ~reached
-            front = np.zeros_like(reached)
+            edge_w = 2 if tile >= 24 else 1
+            front_color = np.array([125, 211, 252], dtype=np.uint8)
             if gh > 1:
-                front[1:, :] |= reached[1:, :] & unreached_walk[:-1, :]
-                front[:-1, :] |= reached[:-1, :] & unreached_walk[1:, :]
+                top_edge = reached[1:, :] & unreached_walk[:-1, :]
+                if np.any(top_edge):
+                    ys, xs = np.nonzero(top_edge)
+                    for dy in range(edge_w):
+                        row_idx = (ys + 1) * tile + dy
+                        for dx in range(tile):
+                            grid_img[row_idx, xs * tile + dx] = front_color
+                bot_edge = reached[:-1, :] & unreached_walk[1:, :]
+                if np.any(bot_edge):
+                    ys, xs = np.nonzero(bot_edge)
+                    for dy in range(edge_w):
+                        row_idx = (ys + 1) * tile - 1 - dy
+                        for dx in range(tile):
+                            grid_img[row_idx, xs * tile + dx] = front_color
             if gw > 1:
-                front[:, 1:] |= reached[:, 1:] & unreached_walk[:, :-1]
-                front[:, :-1] |= reached[:, :-1] & unreached_walk[:, 1:]
-            if np.any(front):
-                ys, xs = np.nonzero(front)
-                for y, x in zip(ys, xs):
-                    x0, y0 = int(x * tile), int(y * tile)
-                    cv2.rectangle(
-                        grid_img,
-                        (x0 + 1, y0 + 1),
-                        (x0 + tile - 2, y0 + tile - 2),
-                        (125, 211, 252),
-                        1,
-                    )
+                left_edge = reached[:, 1:] & unreached_walk[:, :-1]
+                if np.any(left_edge):
+                    ys, xs = np.nonzero(left_edge)
+                    for dx in range(edge_w):
+                        col_idx = (xs + 1) * tile + dx
+                        for dy in range(tile):
+                            grid_img[ys * tile + dy, col_idx] = front_color
+                right_edge = reached[:, :-1] & unreached_walk[:, 1:]
+                if np.any(right_edge):
+                    ys, xs = np.nonzero(right_edge)
+                    for dx in range(edge_w):
+                        col_idx = (xs + 1) * tile - 1 - dx
+                        for dy in range(tile):
+                            grid_img[ys * tile + dy, col_idx] = front_color
 
-        # 5. Optimal Path (glowing cyan halo + crisp white core + directional arrowheads)
+        # 5. Optimal Path (glowing cyan halo + crisp white core + cleanly spaced directional arrowheads)
+        gx, gy = int(data.goal_xy[0]), int(data.goal_xy[1])
+        px, py = int(data.player_xy[0]), int(data.player_xy[1])
         if data.optimal_path and len(data.optimal_path) >= 2:
             pts = np.array(
                 [
                     (
-                        int(round((int(px) + 0.5) * tile)),
-                        int(round((int(py) + 0.5) * tile)),
+                        int(round((int(cx) + 0.5) * tile)),
+                        int(round((int(cy) + 0.5) * tile)),
                     )
-                    for px, py in data.optimal_path
-                    if 0 <= int(px) < gw and 0 <= int(py) < gh
+                    for cx, cy in data.optimal_path
+                    if 0 <= int(cx) < gw and 0 <= int(cy) < gh
                 ],
                 dtype=np.int32,
             )
             if len(pts) >= 2:
                 glow_layer = grid_img.copy()
-                outer_thick = max(4, int(round(tile * 0.28)))
-                mid_thick = max(2, int(round(tile * 0.16)))
-                core_thick = max(1, int(round(tile * 0.08)))
+                outer_thick = max(4, min(self._rs(14), int(round(tile * 0.30))))
+                mid_thick = max(2, min(self._rs(8), int(round(tile * 0.18))))
+                core_thick = max(1, min(self._rs(4), int(round(tile * 0.09))))
 
                 cv2.polylines(glow_layer, [pts], False, ACCENT_CYAN, outer_thick, cv2.LINE_AA)
-                cv2.addWeighted(glow_layer, 0.38, grid_img, 0.62, 0.0, dst=grid_img)
+                cv2.addWeighted(glow_layer, 0.42, grid_img, 0.58, 0.0, dst=grid_img)
 
                 cv2.polylines(grid_img, [pts], False, (103, 232, 249), mid_thick, cv2.LINE_AA)
                 cv2.polylines(grid_img, [pts], False, (255, 255, 255), core_thick, cv2.LINE_AA)
 
-                # Directional arrowheads along path segments
-                arrow_step = 1 if len(pts) <= 14 else 2
-                arrow_len = max(5.0, tile * 0.30)
+                # Space directional arrowheads by screen pixels (~64px) so 120-step full-map paths stay crisp
+                if len(pts) <= 14:
+                    arrow_step = 1
+                else:
+                    arrow_step = max(2, int(round(self._rs(64) / max(1, tile))))
+                arrow_len = max(5.5, min(float(self._rs(12)), tile * 0.34))
+                outline_w = 1 if tile < 16 else 2
+                p_center = np.array([(px + 0.5) * tile, (py + 0.5) * tile], dtype=np.float32)
+                g_center = np.array([(gx + 0.5) * tile, (gy + 0.5) * tile], dtype=np.float32)
+                marker_clear_dist = max(float(self._rs(13)), tile * 0.9)
+
                 for idx in range(0, len(pts) - 1, arrow_step):
                     p0 = pts[idx].astype(np.float32)
                     p1 = pts[idx + 1].astype(np.float32)
@@ -834,61 +916,22 @@ class SplitScreenVisualizer:
                     norm = float(np.linalg.norm(vec))
                     if norm < 2.0:
                         continue
+                    tip = p0 + vec * 0.64
+                    if (
+                        float(np.linalg.norm(tip - p_center)) < marker_clear_dist
+                        or float(np.linalg.norm(tip - g_center)) < marker_clear_dist
+                    ):
+                        continue
                     u = vec / norm
                     perp = np.array([-u[1], u[0]], dtype=np.float32)
-                    tip = p0 + vec * 0.64
                     left = tip - u * arrow_len + perp * (arrow_len * 0.56)
                     right = tip - u * arrow_len - perp * (arrow_len * 0.56)
                     tri = np.array([tip, left, right], dtype=np.int32)
-                    cv2.polylines(grid_img, [tri], True, ACCENT_CYAN, 2, cv2.LINE_AA)
+                    cv2.polylines(grid_img, [tri], True, ACCENT_CYAN, outline_w, cv2.LINE_AA)
                     cv2.fillConvexPoly(grid_img, tri, (255, 255, 255), cv2.LINE_AA)
 
-        # 6. Player (P) and Goal (G) Markers
-        markers_to_label: list[tuple[int, int, str, tuple[int, int, int]]] = []
-
-        # Goal Marker (G) - Emerald & Radiant Gold Target Ring
-        gx, gy = int(data.goal_xy[0]), int(data.goal_xy[1])
-        if 0 <= gx < gw and 0 <= gy < gh:
-            gcx = int(round((gx + 0.5) * tile))
-            gcy = int(round((gy + 0.5) * tile))
-            r_outer = max(4, int(round(tile * 0.43)))
-            r_inner = max(3, int(round(tile * 0.31)))
-            # Dark contrast halo + bold radiant gold ring + deep emerald core
-            cv2.circle(grid_img, (gcx, gcy), r_outer + 2, (10, 14, 20), -1, cv2.LINE_AA)
-            cv2.circle(grid_img, (gcx, gcy), r_outer, ACCENT_GOLD, -1, cv2.LINE_AA)
-            cv2.circle(grid_img, (gcx, gcy), r_inner + 1, ACCENT_EMERALD, -1, cv2.LINE_AA)
-            cv2.circle(grid_img, (gcx, gcy), max(2, r_inner - 1), (6, 78, 59), -1, cv2.LINE_AA)
-            if tile >= 16:
-                markers_to_label.append((gcx, gcy, "G", (255, 255, 255)))
-
-        # Player Marker (P) - Electric Blue Beacon with Crisp White Ring
-        px, py = int(data.player_xy[0]), int(data.player_xy[1])
-        if 0 <= px < gw and 0 <= py < gh:
-            pcx = int(round((px + 0.5) * tile))
-            pcy = int(round((py + 0.5) * tile))
-            r_outer = max(4, int(round(tile * 0.40)))
-            r_inner = max(3, int(round(tile * 0.31)))
-            cv2.circle(grid_img, (pcx, pcy), r_outer + 2, (10, 14, 20), -1, cv2.LINE_AA)
-            cv2.circle(grid_img, (pcx, pcy), r_outer, (255, 255, 255), -1, cv2.LINE_AA)
-            cv2.circle(grid_img, (pcx, pcy), r_inner, ACCENT_BLUE, -1, cv2.LINE_AA)
-            if tile >= 16:
-                markers_to_label.append((pcx, pcy, "P", (255, 255, 255)))
-
-        # Crisp FreeType letters on P and G markers using tiny local PIL patches
-        if markers_to_label:
-            mfont = self._get_marker_font(int(round(tile * 0.44)))
-            patch_half = max(8, int(round(tile * 0.45)))
-            for mcx, mcy, ch, col in markers_to_label:
-                px0 = max(0, mcx - patch_half)
-                py0 = max(0, mcy - patch_half)
-                px1 = min(grid_w_px, mcx + patch_half)
-                py1 = min(grid_h_px, mcy + patch_half)
-                patch = Image.fromarray(grid_img[py0:py1, px0:px1])
-                pdraw = ImageDraw.Draw(patch)
-                pdraw.text((mcx - px0, mcy - py0), ch, font=mfont, fill=col, anchor="mm")
-                grid_img[py0:py1, px0:px1] = np.asarray(patch)
-
-        # Draw crisp outer border around the grid and paste into canvas
+        # Draw crisp outer border around the grid and paste into canvas before markers
+        # (so border-cell P/G beacons on full maps like (1, 0) are never clipped!)
         b_pad = self._rs(3)
         cv2.rectangle(
             canvas,
@@ -899,45 +942,119 @@ class SplitScreenVisualizer:
         )
         canvas[oy : oy + grid_h_px, ox : ox + grid_w_px] = grid_img
 
+        # 6. Player (P) and Goal (G) Markers (screen-space floor keeps them readable even on 72x20 maps)
+        markers_to_label: list[tuple[int, int, str, tuple[int, int, int], int]] = []
+        min_r_outer = self._rs(9 if tile < 11 else 10)
+
+        # Goal Marker (G) - Emerald & Radiant Gold Target Ring
+        if 0 <= gx < gw and 0 <= gy < gh:
+            gcx = ox + int(round((gx + 0.5) * tile))
+            gcy = oy + int(round((gy + 0.5) * tile))
+            r_outer = max(min_r_outer, int(round(tile * 0.43)))
+            r_inner = max(min_r_outer - self._rs(3), int(round(tile * 0.31)))
+            cv2.circle(canvas, (gcx, gcy), r_outer + 2, (10, 14, 20), -1, cv2.LINE_AA)
+            cv2.circle(canvas, (gcx, gcy), r_outer, ACCENT_GOLD, -1, cv2.LINE_AA)
+            cv2.circle(canvas, (gcx, gcy), r_inner + 1, ACCENT_EMERALD, -1, cv2.LINE_AA)
+            cv2.circle(canvas, (gcx, gcy), max(2, r_inner - 1), (6, 78, 59), -1, cv2.LINE_AA)
+            markers_to_label.append((gcx, gcy, "G", (255, 255, 255), r_outer))
+
+        # Player Marker (P) - Electric Blue Beacon with Crisp White Ring
+        if 0 <= px < gw and 0 <= py < gh:
+            pcx = ox + int(round((px + 0.5) * tile))
+            pcy = oy + int(round((py + 0.5) * tile))
+            r_outer = max(min_r_outer, int(round(tile * 0.40)))
+            r_inner = max(min_r_outer - self._rs(2.5), int(round(tile * 0.31)))
+            cv2.circle(canvas, (pcx, pcy), r_outer + 2, (10, 14, 20), -1, cv2.LINE_AA)
+            cv2.circle(canvas, (pcx, pcy), r_outer, (255, 255, 255), -1, cv2.LINE_AA)
+            cv2.circle(canvas, (pcx, pcy), r_inner, ACCENT_BLUE, -1, cv2.LINE_AA)
+            markers_to_label.append((pcx, pcy, "P", (255, 255, 255), r_outer))
+
+        # Crisp FreeType letters on P and G markers using tiny local PIL patches on canvas
+        if markers_to_label:
+            for mcx, mcy, ch, col, rad in markers_to_label:
+                mfont = self._get_marker_font(int(round(rad * 1.12)))
+                patch_half = max(10, rad + 2)
+                px0 = max(0, mcx - patch_half)
+                py0 = max(0, mcy - patch_half)
+                px1 = min(self.width, mcx + patch_half)
+                py1 = min(self.height, mcy + patch_half)
+                patch = Image.fromarray(canvas[py0:py1, px0:px1])
+                pdraw = ImageDraw.Draw(patch)
+                pdraw.text((mcx - px0, mcy - py0), ch, font=mfont, fill=col, anchor="mm")
+                canvas[py0:py1, px0:px1] = np.asarray(patch)
+
     def _render_readout_head(self, canvas: np.ndarray, data: VizFrameData) -> None:
         rx0, ry0, rx1, ry1 = self._readout_rect
         roi = Image.fromarray(canvas[ry0:ry1, rx0:rx1])
         draw = ImageDraw.Draw(roi)
         w = rx1 - rx0
+        h = ry1 - ry0
 
         is_battle = "BATTLE" in data.mode.upper()
         active_bar_col = ACCENT_AMBER if is_battle else ACCENT_CYAN
         active_bg_col = ACCENT_AMBER_BG if is_battle else ACCENT_CYAN_BG
 
+        # Dynamic header title
+        head_y = self._rs(21)
+        head_title = "BATTLE MLP  •  MOVE LOGITS" if is_battle else "READOUT HEAD  •  ACTION LOGITS"
+        head_col = ACCENT_AMBER if is_battle else TEXT_SECONDARY
+        draw.text((self._rs(18), head_y), head_title, font=self._fonts["subhead"], fill=head_col, anchor="lm")
+
         logits_arr: np.ndarray | None = None
         if data.logits is not None:
             tmp = np.asarray(data.logits, dtype=np.float32).reshape(-1)
-            if tmp.size >= 4:
-                logits_arr = tmp[:4]
+            if tmp.size > 0:
+                logits_arr = tmp
+
+        custom_labels: tuple[str, ...] | None = None
+        if data.action_labels is not None and len(data.action_labels) > 0:
+            custom_labels = tuple(str(lbl) for lbl in data.action_labels)
+
+        if logits_arr is not None:
+            n_bars = int(logits_arr.size)
+        elif custom_labels is not None:
+            n_bars = len(custom_labels)
+        else:
+            n_bars = 4
+
+        if custom_labels is not None:
+            labels = [
+                custom_labels[i] if i < len(custom_labels) else f"ACT {i + 1}"
+                for i in range(n_bars)
+            ]
+        else:
+            labels = [
+                ACTION_NAMES[i] if i < len(ACTION_NAMES) else f"ACT {i + 1}"
+                for i in range(n_bars)
+            ]
+
+        use_dir_arrows = n_bars == 4 and tuple(s.upper() for s in labels) == ACTION_NAMES
 
         chosen: int | None = None
-        if data.chosen_action is not None and 0 <= int(data.chosen_action) < 4:
+        if data.chosen_action is not None and 0 <= int(data.chosen_action) < n_bars:
             chosen = int(data.chosen_action)
         elif logits_arr is not None:
             chosen = int(np.argmax(logits_arr))
 
         # Top-right chosen action badge inside Readout Head card
-        badge_y = self._rs(22)
         if chosen is not None:
-            badge_txt = f"ARGMAX: {ACTION_NAMES[chosen]}"
+            chosen_lbl = labels[chosen].upper()
+            if len(chosen_lbl) > 16:
+                chosen_lbl = chosen_lbl[:15] + "…"
+            badge_txt = f"ARGMAX: {chosen_lbl}"
             bw = int(round(draw.textlength(badge_txt, font=self._fonts["pill_bold"]) + self._rs(24)))
             bh = self._rs(24)
             bx1 = w - self._rs(16)
             bx0 = bx1 - bw
             draw.rounded_rectangle(
-                (bx0, badge_y - bh // 2, bx1, badge_y + bh // 2),
+                (bx0, head_y - bh // 2, bx1, head_y + bh // 2),
                 radius=self._rs(6),
                 fill=active_bg_col,
                 outline=active_bar_col,
                 width=1,
             )
             draw.text(
-                ((bx0 + bx1) // 2, badge_y),
+                ((bx0 + bx1) // 2, head_y),
                 badge_txt,
                 font=self._fonts["pill_bold"],
                 fill=active_bar_col,
@@ -945,71 +1062,129 @@ class SplitScreenVisualizer:
             )
         else:
             draw.text(
-                (w - self._rs(18), badge_y),
+                (w - self._rs(18), head_y),
                 "AWAITING READOUT",
                 font=self._fonts["subhead_mono"],
                 fill=TEXT_MUTED,
                 anchor="rm",
             )
 
-        # Compute bar fill ratios in [0, 1]
+        # Compute bar fill ratios in [0, 1], cleanly handling masked-out 0-PP logits (e.g. -1000)
+        masked_flags = [False] * n_bars
         if logits_arr is not None:
-            vmin = float(np.min(logits_arr))
-            vmax = float(np.max(logits_arr))
-            span = vmax - vmin
-            if span < 1e-6:
-                ratios = [0.5, 0.5, 0.5, 0.5]
+            finite = np.isfinite(logits_arr)
+            has_unmasked = bool(np.any(finite & (logits_arr > -500.0)))
+            if has_unmasked:
+                valid_mask = finite & (logits_arr > -500.0)
             else:
-                ratios = [0.06 + 0.94 * float((v - vmin) / span) for v in logits_arr]
+                valid_mask = finite
+            if np.any(valid_mask):
+                valid_vals = logits_arr[valid_mask]
+                vmin = float(np.min(valid_vals))
+                vmax = float(np.max(valid_vals))
+                span = vmax - vmin
+                ratios = []
+                for i in range(n_bars):
+                    if not valid_mask[i]:
+                        masked_flags[i] = True
+                        ratios.append(0.0)
+                    elif span < 1e-6:
+                        ratios.append(0.5)
+                    else:
+                        ratios.append(0.06 + 0.94 * float((logits_arr[i] - vmin) / span))
+            else:
+                ratios = [0.0] * n_bars
         else:
-            ratios = [1.0 if (chosen == i) else 0.0 for i in range(4)]
+            ratios = [1.0 if (chosen == i) else 0.0 for i in range(n_bars)]
 
-        # Draw 4 horizontal action bars
-        top_y = self._rs(44)
-        row_h = self._rs(26)
-        row_gap = self._rs(6)
+        # Dynamic vertical layout so 4, 5, or more bars never clip or overlap
+        top_y = self._rs(42)
+        bottom_pad = self._rs(10)
+        avail_h = max(self._rs(40), h - top_y - bottom_pad)
+        row_gap = self._rs(6 if n_bars <= 4 else 4)
+        row_h = max(
+            self._rs(14),
+            min(self._rs(28), (avail_h - row_gap * max(0, n_bars - 1)) // max(1, n_bars)),
+        )
+        total_rows_h = n_bars * row_h + max(0, n_bars - 1) * row_gap
+        start_y = top_y + max(0, (avail_h - total_rows_h) // 2)
+
         left_pad = self._rs(18)
-        label_w = self._rs(92)
-        val_w = self._rs(86)
+        label_w = self._rs(92 if use_dir_arrows else 164)
+        val_w = self._rs(90)
         right_pad = self._rs(18)
 
         track_x0 = left_pad + label_w
         track_x1 = w - right_pad - val_w
         track_w = max(20, track_x1 - track_x0)
-        bar_h = self._rs(18)
-        bar_r = self._rs(5)
+        bar_h = max(self._rs(10), min(self._rs(18), row_h - self._rs(7)))
+        bar_r = max(2, min(self._rs(5), bar_h // 3))
 
-        for i in range(4):
-            y0 = top_y + i * (row_h + row_gap)
+        lbl_font = self._fonts["bar_label"] if n_bars <= 4 else self._fonts["bar_label_sm"]
+        val_font = self._fonts["bar_val"] if n_bars <= 4 else self._fonts["bar_val_sm"]
+
+        for i in range(n_bars):
+            y0 = start_y + i * (row_h + row_gap)
             cy = y0 + row_h // 2
             is_active = chosen == i
+            is_masked = masked_flags[i]
 
             # Subtle highlight strip behind active row
             if is_active:
                 draw.rounded_rectangle(
                     (self._rs(10), y0, w - self._rs(10), y0 + row_h),
                     radius=self._rs(6),
-                    fill=(20, 32, 44) if not is_battle else (38, 28, 18),
+                    fill=(20, 32, 44) if not is_battle else (42, 30, 16),
                 )
 
-            # Uniform geometric directional arrow + Action Name
-            lbl_col = active_bar_col if is_active else TEXT_SECONDARY
-            acx = left_pad + self._rs(6)
-            ar = self._rs(5)
-            if i == 0:  # UP
-                tri = [(acx, cy - ar), (acx - ar, cy + ar - 1), (acx + ar, cy + ar - 1)]
-            elif i == 1:  # DOWN
-                tri = [(acx, cy + ar), (acx - ar, cy - ar + 1), (acx + ar, cy - ar + 1)]
-            elif i == 2:  # LEFT
-                tri = [(acx - ar, cy), (acx + ar - 1, cy - ar), (acx + ar - 1, cy + ar)]
-            else:  # RIGHT
-                tri = [(acx + ar, cy), (acx - ar + 1, cy - ar), (acx - ar + 1, cy + ar)]
-            draw.polygon(tri, fill=lbl_col)
+            # Action indicator + label
+            lbl_col = active_bar_col if is_active else (TEXT_MUTED if is_masked else TEXT_SECONDARY)
+            if use_dir_arrows:
+                acx = left_pad + self._rs(6)
+                ar = self._rs(5)
+                if i == 0:  # UP
+                    tri = [(acx, cy - ar), (acx - ar, cy + ar - 1), (acx + ar, cy + ar - 1)]
+                elif i == 1:  # DOWN
+                    tri = [(acx, cy + ar), (acx - ar, cy - ar + 1), (acx + ar, cy - ar + 1)]
+                elif i == 2:  # LEFT
+                    tri = [(acx - ar, cy), (acx + ar - 1, cy - ar), (acx + ar - 1, cy + ar)]
+                else:  # RIGHT
+                    tri = [(acx + ar, cy), (acx - ar + 1, cy - ar), (acx - ar + 1, cy + ar)]
+                draw.polygon(tri, fill=lbl_col)
+                txt_x = left_pad + self._rs(22)
+            else:
+                # Compact slot pill ("1".."4", "+" for heal/switch or last slot in battle)
+                slot_txt = "+" if (is_battle and i == n_bars - 1 and n_bars >= 5) else str(i + 1)
+                sw = self._rs(17)
+                sh = self._rs(15)
+                sx0 = left_pad
+                sy0 = cy - sh // 2
+                draw.rounded_rectangle(
+                    (sx0, sy0, sx0 + sw, sy0 + sh),
+                    radius=self._rs(3),
+                    fill=active_bg_col if is_active else (24, 30, 39),
+                    outline=active_bar_col if is_active else (52, 60, 72),
+                    width=1,
+                )
+                draw.text(
+                    (sx0 + sw // 2, cy),
+                    slot_txt,
+                    font=self._fonts["bar_slot"],
+                    fill=active_bar_col if is_active else TEXT_MUTED,
+                    anchor="mm",
+                )
+                txt_x = left_pad + sw + self._rs(8)
+
+            disp_lbl = labels[i].upper()
+            max_lbl_w = (track_x0 - txt_x) - self._rs(8)
+            while len(disp_lbl) > 3 and draw.textlength(disp_lbl, font=lbl_font) > max_lbl_w:
+                disp_lbl = disp_lbl[:-2] + "…"
+
             draw.text(
-                (left_pad + self._rs(22), cy),
-                ACTION_NAMES[i],
-                font=self._fonts["bar_label"],
-                fill=TEXT_PRIMARY if is_active else TEXT_SECONDARY,
+                (txt_x, cy),
+                disp_lbl,
+                font=lbl_font,
+                fill=TEXT_PRIMARY if is_active else (TEXT_MUTED if is_masked else TEXT_SECONDARY),
                 anchor="lm",
             )
 
@@ -1037,7 +1212,13 @@ class SplitScreenVisualizer:
 
             # Numeric logit value
             if logits_arr is not None:
-                val_str = f"{float(logits_arr[i]):+.2f}"
+                v = float(logits_arr[i])
+                if is_masked:
+                    val_str = "0 PP" if v <= -500.0 else f"{v:+.0f}"
+                elif abs(v) >= 100.0:
+                    val_str = f"{v:+.1f}"
+                else:
+                    val_str = f"{v:+.2f}"
             elif is_active:
                 val_str = "ACT"
             else:
@@ -1045,7 +1226,7 @@ class SplitScreenVisualizer:
             draw.text(
                 (w - right_pad, cy),
                 val_str,
-                font=self._fonts["bar_val"],
+                font=val_font,
                 fill=active_bar_col if is_active else TEXT_MUTED,
                 anchor="rm",
             )
@@ -1065,18 +1246,50 @@ class SplitScreenVisualizer:
         self._render_bfs_grid(canvas, data)
         self._render_readout_head(canvas, data)
 
-        if self.show_window:
+        if self.show_window and not self._window_failed:
             try:
                 bgr = cv2.cvtColor(canvas, cv2.COLOR_RGB2BGR)
                 cv2.imshow(self._window_name, bgr)
-                cv2.waitKey(1)
                 self._window_opened = True
-            except cv2.error:
-                pass
+                code = cv2.waitKey(1) & 0xFF
+                if 0 < code < 128 and code != 255:
+                    self._pending_key = chr(code).lower()
+            except cv2.error as exc:
+                self._window_failed = True
+                logger.warning(
+                    "Disabling live OpenCV window (headless/no display available): %s",
+                    exc,
+                )
 
         return canvas
 
-    def _ensure_writer(self, frame_shape: tuple[int, int]) -> None:
+    def poll_key(self) -> str | None:
+        """Poll the live OpenCV preview window for a hotkey (e.g. 's' or 'q').
+
+        Cleanly returns ``None`` in headless mode or when ``show_window=False``.
+        """
+        if not self.show_window or self._window_failed:
+            return None
+        if self._pending_key is not None:
+            key = self._pending_key
+            self._pending_key = None
+            return key
+        if not self._window_opened:
+            return None
+        try:
+            code = cv2.waitKey(1) & 0xFF
+            if 0 < code < 128 and code != 255:
+                return chr(code).lower()
+            return None
+        except cv2.error as exc:
+            self._window_failed = True
+            logger.warning(
+                "Disabling live OpenCV key polling (headless/no display available): %s",
+                exc,
+            )
+            return None
+
+    def _ensure_video_writer(self, frame_shape: tuple[int, int]) -> None:
         if self._writer is not None or self.output_video_path is None:
             return
         self.output_video_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1086,24 +1299,34 @@ class SplitScreenVisualizer:
                 str(self.output_video_path),
                 fps=self.fps,
                 codec="libx264",
+                quality=None,
                 pixelformat="yuv420p",
+                output_params=["-crf", "18", "-movflags", "+faststart"],
                 macro_block_size=1,
             )
             self._writer_kind = "imageio"
-        except Exception:
+            self.video_backend = "ffmpeg"
+        except Exception as exc:
+            logger.warning(
+                "imageio-ffmpeg writer unavailable (%s); falling back to OpenCV mp4v.",
+                exc,
+            )
             fourcc = cv2.VideoWriter_fourcc(*"mp4v")
             writer = cv2.VideoWriter(str(self.output_video_path), fourcc, float(self.fps), (w, h))
             if not writer.isOpened():
-                raise RuntimeError(f"Failed to open video writer for {self.output_video_path}")
+                raise RuntimeError(f"Failed to open video writer for {self.output_video_path}") from exc
             self._writer = writer
             self._writer_kind = "cv2"
+            self.video_backend = "opencv"
+
+    _ensure_writer = _ensure_video_writer
 
     def record_frame(self, frame_rgb: np.ndarray) -> None:
         """Append an RGB frame to the configured MP4 output video."""
         if self.output_video_path is None:
             return
         frame = np.ascontiguousarray(frame_rgb, dtype=np.uint8)
-        self._ensure_writer((frame.shape[0], frame.shape[1]))
+        self._ensure_video_writer((frame.shape[0], frame.shape[1]))
         if self._writer_kind == "imageio":
             self._writer.append_data(frame)
         elif self._writer_kind == "cv2":
@@ -1172,21 +1395,27 @@ class SplitScreenVisualizer:
         Image.fromarray(np.asarray(frame_rgb, dtype=np.uint8)).save(out_path, format="PNG")
 
     def close(self) -> None:
-        """Finalize and close any open video writer or preview window."""
-        if self._writer is not None:
-            if self._writer_kind == "imageio":
-                self._writer.close()
-            elif self._writer_kind == "cv2":
-                self._writer.release()
-            self._writer = None
-            self._writer_kind = None
+        """Finalize and close any open video writer or preview window (idempotent)."""
+        writer = self._writer
+        kind = self._writer_kind
+        self._writer = None
+        self._writer_kind = None
+        if writer is not None:
+            try:
+                if kind == "imageio":
+                    writer.close()
+                elif kind == "cv2":
+                    writer.release()
+            except Exception as exc:
+                logger.warning("Error while finalizing video writer: %s", exc)
 
+        self._pending_key = None
         if self._window_opened:
+            self._window_opened = False
             try:
                 cv2.destroyWindow(self._window_name)
             except cv2.error:
                 pass
-            self._window_opened = False
 
     def __enter__(self) -> SplitScreenVisualizer:
         return self

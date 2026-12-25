@@ -7,14 +7,17 @@ Drives movement strictly from forward passes of the hand-written PyTorch
 Supports:
 - Real Pokémon Red (US) ROM via PyBoy v2.9+ (``--rom roms/pokemon_red.gb --state states/pallet_town.state``)
 - Synthetic Game Boy overworld mode (``--synthetic``) for immediate ROM-less live viewing & MP4 capture
+- Deterministic ``.state`` auto-checkpointing (``--auto-checkpoint``) and manual ``S`` hotkey
+- Headless faster-than-real-time 1080p MP4 export (``--headless --record outputs/navigation_demo.mp4``)
 - Headless LAN MJPEG web streaming (``--serve --host 0.0.0.0 --port 8080``) ideal over SSH
-- 1080p MP4 export (``--record outputs/navigation_demo.mp4``)
 """
 
 from __future__ import annotations
 
 import argparse
+import signal
 import socket
+import threading
 import time
 from pathlib import Path
 from typing import Any
@@ -22,7 +25,7 @@ from typing import Any
 import numpy as np
 import torch
 
-from env import BattleMode, GameState, PokemonRedEnv
+from env import AutoCheckpointer, BattleMode, GameState, PokemonRedEnv
 from models import ACTION_DELTAS, ACTION_NAMES, BFSForwardOutput, LoopedBFSTransformer
 from viz import LiveStreamServer, SplitScreenVisualizer, VizFrameData
 
@@ -248,6 +251,24 @@ class SyntheticOverworldEnv:
         return None
 
 
+def _install_sigterm_handler() -> Any | None:
+    """Convert SIGTERM to KeyboardInterrupt on the main thread so MP4 writers finalize cleanly."""
+    if threading.current_thread() is not threading.main_thread():
+        return None
+
+    def _handle_sigterm(signum: int, frame: Any) -> None:
+        raise KeyboardInterrupt(f"Received signal {signum}")
+
+    prev = signal.getsignal(signal.SIGTERM)
+    signal.signal(signal.SIGTERM, _handle_sigterm)
+    return prev
+
+
+def _restore_sigterm_handler(prev: Any | None) -> None:
+    if prev is not None and threading.current_thread() is threading.main_thread():
+        signal.signal(signal.SIGTERM, prev)
+
+
 def run_navigation_demo(
     *,
     rom_path: str | Path = "roms/pokemon_red.gb",
@@ -267,32 +288,72 @@ def run_navigation_demo(
     host: str = "0.0.0.0",
     port: int = 8080,
     window: str = "null",
+    headless: bool = False,
+    show_window: bool = False,
+    auto_checkpoint: bool = True,
+    auto_checkpoint_dir: str | Path = "states/auto",
+    manual_checkpoint_dir: str | Path = "states/manual",
+    stuck_threshold: int = 25,
     loop_forever: bool = False,
     env_override: Any | None = None,
+    visualizer_override: Any | None = None,
 ) -> dict[str, Any]:
     """Run the Looped BFS Transformer navigation loop with live 1080p visualization.
 
     Returns a summary dictionary with ``steps``, ``reached_goal``, ``param_count``,
-    ``final_pos``, and ``frames_rendered``.
+    ``final_pos``, ``frames_rendered``, ``auto_checkpoints``, ``manual_checkpoints``,
+    and ``interrupted``.
     """
+    effective_window = "null" if headless else window
+    effective_show_window = False if headless else show_window
+
     model = LoopedBFSTransformer()
     param_count = model.parameter_count()
+    env_lock = threading.RLock()
 
     if env_override is not None:
         env = env_override
         is_synthetic = isinstance(env, SyntheticOverworldEnv)
+        if state_path is not None and hasattr(env, "load_checkpoint"):
+            with env_lock:
+                env.load_checkpoint(state_path)
     elif synthetic:
         env = SyntheticOverworldEnv(width=synthetic_size, height=synthetic_size, seed=synthetic_seed)
         is_synthetic = True
     else:
-        env = PokemonRedEnv(rom_path=rom_path, window=window)
+        env = PokemonRedEnv(rom_path=rom_path, window=effective_window)
         is_synthetic = False
         if state_path is not None:
-            env.reset_to_state(state_path)
+            with env_lock:
+                env.load_checkpoint(state_path)
+
+    can_checkpoint = hasattr(env, "save_checkpoint")
+    can_manual_checkpoint = hasattr(env, "save_manual_checkpoint")
+    auto_checkpointer = AutoCheckpointer(
+        output_dir=auto_checkpoint_dir,
+        stuck_threshold=stuck_threshold,
+        enabled=auto_checkpoint and can_checkpoint,
+    )
+    auto_checkpoints: list[Path] = []
+    manual_checkpoints: list[Path] = []
+
+    def _trigger_manual_checkpoint() -> Path | None:
+        if not can_manual_checkpoint:
+            return None
+        with env_lock:
+            saved = env.save_manual_checkpoint(manual_checkpoint_dir)
+        manual_checkpoints.append(saved)
+        print(f"[checkpoint] Manual state saved: {saved}", flush=True)
+        return saved
 
     server: LiveStreamServer | None = None
     if serve:
-        server = LiveStreamServer(host=host, port=port, max_fps=float(fps))
+        server = LiveStreamServer(
+            host=host,
+            port=port,
+            max_fps=float(fps),
+            on_checkpoint=_trigger_manual_checkpoint if can_manual_checkpoint else None,
+        )
         server.start()
         lan_ip = detect_lan_ip()
         print(
@@ -302,23 +363,31 @@ def run_navigation_demo(
             flush=True,
         )
 
-    visualizer = SplitScreenVisualizer(
-        width=1920,
-        height=1080,
-        fps=fps,
-        output_video_path=record_path,
-        show_window=False,
+    visualizer = (
+        visualizer_override
+        if visualizer_override is not None
+        else SplitScreenVisualizer(
+            width=1920,
+            height=1080,
+            fps=fps,
+            output_video_path=record_path,
+            show_window=effective_show_window,
+        )
     )
 
     frames_rendered = 0
     steps_taken = 0
     reached_goal = False
+    interrupted = False
+    final_pos: tuple[int, int] = (0, 0)
     last_frame: np.ndarray | None = None
     frame_interval = 1.0 / max(1, fps)
+    prev_sigterm = _install_sigterm_handler()
 
     try:
         while True:
-            state = env.get_state()
+            with env_lock:
+                state = env.get_state()
             if goal_xy is not None:
                 target_world = goal_xy
             elif is_synthetic:
@@ -326,8 +395,14 @@ def run_navigation_demo(
             else:
                 target_world = (state.player_x + 3, state.player_y)
 
+            quit_requested = False
             for step_idx in range(max_steps):
-                state = env.get_state()
+                with env_lock:
+                    state = env.get_state()
+                    saved = auto_checkpointer.check_and_save(env, state, steps_taken)
+                if saved:
+                    auto_checkpoints.extend(saved)
+
                 world_pos = (state.player_x, state.player_y)
                 if world_pos == target_world:
                     reached_goal = True
@@ -361,7 +436,8 @@ def run_navigation_demo(
                     if state.battle_mode == BattleMode.OVERWORLD
                     else "BATTLE_MLP"
                 )
-                game_screen = env.get_screen()
+                with env_lock:
+                    game_screen = env.get_screen()
 
                 base_data = VizFrameData(
                     game_screen=game_screen,
@@ -403,39 +479,55 @@ def run_navigation_demo(
                         hold_final_frames=hold_final_frames,
                         record=record_path is not None,
                     )
-                    for idx, fr in enumerate(frames):
+                    for fr in frames:
                         last_frame = fr
                         frames_rendered += 1
                         if server is not None:
                             server.push_frame(fr, telemetry=telemetry)
-                            time.sleep(frame_interval)
+                            if not headless:
+                                time.sleep(frame_interval)
                 else:
-                    fr = visualizer.render_and_record(base_data) if record_path is not None else visualizer.render_frame(base_data)
+                    fr = (
+                        visualizer.render_and_record(base_data)
+                        if record_path is not None
+                        else visualizer.render_frame(base_data)
+                    )
                     last_frame = fr
                     frames_rendered += 1
                     if server is not None:
                         server.push_frame(fr, telemetry=telemetry)
-                        time.sleep(frame_interval)
+                        if not headless:
+                            time.sleep(frame_interval)
 
                 if screenshot_path is not None and step_idx == 0 and last_frame is not None:
                     visualizer.save_screenshot(last_frame, screenshot_path)
+
+                key = visualizer.poll_key()
+                if key == "s":
+                    _trigger_manual_checkpoint()
+                elif key == "q":
+                    quit_requested = True
+                    break
 
                 if not output.is_reachable:
                     break
 
                 # Step emulator strictly using the transformer's output action
-                env.step_action(output.action)
+                with env_lock:
+                    env.step_action(output.action)
                 steps_taken += 1
 
-                if (env.get_state().player_x, env.get_state().player_y) == target_world:
+                with env_lock:
+                    after_state = env.get_state()
+                if (after_state.player_x, after_state.player_y) == target_world:
                     reached_goal = True
-                    # Render final arrival frame
-                    final_state = env.get_state()
+                    with env_lock:
+                        after_screen = env.get_screen()
                     final_data = VizFrameData(
-                        game_screen=env.get_screen(),
-                        walkable=np.asarray(final_state.local_walkable, dtype=bool),
+                        game_screen=after_screen,
+                        walkable=np.asarray(after_state.local_walkable, dtype=bool),
                         wave=wave_hist[-1],
-                        player_xy=final_state.local_player_xy,
+                        player_xy=after_state.local_player_xy,
                         goal_xy=local_goal,
                         logits=logits_np,
                         chosen_action=output.action,
@@ -444,10 +536,10 @@ def run_navigation_demo(
                         param_count=param_count,
                         iteration=output.num_iterations,
                         total_iterations=output.num_iterations,
-                        map_name=final_state.map_name,
-                        world_player_xy=(final_state.player_x, final_state.player_y),
+                        map_name=after_state.map_name,
+                        world_player_xy=(after_state.player_x, after_state.player_y),
                         world_goal_xy=target_world,
-                        badges=final_state.badge_count,
+                        badges=after_state.badge_count,
                         step_index=steps_taken,
                     )
                     fr = (
@@ -461,7 +553,7 @@ def run_navigation_demo(
                         server.push_frame(fr, telemetry={**telemetry, "step": steps_taken, "reached_goal": True})
                     break
 
-            if not loop_forever or not is_synthetic:
+            if quit_requested or not loop_forever or not is_synthetic:
                 break
             # Reset synthetic maze with next seed for continuous live stream showcase
             synthetic_seed += 1
@@ -469,21 +561,32 @@ def run_navigation_demo(
                 width=synthetic_size, height=synthetic_size, seed=synthetic_seed
             )
             reached_goal = False
-
-        final_state = env.get_state()
-        return {
-            "steps": steps_taken,
-            "reached_goal": reached_goal,
-            "param_count": param_count,
-            "final_pos": (final_state.player_x, final_state.player_y),
-            "frames_rendered": frames_rendered,
-        }
+    except KeyboardInterrupt:
+        interrupted = True
     finally:
+        _restore_sigterm_handler(prev_sigterm)
+        with env_lock:
+            final_state = env.get_state()
+            final_pos = (final_state.player_x, final_state.player_y)
         visualizer.close()
         if server is not None:
             server.stop()
         if env_override is None:
-            env.close()
+            with env_lock:
+                env.close()
+
+    return {
+        "steps": steps_taken,
+        "reached_goal": reached_goal,
+        "param_count": param_count,
+        "final_pos": final_pos,
+        "frames_rendered": frames_rendered,
+        "auto_checkpoints": [str(p) for p in auto_checkpoints],
+        "manual_checkpoints": [str(p) for p in manual_checkpoints],
+        "interrupted": interrupted,
+        "stream_port": server.port if server is not None else None,
+        "video_backend": getattr(visualizer, "video_backend", None),
+    }
 
 
 def _parse_args() -> argparse.Namespace:
@@ -507,6 +610,34 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--host", type=str, default="0.0.0.0", help="Web server bind host (default: 0.0.0.0 for LAN)")
     parser.add_argument("--port", type=int, default=8080, help="Web server bind port (default: 8080)")
     parser.add_argument("--window", type=str, default="null", help="PyBoy window backend (null or SDL2)")
+    parser.add_argument(
+        "--headless",
+        action="store_true",
+        help="Force PyBoy window='null' and disable live GUI window for faster-than-real-time clip rendering",
+    )
+    parser.add_argument(
+        "--show-window",
+        action="store_true",
+        help="Display live OpenCV visualizer window (disabled automatically by --headless)",
+    )
+    parser.add_argument(
+        "--auto-checkpoint",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Automatically save deterministic .state checkpoints into states/auto/ on map change, battle, or stuck",
+    )
+    parser.add_argument(
+        "--auto-checkpoint-dir",
+        type=Path,
+        default=Path("states/auto"),
+        help="Output directory for automatic .state checkpoints",
+    )
+    parser.add_argument(
+        "--manual-checkpoint-dir",
+        type=Path,
+        default=Path("states/manual"),
+        help="Output directory for manual S-hotkey .state checkpoints",
+    )
     parser.add_argument("--loop", action="store_true", help="Continuously generate new mazes in --synthetic --serve mode")
     return parser.parse_args()
 
@@ -531,12 +662,18 @@ def main() -> None:
         host=args.host,
         port=args.port,
         window=args.window,
+        headless=args.headless,
+        show_window=args.show_window,
+        auto_checkpoint=args.auto_checkpoint,
+        auto_checkpoint_dir=args.auto_checkpoint_dir,
+        manual_checkpoint_dir=args.manual_checkpoint_dir,
         loop_forever=args.loop,
     )
     print(
         f"[done] reached_goal={result['reached_goal']} steps={result['steps']} "
         f"final_pos={result['final_pos']} params={result['param_count']} "
-        f"frames={result['frames_rendered']}"
+        f"frames={result['frames_rendered']} auto_ckpts={len(result['auto_checkpoints'])} "
+        f"interrupted={result['interrupted']}"
     )
 
 

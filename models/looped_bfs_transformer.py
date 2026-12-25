@@ -226,15 +226,30 @@ class LoopedBFSTransformerBlock(nn.Module):
             self.fc2.weight[CH_OUT_V_START + head_idx, 11 + head_idx] = -1.0
 
     @torch.no_grad()
-    def forward(self, h: torch.Tensor) -> torch.Tensor:
-        """Execute one Transformer block step (multi-head attention + ReLU FFN)."""
+    def compute_attention_weights(self, h: torch.Tensor) -> torch.Tensor:
+        """Compute scaled dot-product attention weights ``softmax(Q @ K^T / sqrt(d_k))``.
+
+        Because ``W_Q`` and ``W_K`` read strictly from the static positional
+        channels (``0..4``), the resulting ``(..., n_heads, N, N)`` attention
+        matrix is mathematically invariant across loop iterations of a grid.
+        """
         prefix_shape = h.shape[:-1]
         q = self.W_Q(h).view(*prefix_shape, self.n_heads, self.d_k).transpose(-3, -2)
         k = self.W_K(h).view(*prefix_shape, self.n_heads, self.d_k).transpose(-3, -2)
+        scores = torch.matmul(q, k.transpose(-2, -1)) / math.sqrt(self.d_k)
+        return torch.softmax(scores, dim=-1)
+
+    @torch.no_grad()
+    def forward(
+        self,
+        h: torch.Tensor,
+        attn_weights: torch.Tensor | None = None,
+    ) -> torch.Tensor:
+        """Execute one Transformer block step (multi-head attention + ReLU FFN)."""
+        prefix_shape = h.shape[:-1]
+        attn = self.compute_attention_weights(h) if attn_weights is None else attn_weights
         v = self.W_V(h).view(*prefix_shape, self.n_heads, self.d_v).transpose(-3, -2)
 
-        scores = torch.matmul(q, k.transpose(-2, -1)) / math.sqrt(self.d_k)
-        attn = torch.softmax(scores, dim=-1)
         ctx = torch.matmul(attn, v)
         ctx_concat = ctx.transpose(-3, -2).reshape(*prefix_shape, self.n_heads * self.d_v)
 
@@ -360,6 +375,7 @@ class LoopedBFSTransformer(nn.Module):
 
         h = self.encode_grid(walkable, player_xy, goal_xy)
         is_player_mask = h[:num_cells, CH_IS_PLAYER]
+        attn_weights = self.block.compute_attention_weights(h)
 
         max_steps = int(num_steps) if num_steps is not None else num_cells
         fixed_loop = num_steps is not None and not stop_when_reached
@@ -372,7 +388,7 @@ class LoopedBFSTransformer(nn.Module):
 
         for _ in range(max_steps):
             prev_r = h[:num_cells, CH_R]
-            h = self.block(h)
+            h = self.block(h, attn_weights=attn_weights)
             curr_r = h[:num_cells, CH_R]
             curr_v = h[:num_cells, CH_V]
 

@@ -8,6 +8,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from pathlib import Path
 from typing import Iterator
 
 import cv2
@@ -83,6 +84,9 @@ def test_index_html_and_ephemeral_port() -> None:
         assert "/stream.mjpg" in html
         assert "/status.json" in html
         assert "/frame.jpg" in html
+        assert "/checkpoint" in html
+        assert "Save .state (S)" in html
+        assert "keydown" in html
 
 
 def test_frame_jpg_before_and_after_push() -> None:
@@ -275,3 +279,53 @@ def test_404_and_invalid_frame_validation() -> None:
         rgba = np.full((32, 32, 4), 255, dtype=np.uint8)
         server.push_frame(rgba)
         assert server.frame_seq == 1
+
+
+def test_post_checkpoint_without_callback_returns_501() -> None:
+    with LiveStreamServer(host="127.0.0.1", port=0) as server:
+        req = urllib.request.Request(f"{server.url}checkpoint", method="POST", data=b"")
+        with pytest.raises(urllib.error.HTTPError) as exc_info:
+            _NO_PROXY_OPENER.open(req, timeout=3.0)
+        assert exc_info.value.code == 501
+        payload = json.loads(exc_info.value.read().decode("utf-8"))
+        assert payload["ok"] is False
+        assert "error" in payload
+
+
+def test_post_checkpoint_with_callback_and_error_handling(tmp_path: Path) -> None:
+    calls: list[int] = []
+    saved_file = tmp_path / "manual_20261225_120000_map_00.state"
+
+    def _on_checkpoint() -> Path:
+        calls.append(1)
+        saved_file.write_bytes(b"state-bytes")
+        return saved_file
+
+    with LiveStreamServer(host="127.0.0.1", port=0, on_checkpoint=_on_checkpoint) as server:
+        req = urllib.request.Request(f"{server.url}checkpoint", method="POST", data=b"")
+        with _NO_PROXY_OPENER.open(req, timeout=3.0) as resp:
+            assert resp.status == 200
+            assert "application/json" in resp.headers.get("Content-Type", "")
+            payload = json.loads(resp.read().decode("utf-8"))
+
+        assert payload == {"ok": True, "path": str(saved_file)}
+        assert len(calls) == 1
+        assert saved_file.exists()
+
+    def _failing_checkpoint() -> str:
+        raise RuntimeError("emulator busy")
+
+    with LiveStreamServer(host="127.0.0.1", port=0, on_checkpoint=_failing_checkpoint) as server:
+        req = urllib.request.Request(f"{server.url}checkpoint", method="POST", data=b"")
+        with pytest.raises(urllib.error.HTTPError) as exc_info:
+            _NO_PROXY_OPENER.open(req, timeout=3.0)
+        assert exc_info.value.code == 500
+        payload = json.loads(exc_info.value.read().decode("utf-8"))
+        assert payload["ok"] is False
+        assert "emulator busy" in payload["error"]
+
+        # Unknown POST route returns 404 JSON.
+        bad_req = urllib.request.Request(f"{server.url}other", method="POST", data=b"")
+        with pytest.raises(urllib.error.HTTPError) as exc_404:
+            _NO_PROXY_OPENER.open(bad_req, timeout=3.0)
+        assert exc_404.value.code == 404
