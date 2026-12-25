@@ -1,7 +1,7 @@
 [project]
-name = "poke-zero-train-transformer"
-version = "0.1.0"
-description = "Zero-training, weight-space-programmed 422-parameter Looped ConvNet + GNN for Pokemon Red & Blue"
+name = "poke-wave-brain"
+version = "0.2.0"
+description = "Zero-training 17-parameter Tropical Value Iteration Network (34 B fp16, 4.58 KB RAM) for Pokemon Red & Blue"
 requires-python = ">=3.11"
 dependencies = [
     "torch>=2.2.0",

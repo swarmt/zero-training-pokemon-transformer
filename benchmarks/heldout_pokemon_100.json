@@ -1,0 +1,4562 @@
+{
+  "suite": "heldout_pokemon_100",
+  "seed": 20261225,
+  "delays": [
+    11,
+    35,
+    172,
+    193,
+    195,
+    356,
+    359,
+    387,
+    406,
+    412,
+    424,
+    506,
+    531,
+    539,
+    572,
+    638,
+    716,
+    725,
+    816,
+    819,
+    845,
+    872,
+    906,
+    933,
+    936,
+    941,
+    1191,
+    1209,
+    1217,
+    1221,
+    1255,
+    1297,
+    1317,
+    1448,
+    1453,
+    1544,
+    1567,
+    1573,
+    1575,
+    1579,
+    1621,
+    1627,
+    1833,
+    1835,
+    1861,
+    1918,
+    1941,
+    1960,
+    1966,
+    1980
+  ],
+  "max_steps": 25000,
+  "dtype": "fp16",
+  "hide_warp_dest": true,
+  "hide_walkable": false,
+  "model": {
+    "params": 17,
+    "nonzero_params": 17,
+    "weight_bytes_fp16": 34,
+    "persistent_state_bytes": 4688,
+    "scratch_bytes_max_fp16": 229992
+  },
+  "rom_sha256": {
+    "red": "5ca7ba01642a3b27b0cc0b5349b52792795b62d3ed977e98a09390659af96b7b",
+    "blue": "2a951313c2640e8c2cb21f25d1db019ae6245d9c7121f754fa61afd7bee6452d"
+  },
+  "state_sha256": {
+    "red": "c05789eff86b7ee4801fc97a4a420c52a35c2731408056914b084dce58df873f",
+    "blue": "0ef077eab4b28921acab9aa144f5001a7a7cddd55f913bd8051dec65b3a6c3d3"
+  },
+  "wall_seconds": 650.8,
+  "summary": {
+    "combined": {
+      "wins": 99,
+      "total": 100,
+      "win_rate": 0.99,
+      "wilson_95_ci": [
+        0.9455,
+        0.9982
+      ],
+      "win_steps_mean": 12721.5,
+      "win_steps_median": 11918,
+      "win_steps_min": 9502,
+      "win_steps_max": 20659,
+      "mean_blackouts": 1.8
+    },
+    "red": {
+      "wins": 50,
+      "total": 50,
+      "win_rate": 1.0,
+      "wilson_95_ci": [
+        0.9287,
+        1.0
+      ],
+      "win_steps_mean": 12116.5,
+      "win_steps_median": 11616.5,
+      "win_steps_min": 9502,
+      "win_steps_max": 17831,
+      "mean_blackouts": 1.6
+    },
+    "blue": {
+      "wins": 49,
+      "total": 50,
+      "win_rate": 0.98,
+      "wilson_95_ci": [
+        0.895,
+        0.9965
+      ],
+      "win_steps_mean": 13338.7,
+      "win_steps_median": 12479,
+      "win_steps_min": 9537,
+      "win_steps_max": 20659,
+      "mean_blackouts": 2
+    }
+  },
+  "failures": [
+    {
+      "rom": "blue",
+      "delay": 1579,
+      "fp16": true,
+      "won": false,
+      "steps": 25000,
+      "wall_s": 226.64,
+      "blackouts": 0,
+      "maps_visited": 15,
+      "milestones": {
+        "starter": 336,
+        "parcel": 1079,
+        "dex": 3161,
+        "forest": 4353
+      },
+      "end_map": "Viridian City",
+      "end_pos": [
+        30,
+        3
+      ],
+      "end_hp": [
+        42,
+        42
+      ],
+      "tail_maps": [
+        "24138:0x27:Rival's House",
+        "24142:0x00:Pallet Town",
+        "24146:0x27:Rival's House",
+        "24150:0x00:Pallet Town",
+        "24154:0x27:Rival's House",
+        "24158:0x00:Pallet Town",
+        "24162:0x27:Rival's House",
+        "24166:0x00:Pallet Town",
+        "24170:0x27:Rival's House",
+        "24174:0x00:Pallet Town",
+        "24187:0x0C:Route 1",
+        "24751:0x01:Viridian City"
+      ],
+      "button_sha256": null,
+      "error": null
+    }
+  ],
+  "trials": [
+    {
+      "rom": "blue",
+      "delay": 11,
+      "fp16": true,
+      "won": true,
+      "steps": 9537,
+      "wall_s": 150.32,
+      "blackouts": 0,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 240,
+        "parcel": 967,
+        "dex": 2908,
+        "forest": 3967,
+        "pewter": 8636,
+        "gym": 8783,
+        "badge": 9537
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        10,
+        39
+      ],
+      "tail_maps": [
+        "7038:0x00:Pallet Town",
+        "7083:0x0C:Route 1",
+        "7427:0x01:Viridian City",
+        "7667:0x0D:Route 2",
+        "7771:0x32:Viridian Forest South Gate",
+        "7782:0x33:Viridian Forest",
+        "8565:0x2F:Viridian Forest North Gate",
+        "8615:0x0D:Route 2",
+        "8636:0x02:Pewter City",
+        "8674:0x34:Pewter Museum 1F",
+        "8731:0x02:Pewter City",
+        "8783:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 35,
+      "fp16": true,
+      "won": true,
+      "steps": 12026,
+      "wall_s": 175.15,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 241,
+        "parcel": 1414,
+        "dex": 3295,
+        "forest": 4550,
+        "pewter": 8802,
+        "gym": 8949,
+        "badge": 12026
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        20,
+        42
+      ],
+      "tail_maps": [
+        "10111:0x32:Viridian Forest South Gate",
+        "10151:0x0D:Route 2",
+        "10194:0x01:Viridian City",
+        "10416:0x2C:Viridian Nickname House",
+        "10473:0x01:Viridian City",
+        "10707:0x0D:Route 2",
+        "10860:0x32:Viridian Forest South Gate",
+        "10871:0x33:Viridian Forest",
+        "11417:0x2F:Viridian Forest North Gate",
+        "11428:0x0D:Route 2",
+        "11502:0x02:Pewter City",
+        "11546:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 172,
+      "fp16": true,
+      "won": true,
+      "steps": 11191,
+      "wall_s": 167.77,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 240,
+        "parcel": 1182,
+        "dex": 4554,
+        "forest": 5749,
+        "pewter": 10412,
+        "gym": 10559,
+        "badge": 11191
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        24,
+        44
+      ],
+      "tail_maps": [
+        "8808:0x00:Pallet Town",
+        "8872:0x0C:Route 1",
+        "9216:0x01:Viridian City",
+        "9456:0x0D:Route 2",
+        "9497:0x32:Viridian Forest South Gate",
+        "9508:0x33:Viridian Forest",
+        "10288:0x2F:Viridian Forest North Gate",
+        "10338:0x0D:Route 2",
+        "10412:0x02:Pewter City",
+        "10450:0x34:Pewter Museum 1F",
+        "10507:0x02:Pewter City",
+        "10559:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 193,
+      "fp16": true,
+      "won": true,
+      "steps": 13749,
+      "wall_s": 196.45,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 232,
+        "parcel": 1727,
+        "dex": 3820,
+        "forest": 4869,
+        "pewter": 9567,
+        "gym": 9714,
+        "badge": 13749
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        38,
+        44
+      ],
+      "tail_maps": [
+        "11535:0x01:Viridian City",
+        "11722:0x0C:Route 1",
+        "11866:0x00:Pallet Town",
+        "11919:0x0C:Route 1",
+        "12569:0x01:Viridian City",
+        "12684:0x0D:Route 2",
+        "12783:0x32:Viridian Forest South Gate",
+        "12794:0x33:Viridian Forest",
+        "13201:0x2F:Viridian Forest North Gate",
+        "13212:0x0D:Route 2",
+        "13289:0x02:Pewter City",
+        "13333:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 195,
+      "fp16": true,
+      "won": true,
+      "steps": 14931,
+      "wall_s": 201.8,
+      "blackouts": 3,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 232,
+        "parcel": 1370,
+        "dex": 3202,
+        "forest": 4062,
+        "pewter": 8213,
+        "gym": 8360,
+        "badge": 14931
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        34,
+        44
+      ],
+      "tail_maps": [
+        "13008:0x00:Pallet Town",
+        "13025:0x28:Oak's Lab",
+        "13109:0x00:Pallet Town",
+        "13154:0x0C:Route 1",
+        "13608:0x01:Viridian City",
+        "13723:0x0D:Route 2",
+        "13872:0x32:Viridian Forest South Gate",
+        "13883:0x33:Viridian Forest",
+        "14300:0x2F:Viridian Forest North Gate",
+        "14311:0x0D:Route 2",
+        "14473:0x02:Pewter City",
+        "14517:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 356,
+      "fp16": true,
+      "won": true,
+      "steps": 11805,
+      "wall_s": 155.98,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 241,
+        "parcel": 1266,
+        "dex": 3106,
+        "forest": 4086,
+        "pewter": 9906,
+        "gym": 10053,
+        "badge": 11805
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        39,
+        46
+      ],
+      "tail_maps": [
+        "9906:0x02:Pewter City",
+        "9944:0x34:Pewter Museum 1F",
+        "10001:0x02:Pewter City",
+        "10053:0x36:Pewter Gym",
+        "10678:0x01:Viridian City",
+        "10711:0x0D:Route 2",
+        "10805:0x32:Viridian Forest South Gate",
+        "10843:0x33:Viridian Forest",
+        "11245:0x2F:Viridian Forest North Gate",
+        "11256:0x0D:Route 2",
+        "11333:0x02:Pewter City",
+        "11377:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 359,
+      "fp16": true,
+      "won": true,
+      "steps": 17453,
+      "wall_s": 233.3,
+      "blackouts": 6,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 336,
+        "parcel": 1516,
+        "dex": 3933,
+        "forest": 4868,
+        "pewter": 9382,
+        "gym": 9529,
+        "badge": 17453
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        36,
+        42
+      ],
+      "tail_maps": [
+        "15534:0x00:Pallet Town",
+        "15551:0x25:Player's House 1F",
+        "15594:0x00:Pallet Town",
+        "15638:0x0C:Route 1",
+        "16144:0x01:Viridian City",
+        "16384:0x0D:Route 2",
+        "16478:0x32:Viridian Forest South Gate",
+        "16489:0x33:Viridian Forest",
+        "16806:0x2F:Viridian Forest North Gate",
+        "16817:0x0D:Route 2",
+        "16950:0x02:Pewter City",
+        "16994:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 387,
+      "fp16": true,
+      "won": true,
+      "steps": 11906,
+      "wall_s": 143.04,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 327,
+        "parcel": 1196,
+        "dex": 3240,
+        "forest": 4246,
+        "pewter": 8896,
+        "gym": 9043,
+        "badge": 11906
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        39,
+        42
+      ],
+      "tail_maps": [
+        "10156:0x32:Viridian Forest South Gate",
+        "10194:0x0D:Route 2",
+        "10290:0x01:Viridian City",
+        "10516:0x2C:Viridian Nickname House",
+        "10573:0x01:Viridian City",
+        "10807:0x0D:Route 2",
+        "10848:0x32:Viridian Forest South Gate",
+        "10859:0x33:Viridian Forest",
+        "11265:0x2F:Viridian Forest North Gate",
+        "11276:0x0D:Route 2",
+        "11411:0x02:Pewter City",
+        "11455:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 406,
+      "fp16": true,
+      "won": true,
+      "steps": 12519,
+      "wall_s": 144.57,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 231,
+        "parcel": 1294,
+        "dex": 3411,
+        "forest": 4657,
+        "pewter": 9206,
+        "gym": 9353,
+        "badge": 12519
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        27,
+        43
+      ],
+      "tail_maps": [
+        "10837:0x32:Viridian Forest South Gate",
+        "10877:0x0D:Route 2",
+        "10920:0x01:Viridian City",
+        "11142:0x2C:Viridian Nickname House",
+        "11201:0x01:Viridian City",
+        "11435:0x0D:Route 2",
+        "11562:0x32:Viridian Forest South Gate",
+        "11573:0x33:Viridian Forest",
+        "11935:0x2F:Viridian Forest North Gate",
+        "11946:0x0D:Route 2",
+        "12020:0x02:Pewter City",
+        "12064:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 412,
+      "fp16": true,
+      "won": true,
+      "steps": 9658,
+      "wall_s": 119.62,
+      "blackouts": 0,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 240,
+        "parcel": 1479,
+        "dex": 3225,
+        "forest": 4157,
+        "pewter": 8859,
+        "gym": 9006,
+        "badge": 9658
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        3,
+        39
+      ],
+      "tail_maps": [
+        "7465:0x01:Viridian City",
+        "7682:0x2C:Viridian Nickname House",
+        "7737:0x01:Viridian City",
+        "7971:0x0D:Route 2",
+        "8065:0x32:Viridian Forest South Gate",
+        "8076:0x33:Viridian Forest",
+        "8788:0x2F:Viridian Forest North Gate",
+        "8838:0x0D:Route 2",
+        "8859:0x02:Pewter City",
+        "8897:0x34:Pewter Museum 1F",
+        "8954:0x02:Pewter City",
+        "9006:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 424,
+      "fp16": true,
+      "won": true,
+      "steps": 15253,
+      "wall_s": 188.91,
+      "blackouts": 3,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 232,
+        "parcel": 1381,
+        "dex": 3147,
+        "forest": 4850,
+        "pewter": 12775,
+        "gym": 12922,
+        "badge": 15253
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        20,
+        43
+      ],
+      "tail_maps": [
+        "13586:0x01:Viridian City",
+        "13800:0x0D:Route 2",
+        "13841:0x32:Viridian Forest South Gate",
+        "13845:0x0D:Route 2",
+        "13941:0x01:Viridian City",
+        "14176:0x0D:Route 2",
+        "14217:0x32:Viridian Forest South Gate",
+        "14228:0x33:Viridian Forest",
+        "14728:0x2F:Viridian Forest North Gate",
+        "14739:0x0D:Route 2",
+        "14759:0x02:Pewter City",
+        "14803:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 506,
+      "fp16": true,
+      "won": true,
+      "steps": 11858,
+      "wall_s": 147.35,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 263,
+        "parcel": 1619,
+        "dex": 3503,
+        "forest": 4676,
+        "pewter": 8878,
+        "gym": 9025,
+        "badge": 11858
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        11,
+        44
+      ],
+      "tail_maps": [
+        "10362:0x32:Viridian Forest South Gate",
+        "10400:0x0D:Route 2",
+        "10443:0x01:Viridian City",
+        "10665:0x2C:Viridian Nickname House",
+        "10720:0x01:Viridian City",
+        "10954:0x0D:Route 2",
+        "10995:0x32:Viridian Forest South Gate",
+        "11006:0x33:Viridian Forest",
+        "11376:0x2F:Viridian Forest North Gate",
+        "11387:0x0D:Route 2",
+        "11408:0x02:Pewter City",
+        "11452:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 531,
+      "fp16": true,
+      "won": true,
+      "steps": 10692,
+      "wall_s": 124.51,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 231,
+        "parcel": 1500,
+        "dex": 3285,
+        "forest": 4460,
+        "pewter": 8788,
+        "gym": 8935,
+        "badge": 10692
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        17,
+        41
+      ],
+      "tail_maps": [
+        "8788:0x02:Pewter City",
+        "8826:0x34:Pewter Museum 1F",
+        "8883:0x02:Pewter City",
+        "8935:0x36:Pewter Gym",
+        "9459:0x01:Viridian City",
+        "9492:0x0D:Route 2",
+        "9590:0x32:Viridian Forest South Gate",
+        "9628:0x33:Viridian Forest",
+        "10084:0x2F:Viridian Forest North Gate",
+        "10095:0x0D:Route 2",
+        "10171:0x02:Pewter City",
+        "10215:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 539,
+      "fp16": true,
+      "won": true,
+      "steps": 10592,
+      "wall_s": 126.78,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 232,
+        "parcel": 1792,
+        "dex": 3603,
+        "forest": 4423,
+        "pewter": 8777,
+        "gym": 8924,
+        "badge": 10592
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        31,
+        43
+      ],
+      "tail_maps": [
+        "8777:0x02:Pewter City",
+        "8815:0x34:Pewter Museum 1F",
+        "8872:0x02:Pewter City",
+        "8924:0x36:Pewter Gym",
+        "9456:0x01:Viridian City",
+        "9489:0x0D:Route 2",
+        "9655:0x32:Viridian Forest South Gate",
+        "9695:0x33:Viridian Forest",
+        "10042:0x2F:Viridian Forest North Gate",
+        "10053:0x0D:Route 2",
+        "10128:0x02:Pewter City",
+        "10172:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 572,
+      "fp16": true,
+      "won": true,
+      "steps": 10940,
+      "wall_s": 128.19,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 231,
+        "parcel": 1360,
+        "dex": 3371,
+        "forest": 4742,
+        "pewter": 9322,
+        "gym": 9469,
+        "badge": 10940
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        6,
+        41
+      ],
+      "tail_maps": [
+        "9322:0x02:Pewter City",
+        "9360:0x34:Pewter Museum 1F",
+        "9417:0x02:Pewter City",
+        "9469:0x36:Pewter Gym",
+        "9943:0x01:Viridian City",
+        "9976:0x0D:Route 2",
+        "10017:0x32:Viridian Forest South Gate",
+        "10055:0x33:Viridian Forest",
+        "10347:0x2F:Viridian Forest North Gate",
+        "10358:0x0D:Route 2",
+        "10431:0x02:Pewter City",
+        "10475:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 638,
+      "fp16": true,
+      "won": true,
+      "steps": 11251,
+      "wall_s": 132.17,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 254,
+        "parcel": 1338,
+        "dex": 3295,
+        "forest": 4540,
+        "pewter": 9368,
+        "gym": 9515,
+        "badge": 11251
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        23,
+        43
+      ],
+      "tail_maps": [
+        "9368:0x02:Pewter City",
+        "9406:0x34:Pewter Museum 1F",
+        "9463:0x02:Pewter City",
+        "9515:0x36:Pewter Gym",
+        "10098:0x01:Viridian City",
+        "10131:0x0D:Route 2",
+        "10280:0x32:Viridian Forest South Gate",
+        "10321:0x33:Viridian Forest",
+        "10697:0x2F:Viridian Forest North Gate",
+        "10708:0x0D:Route 2",
+        "10729:0x02:Pewter City",
+        "10773:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 716,
+      "fp16": true,
+      "won": true,
+      "steps": 10352,
+      "wall_s": 126.2,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 231,
+        "parcel": 1447,
+        "dex": 3301,
+        "forest": 4378,
+        "pewter": 8487,
+        "gym": 8634,
+        "badge": 10352
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        22,
+        40
+      ],
+      "tail_maps": [
+        "8487:0x02:Pewter City",
+        "8525:0x34:Pewter Museum 1F",
+        "8582:0x02:Pewter City",
+        "8634:0x36:Pewter Gym",
+        "9213:0x01:Viridian City",
+        "9246:0x0D:Route 2",
+        "9287:0x32:Viridian Forest South Gate",
+        "9325:0x33:Viridian Forest",
+        "9729:0x2F:Viridian Forest North Gate",
+        "9740:0x0D:Route 2",
+        "9813:0x02:Pewter City",
+        "9857:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 725,
+      "fp16": true,
+      "won": true,
+      "steps": 17365,
+      "wall_s": 213.23,
+      "blackouts": 3,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 240,
+        "parcel": 1080,
+        "dex": 4088,
+        "forest": 5344,
+        "pewter": 9968,
+        "gym": 10115,
+        "badge": 17365
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        27,
+        47
+      ],
+      "tail_maps": [
+        "15208:0x02:Pewter City",
+        "15252:0x36:Pewter Gym",
+        "15820:0x00:Pallet Town",
+        "15839:0x0C:Route 1",
+        "16223:0x01:Viridian City",
+        "16463:0x0D:Route 2",
+        "16504:0x32:Viridian Forest South Gate",
+        "16515:0x33:Viridian Forest",
+        "16816:0x2F:Viridian Forest North Gate",
+        "16827:0x0D:Route 2",
+        "16900:0x02:Pewter City",
+        "16944:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 816,
+      "fp16": true,
+      "won": true,
+      "steps": 20659,
+      "wall_s": 243.28,
+      "blackouts": 5,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 240,
+        "parcel": 1136,
+        "dex": 3167,
+        "forest": 4133,
+        "pewter": 9148,
+        "gym": 9295,
+        "badge": 20659
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        40,
+        45
+      ],
+      "tail_maps": [
+        "18611:0x00:Pallet Town",
+        "18630:0x0C:Route 1",
+        "19088:0x01:Viridian City",
+        "19328:0x0D:Route 2",
+        "19406:0x01:Viridian City",
+        "19641:0x0D:Route 2",
+        "19682:0x32:Viridian Forest South Gate",
+        "19693:0x33:Viridian Forest",
+        "20141:0x2F:Viridian Forest North Gate",
+        "20167:0x0D:Route 2",
+        "20241:0x02:Pewter City",
+        "20285:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 819,
+      "fp16": true,
+      "won": true,
+      "steps": 11918,
+      "wall_s": 142.55,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 232,
+        "parcel": 1234,
+        "dex": 3263,
+        "forest": 4535,
+        "pewter": 8871,
+        "gym": 9018,
+        "badge": 11918
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        1,
+        40
+      ],
+      "tail_maps": [
+        "10336:0x32:Viridian Forest South Gate",
+        "10376:0x0D:Route 2",
+        "10419:0x01:Viridian City",
+        "10641:0x2C:Viridian Nickname House",
+        "10695:0x01:Viridian City",
+        "10931:0x0D:Route 2",
+        "11077:0x32:Viridian Forest South Gate",
+        "11088:0x33:Viridian Forest",
+        "11328:0x2F:Viridian Forest North Gate",
+        "11339:0x0D:Route 2",
+        "11412:0x02:Pewter City",
+        "11456:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 845,
+      "fp16": true,
+      "won": true,
+      "steps": 13901,
+      "wall_s": 166.16,
+      "blackouts": 3,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 336,
+        "parcel": 1762,
+        "dex": 3601,
+        "forest": 4454,
+        "pewter": 8777,
+        "gym": 8924,
+        "badge": 13901
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        8,
+        46
+      ],
+      "tail_maps": [
+        "12000:0x01:Viridian City",
+        "12226:0x2B:Viridian School House",
+        "12261:0x01:Viridian City",
+        "12442:0x29:Viridian Pokecenter",
+        "12533:0x01:Viridian City",
+        "12749:0x0D:Route 2",
+        "12847:0x32:Viridian Forest South Gate",
+        "12858:0x33:Viridian Forest",
+        "13306:0x2F:Viridian Forest North Gate",
+        "13317:0x0D:Route 2",
+        "13394:0x02:Pewter City",
+        "13438:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 872,
+      "fp16": true,
+      "won": true,
+      "steps": 10729,
+      "wall_s": 128.01,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 232,
+        "parcel": 1347,
+        "dex": 3443,
+        "forest": 4535,
+        "pewter": 8898,
+        "gym": 9045,
+        "badge": 10729
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        23,
+        43
+      ],
+      "tail_maps": [
+        "8898:0x02:Pewter City",
+        "8936:0x34:Pewter Museum 1F",
+        "8993:0x02:Pewter City",
+        "9045:0x36:Pewter Gym",
+        "9707:0x01:Viridian City",
+        "9740:0x0D:Route 2",
+        "9781:0x32:Viridian Forest South Gate",
+        "9819:0x33:Viridian Forest",
+        "10110:0x2F:Viridian Forest North Gate",
+        "10121:0x0D:Route 2",
+        "10194:0x02:Pewter City",
+        "10238:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 906,
+      "fp16": true,
+      "won": true,
+      "steps": 14928,
+      "wall_s": 182.39,
+      "blackouts": 3,
+      "maps_visited": 20,
+      "milestones": {
+        "starter": 241,
+        "parcel": 1363,
+        "dex": 3702,
+        "forest": 4972,
+        "pewter": 10834,
+        "gym": 11090,
+        "badge": 14928
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        32,
+        45
+      ],
+      "tail_maps": [
+        "13178:0x01:Viridian City",
+        "13400:0x2C:Viridian Nickname House",
+        "13464:0x01:Viridian City",
+        "13695:0x2B:Viridian School House",
+        "13730:0x01:Viridian City",
+        "13934:0x0D:Route 2",
+        "14030:0x32:Viridian Forest South Gate",
+        "14041:0x33:Viridian Forest",
+        "14346:0x2F:Viridian Forest North Gate",
+        "14357:0x0D:Route 2",
+        "14430:0x02:Pewter City",
+        "14474:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 933,
+      "fp16": true,
+      "won": true,
+      "steps": 16773,
+      "wall_s": 205.44,
+      "blackouts": 4,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 240,
+        "parcel": 1710,
+        "dex": 3269,
+        "forest": 4397,
+        "pewter": 8802,
+        "gym": 8949,
+        "badge": 16773
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        39,
+        44
+      ],
+      "tail_maps": [
+        "14838:0x32:Viridian Forest South Gate",
+        "14849:0x33:Viridian Forest",
+        "15399:0x32:Viridian Forest South Gate",
+        "15409:0x0D:Route 2",
+        "15452:0x01:Viridian City",
+        "15687:0x0D:Route 2",
+        "15781:0x32:Viridian Forest South Gate",
+        "15792:0x33:Viridian Forest",
+        "16264:0x2F:Viridian Forest North Gate",
+        "16275:0x0D:Route 2",
+        "16295:0x02:Pewter City",
+        "16339:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 936,
+      "fp16": true,
+      "won": true,
+      "steps": 15336,
+      "wall_s": 188.09,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 240,
+        "parcel": 1065,
+        "dex": 2902,
+        "forest": 4694,
+        "pewter": 12569,
+        "gym": 12716,
+        "badge": 15336
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        38,
+        44
+      ],
+      "tail_maps": [
+        "13810:0x01:Viridian City",
+        "13926:0x0D:Route 2",
+        "14023:0x32:Viridian Forest South Gate",
+        "14027:0x0D:Route 2",
+        "14176:0x01:Viridian City",
+        "14411:0x0D:Route 2",
+        "14452:0x32:Viridian Forest South Gate",
+        "14463:0x33:Viridian Forest",
+        "14825:0x2F:Viridian Forest North Gate",
+        "14836:0x0D:Route 2",
+        "14857:0x02:Pewter City",
+        "14901:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 941,
+      "fp16": true,
+      "won": true,
+      "steps": 13408,
+      "wall_s": 156.2,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 240,
+        "parcel": 1182,
+        "dex": 4781,
+        "forest": 5870,
+        "pewter": 10340,
+        "gym": 10487,
+        "badge": 13408
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        28,
+        42
+      ],
+      "tail_maps": [
+        "11692:0x32:Viridian Forest South Gate",
+        "11732:0x0D:Route 2",
+        "11775:0x01:Viridian City",
+        "11997:0x2C:Viridian Nickname House",
+        "12056:0x01:Viridian City",
+        "12290:0x0D:Route 2",
+        "12386:0x32:Viridian Forest South Gate",
+        "12397:0x33:Viridian Forest",
+        "12861:0x2F:Viridian Forest North Gate",
+        "12872:0x0D:Route 2",
+        "12892:0x02:Pewter City",
+        "12936:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 1191,
+      "fp16": true,
+      "won": true,
+      "steps": 16608,
+      "wall_s": 196.79,
+      "blackouts": 2,
+      "maps_visited": 20,
+      "milestones": {
+        "starter": 231,
+        "parcel": 1342,
+        "dex": 3333,
+        "forest": 4528,
+        "pewter": 9810,
+        "gym": 10066,
+        "badge": 16608
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        40,
+        45
+      ],
+      "tail_maps": [
+        "15108:0x01:Viridian City",
+        "15322:0x0D:Route 2",
+        "15416:0x32:Viridian Forest South Gate",
+        "15420:0x0D:Route 2",
+        "15463:0x01:Viridian City",
+        "15699:0x0D:Route 2",
+        "15739:0x32:Viridian Forest South Gate",
+        "15750:0x33:Viridian Forest",
+        "16071:0x2F:Viridian Forest North Gate",
+        "16082:0x0D:Route 2",
+        "16155:0x02:Pewter City",
+        "16199:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 1209,
+      "fp16": true,
+      "won": true,
+      "steps": 12952,
+      "wall_s": 156.44,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 241,
+        "parcel": 1177,
+        "dex": 4513,
+        "forest": 5634,
+        "pewter": 9974,
+        "gym": 10121,
+        "badge": 12952
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        31,
+        42
+      ],
+      "tail_maps": [
+        "11370:0x32:Viridian Forest South Gate",
+        "11398:0x0D:Route 2",
+        "11441:0x01:Viridian City",
+        "11663:0x2C:Viridian Nickname House",
+        "11718:0x01:Viridian City",
+        "11952:0x0D:Route 2",
+        "12046:0x32:Viridian Forest South Gate",
+        "12057:0x33:Viridian Forest",
+        "12297:0x2F:Viridian Forest North Gate",
+        "12308:0x0D:Route 2",
+        "12441:0x02:Pewter City",
+        "12485:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 1217,
+      "fp16": true,
+      "won": true,
+      "steps": 12416,
+      "wall_s": 158.82,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 240,
+        "parcel": 997,
+        "dex": 4197,
+        "forest": 5115,
+        "pewter": 9361,
+        "gym": 9508,
+        "badge": 12416
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        30,
+        44
+      ],
+      "tail_maps": [
+        "10627:0x32:Viridian Forest South Gate",
+        "10665:0x0D:Route 2",
+        "10708:0x01:Viridian City",
+        "10930:0x2C:Viridian Nickname House",
+        "10987:0x01:Viridian City",
+        "11221:0x0D:Route 2",
+        "11262:0x32:Viridian Forest South Gate",
+        "11273:0x33:Viridian Forest",
+        "11755:0x2F:Viridian Forest North Gate",
+        "11766:0x0D:Route 2",
+        "11895:0x02:Pewter City",
+        "11939:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 1221,
+      "fp16": true,
+      "won": true,
+      "steps": 13131,
+      "wall_s": 158.59,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 231,
+        "parcel": 1176,
+        "dex": 4433,
+        "forest": 5303,
+        "pewter": 9862,
+        "gym": 10009,
+        "badge": 13131
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        39,
+        45
+      ],
+      "tail_maps": [
+        "11271:0x32:Viridian Forest South Gate",
+        "11311:0x0D:Route 2",
+        "11354:0x01:Viridian City",
+        "11580:0x2C:Viridian Nickname House",
+        "11637:0x01:Viridian City",
+        "11871:0x0D:Route 2",
+        "11912:0x32:Viridian Forest South Gate",
+        "11923:0x33:Viridian Forest",
+        "12556:0x2F:Viridian Forest North Gate",
+        "12567:0x0D:Route 2",
+        "12642:0x02:Pewter City",
+        "12686:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 1255,
+      "fp16": true,
+      "won": true,
+      "steps": 12479,
+      "wall_s": 151.38,
+      "blackouts": 3,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 240,
+        "parcel": 1702,
+        "dex": 4630,
+        "forest": 5565,
+        "pewter": 10651,
+        "gym": 10798,
+        "badge": 12479
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        25,
+        42
+      ],
+      "tail_maps": [
+        "10651:0x02:Pewter City",
+        "10689:0x34:Pewter Museum 1F",
+        "10746:0x02:Pewter City",
+        "10798:0x36:Pewter Gym",
+        "11344:0x01:Viridian City",
+        "11377:0x0D:Route 2",
+        "11471:0x32:Viridian Forest South Gate",
+        "11511:0x33:Viridian Forest",
+        "11802:0x2F:Viridian Forest North Gate",
+        "11813:0x0D:Route 2",
+        "11940:0x02:Pewter City",
+        "11984:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 1297,
+      "fp16": true,
+      "won": true,
+      "steps": 18910,
+      "wall_s": 204.44,
+      "blackouts": 3,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 240,
+        "parcel": 1054,
+        "dex": 3002,
+        "forest": 4414,
+        "pewter": 10047,
+        "gym": 10194,
+        "badge": 18910
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        41,
+        46
+      ],
+      "tail_maps": [
+        "17274:0x01:Viridian City",
+        "17514:0x0D:Route 2",
+        "17612:0x32:Viridian Forest South Gate",
+        "17616:0x0D:Route 2",
+        "17659:0x01:Viridian City",
+        "17894:0x0D:Route 2",
+        "17988:0x32:Viridian Forest South Gate",
+        "17999:0x33:Viridian Forest",
+        "18361:0x2F:Viridian Forest North Gate",
+        "18372:0x0D:Route 2",
+        "18446:0x02:Pewter City",
+        "18490:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 1317,
+      "fp16": true,
+      "won": true,
+      "steps": 11572,
+      "wall_s": 134.4,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 240,
+        "parcel": 1579,
+        "dex": 3700,
+        "forest": 5077,
+        "pewter": 9708,
+        "gym": 9855,
+        "badge": 11572
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        31,
+        42
+      ],
+      "tail_maps": [
+        "9708:0x02:Pewter City",
+        "9746:0x34:Pewter Museum 1F",
+        "9803:0x02:Pewter City",
+        "9855:0x36:Pewter Gym",
+        "10525:0x01:Viridian City",
+        "10558:0x0D:Route 2",
+        "10599:0x32:Viridian Forest South Gate",
+        "10641:0x33:Viridian Forest",
+        "11043:0x2F:Viridian Forest North Gate",
+        "11054:0x0D:Route 2",
+        "11075:0x02:Pewter City",
+        "11119:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 1448,
+      "fp16": true,
+      "won": true,
+      "steps": 17227,
+      "wall_s": 186.28,
+      "blackouts": 3,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 240,
+        "parcel": 1097,
+        "dex": 5164,
+        "forest": 6076,
+        "pewter": 10175,
+        "gym": 10322,
+        "badge": 17227
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        38,
+        46
+      ],
+      "tail_maps": [
+        "15622:0x32:Viridian Forest South Gate",
+        "15632:0x0D:Route 2",
+        "15728:0x01:Viridian City",
+        "15972:0x2A:Viridian Mart",
+        "16002:0x01:Viridian City",
+        "16228:0x0D:Route 2",
+        "16324:0x32:Viridian Forest South Gate",
+        "16335:0x33:Viridian Forest",
+        "16652:0x2F:Viridian Forest North Gate",
+        "16663:0x0D:Route 2",
+        "16737:0x02:Pewter City",
+        "16781:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 1453,
+      "fp16": true,
+      "won": true,
+      "steps": 11374,
+      "wall_s": 129.71,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 240,
+        "parcel": 1466,
+        "dex": 3577,
+        "forest": 4596,
+        "pewter": 9449,
+        "gym": 9596,
+        "badge": 11374
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        29,
+        42
+      ],
+      "tail_maps": [
+        "9449:0x02:Pewter City",
+        "9487:0x34:Pewter Museum 1F",
+        "9544:0x02:Pewter City",
+        "9596:0x36:Pewter Gym",
+        "10182:0x01:Viridian City",
+        "10215:0x0D:Route 2",
+        "10313:0x32:Viridian Forest South Gate",
+        "10351:0x33:Viridian Forest",
+        "10808:0x2F:Viridian Forest North Gate",
+        "10819:0x0D:Route 2",
+        "10892:0x02:Pewter City",
+        "10936:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 1544,
+      "fp16": true,
+      "won": true,
+      "steps": 12253,
+      "wall_s": 139.67,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 240,
+        "parcel": 1093,
+        "dex": 3915,
+        "forest": 5024,
+        "pewter": 9374,
+        "gym": 9521,
+        "badge": 12253
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        28,
+        40
+      ],
+      "tail_maps": [
+        "10658:0x32:Viridian Forest South Gate",
+        "10696:0x0D:Route 2",
+        "10739:0x01:Viridian City",
+        "10961:0x2C:Viridian Nickname House",
+        "11015:0x01:Viridian City",
+        "11249:0x0D:Route 2",
+        "11290:0x32:Viridian Forest South Gate",
+        "11301:0x33:Viridian Forest",
+        "11667:0x2F:Viridian Forest North Gate",
+        "11678:0x0D:Route 2",
+        "11752:0x02:Pewter City",
+        "11796:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 1567,
+      "fp16": true,
+      "won": true,
+      "steps": 11819,
+      "wall_s": 133.45,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 264,
+        "parcel": 1309,
+        "dex": 3343,
+        "forest": 4648,
+        "pewter": 9572,
+        "gym": 9719,
+        "badge": 11819
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        29,
+        41
+      ],
+      "tail_maps": [
+        "10087:0x01:Viridian City",
+        "10301:0x0D:Route 2",
+        "10448:0x32:Viridian Forest South Gate",
+        "10452:0x0D:Route 2",
+        "10495:0x01:Viridian City",
+        "10730:0x0D:Route 2",
+        "10881:0x32:Viridian Forest South Gate",
+        "10892:0x33:Viridian Forest",
+        "11198:0x2F:Viridian Forest North Gate",
+        "11209:0x0D:Route 2",
+        "11283:0x02:Pewter City",
+        "11327:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 1573,
+      "fp16": true,
+      "won": true,
+      "steps": 17402,
+      "wall_s": 179.61,
+      "blackouts": 3,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 240,
+        "parcel": 1590,
+        "dex": 3574,
+        "forest": 4703,
+        "pewter": 12423,
+        "gym": 12570,
+        "badge": 17402
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        46,
+        46
+      ],
+      "tail_maps": [
+        "15075:0x00:Pallet Town",
+        "15094:0x0C:Route 1",
+        "15685:0x01:Viridian City",
+        "15930:0x0D:Route 2",
+        "16061:0x01:Viridian City",
+        "16296:0x0D:Route 2",
+        "16445:0x32:Viridian Forest South Gate",
+        "16456:0x33:Viridian Forest",
+        "16834:0x2F:Viridian Forest North Gate",
+        "16845:0x0D:Route 2",
+        "16919:0x02:Pewter City",
+        "16963:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 1575,
+      "fp16": true,
+      "won": true,
+      "steps": 14524,
+      "wall_s": 156.64,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 240,
+        "parcel": 1435,
+        "dex": 3503,
+        "forest": 4812,
+        "pewter": 12141,
+        "gym": 12288,
+        "badge": 14524
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        2,
+        41
+      ],
+      "tail_maps": [
+        "12720:0x01:Viridian City",
+        "12934:0x0D:Route 2",
+        "13083:0x32:Viridian Forest South Gate",
+        "13093:0x0D:Route 2",
+        "13136:0x01:Viridian City",
+        "13371:0x0D:Route 2",
+        "13465:0x32:Viridian Forest South Gate",
+        "13476:0x33:Viridian Forest",
+        "13894:0x2F:Viridian Forest North Gate",
+        "13905:0x0D:Route 2",
+        "13978:0x02:Pewter City",
+        "14022:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 1579,
+      "fp16": true,
+      "won": false,
+      "steps": 25000,
+      "wall_s": 226.64,
+      "blackouts": 0,
+      "maps_visited": 15,
+      "milestones": {
+        "starter": 336,
+        "parcel": 1079,
+        "dex": 3161,
+        "forest": 4353
+      },
+      "end_map": "Viridian City",
+      "end_pos": [
+        30,
+        3
+      ],
+      "end_hp": [
+        42,
+        42
+      ],
+      "tail_maps": [
+        "24138:0x27:Rival's House",
+        "24142:0x00:Pallet Town",
+        "24146:0x27:Rival's House",
+        "24150:0x00:Pallet Town",
+        "24154:0x27:Rival's House",
+        "24158:0x00:Pallet Town",
+        "24162:0x27:Rival's House",
+        "24166:0x00:Pallet Town",
+        "24170:0x27:Rival's House",
+        "24174:0x00:Pallet Town",
+        "24187:0x0C:Route 1",
+        "24751:0x01:Viridian City"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 1621,
+      "fp16": true,
+      "won": true,
+      "steps": 11830,
+      "wall_s": 127.83,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 336,
+        "parcel": 1238,
+        "dex": 3110,
+        "forest": 4797,
+        "pewter": 9496,
+        "gym": 9643,
+        "badge": 11830
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        13,
+        42
+      ],
+      "tail_maps": [
+        "10102:0x01:Viridian City",
+        "10316:0x0D:Route 2",
+        "10463:0x32:Viridian Forest South Gate",
+        "10467:0x0D:Route 2",
+        "10510:0x01:Viridian City",
+        "10745:0x0D:Route 2",
+        "10839:0x32:Viridian Forest South Gate",
+        "10850:0x33:Viridian Forest",
+        "11200:0x2F:Viridian Forest North Gate",
+        "11211:0x0D:Route 2",
+        "11285:0x02:Pewter City",
+        "11329:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 1627,
+      "fp16": true,
+      "won": true,
+      "steps": 16548,
+      "wall_s": 168.67,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 240,
+        "parcel": 1412,
+        "dex": 3279,
+        "forest": 4742,
+        "pewter": 9918,
+        "gym": 10065,
+        "badge": 16548
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        9,
+        46
+      ],
+      "tail_maps": [
+        "14778:0x00:Pallet Town",
+        "14790:0x27:Rival's House",
+        "14813:0x00:Pallet Town",
+        "14877:0x0C:Route 1",
+        "15229:0x01:Viridian City",
+        "15474:0x0D:Route 2",
+        "15515:0x32:Viridian Forest South Gate",
+        "15526:0x33:Viridian Forest",
+        "15996:0x2F:Viridian Forest North Gate",
+        "16007:0x0D:Route 2",
+        "16027:0x02:Pewter City",
+        "16071:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 1833,
+      "fp16": true,
+      "won": true,
+      "steps": 13482,
+      "wall_s": 139.97,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 240,
+        "parcel": 1254,
+        "dex": 3194,
+        "forest": 4429,
+        "pewter": 8983,
+        "gym": 9130,
+        "badge": 13482
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        31,
+        47
+      ],
+      "tail_maps": [
+        "11401:0x01:Viridian City",
+        "11623:0x2C:Viridian Nickname House",
+        "11677:0x01:Viridian City",
+        "11908:0x2B:Viridian School House",
+        "11943:0x01:Viridian City",
+        "12147:0x0D:Route 2",
+        "12241:0x32:Viridian Forest South Gate",
+        "12252:0x33:Viridian Forest",
+        "12907:0x2F:Viridian Forest North Gate",
+        "12918:0x0D:Route 2",
+        "12992:0x02:Pewter City",
+        "13036:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 1835,
+      "fp16": true,
+      "won": true,
+      "steps": 12990,
+      "wall_s": 129.24,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 240,
+        "parcel": 1169,
+        "dex": 4466,
+        "forest": 5685,
+        "pewter": 9889,
+        "gym": 10036,
+        "badge": 12990
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        23,
+        45
+      ],
+      "tail_maps": [
+        "11231:0x32:Viridian Forest South Gate",
+        "11269:0x0D:Route 2",
+        "11365:0x01:Viridian City",
+        "11587:0x2C:Viridian Nickname House",
+        "11641:0x01:Viridian City",
+        "11875:0x0D:Route 2",
+        "11969:0x32:Viridian Forest South Gate",
+        "11980:0x33:Viridian Forest",
+        "12362:0x2F:Viridian Forest North Gate",
+        "12373:0x0D:Route 2",
+        "12447:0x02:Pewter City",
+        "12491:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 1861,
+      "fp16": true,
+      "won": true,
+      "steps": 11386,
+      "wall_s": 112.09,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 336,
+        "parcel": 1268,
+        "dex": 3082,
+        "forest": 4636,
+        "pewter": 9399,
+        "gym": 9546,
+        "badge": 11386
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        9,
+        40
+      ],
+      "tail_maps": [
+        "9399:0x02:Pewter City",
+        "9437:0x34:Pewter Museum 1F",
+        "9494:0x02:Pewter City",
+        "9546:0x36:Pewter Gym",
+        "9862:0x01:Viridian City",
+        "9895:0x0D:Route 2",
+        "9989:0x32:Viridian Forest South Gate",
+        "10029:0x33:Viridian Forest",
+        "10478:0x2F:Viridian Forest North Gate",
+        "10489:0x0D:Route 2",
+        "10616:0x02:Pewter City",
+        "10660:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 1918,
+      "fp16": true,
+      "won": true,
+      "steps": 14744,
+      "wall_s": 136.18,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 241,
+        "parcel": 1635,
+        "dex": 3613,
+        "forest": 4543,
+        "pewter": 9026,
+        "gym": 9173,
+        "badge": 14744
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        31,
+        42
+      ],
+      "tail_maps": [
+        "12717:0x00:Pallet Town",
+        "12729:0x27:Rival's House",
+        "12752:0x00:Pallet Town",
+        "12816:0x0C:Route 1",
+        "13403:0x01:Viridian City",
+        "13589:0x0D:Route 2",
+        "13685:0x32:Viridian Forest South Gate",
+        "13696:0x33:Viridian Forest",
+        "14225:0x2F:Viridian Forest North Gate",
+        "14236:0x0D:Route 2",
+        "14256:0x02:Pewter City",
+        "14300:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 1941,
+      "fp16": true,
+      "won": true,
+      "steps": 11439,
+      "wall_s": 104.87,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 240,
+        "parcel": 1418,
+        "dex": 3168,
+        "forest": 4091,
+        "pewter": 8697,
+        "gym": 8844,
+        "badge": 11439
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        32,
+        44
+      ],
+      "tail_maps": [
+        "9889:0x32:Viridian Forest South Gate",
+        "9929:0x0D:Route 2",
+        "10025:0x01:Viridian City",
+        "10247:0x2C:Viridian Nickname House",
+        "10303:0x01:Viridian City",
+        "10537:0x0D:Route 2",
+        "10578:0x32:Viridian Forest South Gate",
+        "10589:0x33:Viridian Forest",
+        "10884:0x2F:Viridian Forest North Gate",
+        "10895:0x0D:Route 2",
+        "10969:0x02:Pewter City",
+        "11013:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 1960,
+      "fp16": true,
+      "won": true,
+      "steps": 11618,
+      "wall_s": 98.12,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 336,
+        "parcel": 1816,
+        "dex": 4014,
+        "forest": 5376,
+        "pewter": 9877,
+        "gym": 10024,
+        "badge": 11618
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        32,
+        42
+      ],
+      "tail_maps": [
+        "9877:0x02:Pewter City",
+        "9915:0x34:Pewter Museum 1F",
+        "9972:0x02:Pewter City",
+        "10024:0x36:Pewter Gym",
+        "10674:0x01:Viridian City",
+        "10707:0x0D:Route 2",
+        "10801:0x32:Viridian Forest South Gate",
+        "10839:0x33:Viridian Forest",
+        "11075:0x2F:Viridian Forest North Gate",
+        "11086:0x0D:Route 2",
+        "11106:0x02:Pewter City",
+        "11150:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 1966,
+      "fp16": true,
+      "won": true,
+      "steps": 14862,
+      "wall_s": 126.4,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 240,
+        "parcel": 1585,
+        "dex": 3399,
+        "forest": 4335,
+        "pewter": 12531,
+        "gym": 12678,
+        "badge": 14862
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        6,
+        43
+      ],
+      "tail_maps": [
+        "13207:0x01:Viridian City",
+        "13421:0x0D:Route 2",
+        "13515:0x32:Viridian Forest South Gate",
+        "13519:0x0D:Route 2",
+        "13615:0x01:Viridian City",
+        "13854:0x0D:Route 2",
+        "13948:0x32:Viridian Forest South Gate",
+        "13959:0x33:Viridian Forest",
+        "14320:0x2F:Viridian Forest North Gate",
+        "14331:0x0D:Route 2",
+        "14351:0x02:Pewter City",
+        "14395:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "blue",
+      "delay": 1980,
+      "fp16": true,
+      "won": true,
+      "steps": 11302,
+      "wall_s": 99.91,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 240,
+        "parcel": 1237,
+        "dex": 3078,
+        "forest": 4100,
+        "pewter": 9614,
+        "gym": 9761,
+        "badge": 11302
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        34,
+        44
+      ],
+      "tail_maps": [
+        "9614:0x02:Pewter City",
+        "9652:0x34:Pewter Museum 1F",
+        "9709:0x02:Pewter City",
+        "9761:0x36:Pewter Gym",
+        "10240:0x01:Viridian City",
+        "10273:0x0D:Route 2",
+        "10314:0x32:Viridian Forest South Gate",
+        "10354:0x33:Viridian Forest",
+        "10702:0x2F:Viridian Forest North Gate",
+        "10713:0x0D:Route 2",
+        "10786:0x02:Pewter City",
+        "10830:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 11,
+      "fp16": true,
+      "won": true,
+      "steps": 11047,
+      "wall_s": 126.67,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 238,
+        "parcel": 1305,
+        "dex": 3524,
+        "forest": 4719,
+        "pewter": 9153,
+        "gym": 9300,
+        "badge": 11047
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        10,
+        42
+      ],
+      "tail_maps": [
+        "9153:0x02:Pewter City",
+        "9191:0x34:Pewter Museum 1F",
+        "9248:0x02:Pewter City",
+        "9300:0x36:Pewter Gym",
+        "9917:0x01:Viridian City",
+        "9950:0x0D:Route 2",
+        "9991:0x32:Viridian Forest South Gate",
+        "10031:0x33:Viridian Forest",
+        "10489:0x2F:Viridian Forest North Gate",
+        "10500:0x0D:Route 2",
+        "10521:0x02:Pewter City",
+        "10565:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 35,
+      "fp16": true,
+      "won": true,
+      "steps": 11122,
+      "wall_s": 124.09,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 238,
+        "parcel": 1371,
+        "dex": 3095,
+        "forest": 4216,
+        "pewter": 8825,
+        "gym": 8972,
+        "badge": 11122
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        16,
+        43
+      ],
+      "tail_maps": [
+        "8825:0x02:Pewter City",
+        "8863:0x34:Pewter Museum 1F",
+        "8920:0x02:Pewter City",
+        "8972:0x36:Pewter Gym",
+        "9717:0x01:Viridian City",
+        "9750:0x0D:Route 2",
+        "9918:0x32:Viridian Forest South Gate",
+        "9956:0x33:Viridian Forest",
+        "10468:0x2F:Viridian Forest North Gate",
+        "10479:0x0D:Route 2",
+        "10606:0x02:Pewter City",
+        "10650:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 172,
+      "fp16": true,
+      "won": true,
+      "steps": 12880,
+      "wall_s": 150.38,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 230,
+        "parcel": 1180,
+        "dex": 4482,
+        "forest": 5472,
+        "pewter": 9905,
+        "gym": 10052,
+        "badge": 12880
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        33,
+        43
+      ],
+      "tail_maps": [
+        "11303:0x32:Viridian Forest South Gate",
+        "11343:0x0D:Route 2",
+        "11386:0x01:Viridian City",
+        "11611:0x2C:Viridian Nickname House",
+        "11667:0x01:Viridian City",
+        "11901:0x0D:Route 2",
+        "11942:0x32:Viridian Forest South Gate",
+        "11953:0x33:Viridian Forest",
+        "12249:0x2F:Viridian Forest North Gate",
+        "12260:0x0D:Route 2",
+        "12419:0x02:Pewter City",
+        "12463:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 193,
+      "fp16": true,
+      "won": true,
+      "steps": 10664,
+      "wall_s": 122.71,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 238,
+        "parcel": 1101,
+        "dex": 3029,
+        "forest": 4445,
+        "pewter": 8996,
+        "gym": 9143,
+        "badge": 10664
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        7,
+        42
+      ],
+      "tail_maps": [
+        "8996:0x02:Pewter City",
+        "9034:0x34:Pewter Museum 1F",
+        "9091:0x02:Pewter City",
+        "9143:0x36:Pewter Gym",
+        "9561:0x01:Viridian City",
+        "9594:0x0D:Route 2",
+        "9635:0x32:Viridian Forest South Gate",
+        "9673:0x33:Viridian Forest",
+        "9964:0x2F:Viridian Forest North Gate",
+        "9975:0x0D:Route 2",
+        "10106:0x02:Pewter City",
+        "10150:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 195,
+      "fp16": true,
+      "won": true,
+      "steps": 11426,
+      "wall_s": 134.0,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 334,
+        "parcel": 1124,
+        "dex": 3200,
+        "forest": 5199,
+        "pewter": 9800,
+        "gym": 9947,
+        "badge": 11426
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        16,
+        43
+      ],
+      "tail_maps": [
+        "9800:0x02:Pewter City",
+        "9838:0x34:Pewter Museum 1F",
+        "9895:0x02:Pewter City",
+        "9947:0x36:Pewter Gym",
+        "10363:0x01:Viridian City",
+        "10396:0x0D:Route 2",
+        "10437:0x32:Viridian Forest South Gate",
+        "10475:0x33:Viridian Forest",
+        "10876:0x2F:Viridian Forest North Gate",
+        "10887:0x0D:Route 2",
+        "10908:0x02:Pewter City",
+        "10952:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 356,
+      "fp16": true,
+      "won": true,
+      "steps": 10710,
+      "wall_s": 124.64,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 230,
+        "parcel": 1550,
+        "dex": 3338,
+        "forest": 4497,
+        "pewter": 8940,
+        "gym": 9087,
+        "badge": 10710
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        16,
+        41
+      ],
+      "tail_maps": [
+        "8940:0x02:Pewter City",
+        "8978:0x34:Pewter Museum 1F",
+        "9035:0x02:Pewter City",
+        "9087:0x36:Pewter Gym",
+        "9503:0x01:Viridian City",
+        "9536:0x0D:Route 2",
+        "9630:0x32:Viridian Forest South Gate",
+        "9673:0x33:Viridian Forest",
+        "10193:0x2F:Viridian Forest North Gate",
+        "10204:0x0D:Route 2",
+        "10224:0x02:Pewter City",
+        "10268:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 359,
+      "fp16": true,
+      "won": true,
+      "steps": 15247,
+      "wall_s": 180.36,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 229,
+        "parcel": 1487,
+        "dex": 3477,
+        "forest": 4928,
+        "pewter": 9519,
+        "gym": 9666,
+        "badge": 15247
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        34,
+        46
+      ],
+      "tail_maps": [
+        "13237:0x00:Pallet Town",
+        "13254:0x28:Oak's Lab",
+        "13337:0x00:Pallet Town",
+        "13382:0x0C:Route 1",
+        "13843:0x01:Viridian City",
+        "14029:0x0D:Route 2",
+        "14123:0x32:Viridian Forest South Gate",
+        "14134:0x33:Viridian Forest",
+        "14621:0x2F:Viridian Forest North Gate",
+        "14632:0x0D:Route 2",
+        "14759:0x02:Pewter City",
+        "14803:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 387,
+      "fp16": true,
+      "won": true,
+      "steps": 12004,
+      "wall_s": 137.93,
+      "blackouts": 3,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 229,
+        "parcel": 1274,
+        "dex": 3136,
+        "forest": 4653,
+        "pewter": 10295,
+        "gym": 10442,
+        "badge": 12004
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        43,
+        43
+      ],
+      "tail_maps": [
+        "10295:0x02:Pewter City",
+        "10333:0x34:Pewter Museum 1F",
+        "10390:0x02:Pewter City",
+        "10442:0x36:Pewter Gym",
+        "10975:0x01:Viridian City",
+        "11008:0x0D:Route 2",
+        "11049:0x32:Viridian Forest South Gate",
+        "11089:0x33:Viridian Forest",
+        "11457:0x2F:Viridian Forest North Gate",
+        "11468:0x0D:Route 2",
+        "11542:0x02:Pewter City",
+        "11586:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 406,
+      "fp16": true,
+      "won": true,
+      "steps": 10496,
+      "wall_s": 119.14,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 238,
+        "parcel": 1180,
+        "dex": 3163,
+        "forest": 4209,
+        "pewter": 8576,
+        "gym": 8723,
+        "badge": 10496
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        16,
+        41
+      ],
+      "tail_maps": [
+        "8576:0x02:Pewter City",
+        "8614:0x34:Pewter Museum 1F",
+        "8671:0x02:Pewter City",
+        "8723:0x36:Pewter Gym",
+        "9280:0x01:Viridian City",
+        "9313:0x0D:Route 2",
+        "9407:0x32:Viridian Forest South Gate",
+        "9447:0x33:Viridian Forest",
+        "9794:0x2F:Viridian Forest North Gate",
+        "9805:0x0D:Route 2",
+        "9933:0x02:Pewter City",
+        "9977:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 412,
+      "fp16": true,
+      "won": true,
+      "steps": 11170,
+      "wall_s": 125.64,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 334,
+        "parcel": 1436,
+        "dex": 3441,
+        "forest": 4672,
+        "pewter": 9369,
+        "gym": 9516,
+        "badge": 11170
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        21,
+        41
+      ],
+      "tail_maps": [
+        "9369:0x02:Pewter City",
+        "9407:0x34:Pewter Museum 1F",
+        "9464:0x02:Pewter City",
+        "9516:0x36:Pewter Gym",
+        "9753:0x01:Viridian City",
+        "9786:0x0D:Route 2",
+        "9880:0x32:Viridian Forest South Gate",
+        "9920:0x33:Viridian Forest",
+        "10376:0x2F:Viridian Forest North Gate",
+        "10387:0x0D:Route 2",
+        "10483:0x02:Pewter City",
+        "10527:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 424,
+      "fp16": true,
+      "won": true,
+      "steps": 10200,
+      "wall_s": 117.75,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 229,
+        "parcel": 1517,
+        "dex": 3621,
+        "forest": 4636,
+        "pewter": 8473,
+        "gym": 8620,
+        "badge": 10200
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        33,
+        40
+      ],
+      "tail_maps": [
+        "8473:0x02:Pewter City",
+        "8511:0x34:Pewter Museum 1F",
+        "8568:0x02:Pewter City",
+        "8620:0x36:Pewter Gym",
+        "9211:0x01:Viridian City",
+        "9244:0x0D:Route 2",
+        "9285:0x32:Viridian Forest South Gate",
+        "9325:0x33:Viridian Forest",
+        "9669:0x2F:Viridian Forest North Gate",
+        "9680:0x0D:Route 2",
+        "9701:0x02:Pewter City",
+        "9745:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 506,
+      "fp16": true,
+      "won": true,
+      "steps": 14738,
+      "wall_s": 170.61,
+      "blackouts": 3,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 238,
+        "parcel": 1128,
+        "dex": 3110,
+        "forest": 4065,
+        "pewter": 9628,
+        "gym": 9775,
+        "badge": 14738
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        36,
+        46
+      ],
+      "tail_maps": [
+        "12924:0x01:Viridian City",
+        "13155:0x2B:Viridian School House",
+        "13190:0x01:Viridian City",
+        "13371:0x29:Viridian Pokecenter",
+        "13461:0x01:Viridian City",
+        "13678:0x0D:Route 2",
+        "13772:0x32:Viridian Forest South Gate",
+        "13783:0x33:Viridian Forest",
+        "14208:0x2F:Viridian Forest North Gate",
+        "14219:0x0D:Route 2",
+        "14240:0x02:Pewter City",
+        "14284:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 531,
+      "fp16": true,
+      "won": true,
+      "steps": 10145,
+      "wall_s": 118.73,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 334,
+        "parcel": 1367,
+        "dex": 3587,
+        "forest": 4366,
+        "pewter": 8468,
+        "gym": 8615,
+        "badge": 10145
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        27,
+        41
+      ],
+      "tail_maps": [
+        "8468:0x02:Pewter City",
+        "8506:0x34:Pewter Museum 1F",
+        "8563:0x02:Pewter City",
+        "8615:0x36:Pewter Gym",
+        "9170:0x01:Viridian City",
+        "9203:0x0D:Route 2",
+        "9244:0x32:Viridian Forest South Gate",
+        "9282:0x33:Viridian Forest",
+        "9592:0x2F:Viridian Forest North Gate",
+        "9603:0x0D:Route 2",
+        "9677:0x02:Pewter City",
+        "9721:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 539,
+      "fp16": true,
+      "won": true,
+      "steps": 10871,
+      "wall_s": 118.34,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 334,
+        "parcel": 1277,
+        "dex": 3658,
+        "forest": 4744,
+        "pewter": 9145,
+        "gym": 9292,
+        "badge": 10871
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        8,
+        42
+      ],
+      "tail_maps": [
+        "9145:0x02:Pewter City",
+        "9183:0x34:Pewter Museum 1F",
+        "9240:0x02:Pewter City",
+        "9292:0x36:Pewter Gym",
+        "9851:0x01:Viridian City",
+        "9884:0x0D:Route 2",
+        "9925:0x32:Viridian Forest South Gate",
+        "9963:0x33:Viridian Forest",
+        "10309:0x2F:Viridian Forest North Gate",
+        "10320:0x0D:Route 2",
+        "10340:0x02:Pewter City",
+        "10384:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 572,
+      "fp16": true,
+      "won": true,
+      "steps": 10650,
+      "wall_s": 122.2,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 229,
+        "parcel": 1195,
+        "dex": 3174,
+        "forest": 4215,
+        "pewter": 8587,
+        "gym": 8734,
+        "badge": 10650
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        21,
+        41
+      ],
+      "tail_maps": [
+        "8587:0x02:Pewter City",
+        "8625:0x34:Pewter Museum 1F",
+        "8682:0x02:Pewter City",
+        "8734:0x36:Pewter Gym",
+        "9310:0x01:Viridian City",
+        "9343:0x0D:Route 2",
+        "9511:0x32:Viridian Forest South Gate",
+        "9549:0x33:Viridian Forest",
+        "10006:0x2F:Viridian Forest North Gate",
+        "10017:0x0D:Route 2",
+        "10145:0x02:Pewter City",
+        "10189:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 638,
+      "fp16": true,
+      "won": true,
+      "steps": 11341,
+      "wall_s": 132.67,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 230,
+        "parcel": 1371,
+        "dex": 3910,
+        "forest": 4827,
+        "pewter": 9877,
+        "gym": 10024,
+        "badge": 11341
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        15,
+        41
+      ],
+      "tail_maps": [
+        "9877:0x02:Pewter City",
+        "9915:0x34:Pewter Museum 1F",
+        "9972:0x02:Pewter City",
+        "10024:0x36:Pewter Gym",
+        "10239:0x01:Viridian City",
+        "10272:0x0D:Route 2",
+        "10366:0x32:Viridian Forest South Gate",
+        "10406:0x33:Viridian Forest",
+        "10642:0x2F:Viridian Forest North Gate",
+        "10653:0x0D:Route 2",
+        "10673:0x02:Pewter City",
+        "10717:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 716,
+      "fp16": true,
+      "won": true,
+      "steps": 10792,
+      "wall_s": 121.03,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 238,
+        "parcel": 1292,
+        "dex": 2953,
+        "forest": 4155,
+        "pewter": 9007,
+        "gym": 9154,
+        "badge": 10792
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        41,
+        41
+      ],
+      "tail_maps": [
+        "9007:0x02:Pewter City",
+        "9045:0x34:Pewter Museum 1F",
+        "9102:0x02:Pewter City",
+        "9154:0x36:Pewter Gym",
+        "9627:0x01:Viridian City",
+        "9660:0x0D:Route 2",
+        "9754:0x32:Viridian Forest South Gate",
+        "9792:0x33:Viridian Forest",
+        "10227:0x2F:Viridian Forest North Gate",
+        "10238:0x0D:Route 2",
+        "10259:0x02:Pewter City",
+        "10303:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 725,
+      "fp16": true,
+      "won": true,
+      "steps": 13024,
+      "wall_s": 147.24,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 334,
+        "parcel": 1325,
+        "dex": 4334,
+        "forest": 5264,
+        "pewter": 9732,
+        "gym": 9879,
+        "badge": 13024
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        12,
+        43
+      ],
+      "tail_maps": [
+        "11215:0x32:Viridian Forest South Gate",
+        "11243:0x0D:Route 2",
+        "11286:0x01:Viridian City",
+        "11513:0x2C:Viridian Nickname House",
+        "11567:0x01:Viridian City",
+        "11801:0x0D:Route 2",
+        "11895:0x32:Viridian Forest South Gate",
+        "11906:0x33:Viridian Forest",
+        "12423:0x2F:Viridian Forest North Gate",
+        "12434:0x0D:Route 2",
+        "12507:0x02:Pewter City",
+        "12551:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 816,
+      "fp16": true,
+      "won": true,
+      "steps": 14976,
+      "wall_s": 169.7,
+      "blackouts": 3,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 230,
+        "parcel": 1043,
+        "dex": 4272,
+        "forest": 5411,
+        "pewter": 9819,
+        "gym": 9966,
+        "badge": 14976
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        27,
+        45
+      ],
+      "tail_maps": [
+        "13212:0x01:Viridian City",
+        "13439:0x2B:Viridian School House",
+        "13474:0x01:Viridian City",
+        "13655:0x29:Viridian Pokecenter",
+        "13743:0x01:Viridian City",
+        "13959:0x0D:Route 2",
+        "14057:0x32:Viridian Forest South Gate",
+        "14068:0x33:Viridian Forest",
+        "14374:0x2F:Viridian Forest North Gate",
+        "14385:0x0D:Route 2",
+        "14462:0x02:Pewter City",
+        "14506:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 819,
+      "fp16": true,
+      "won": true,
+      "steps": 11595,
+      "wall_s": 128.5,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 229,
+        "parcel": 1678,
+        "dex": 3646,
+        "forest": 4975,
+        "pewter": 9634,
+        "gym": 9781,
+        "badge": 11595
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        21,
+        44
+      ],
+      "tail_maps": [
+        "9634:0x02:Pewter City",
+        "9672:0x34:Pewter Museum 1F",
+        "9729:0x02:Pewter City",
+        "9781:0x36:Pewter Gym",
+        "10416:0x01:Viridian City",
+        "10449:0x0D:Route 2",
+        "10596:0x32:Viridian Forest South Gate",
+        "10634:0x33:Viridian Forest",
+        "11035:0x2F:Viridian Forest North Gate",
+        "11046:0x0D:Route 2",
+        "11123:0x02:Pewter City",
+        "11167:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 845,
+      "fp16": true,
+      "won": true,
+      "steps": 9745,
+      "wall_s": 114.41,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 238,
+        "parcel": 1773,
+        "dex": 3721,
+        "forest": 4885,
+        "pewter": 8942,
+        "gym": 9089,
+        "badge": 9745
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        6,
+        41
+      ],
+      "tail_maps": [
+        "7685:0x00:Pallet Town",
+        "7750:0x0C:Route 1",
+        "8104:0x01:Viridian City",
+        "8344:0x0D:Route 2",
+        "8385:0x32:Viridian Forest South Gate",
+        "8396:0x33:Viridian Forest",
+        "8871:0x2F:Viridian Forest North Gate",
+        "8921:0x0D:Route 2",
+        "8942:0x02:Pewter City",
+        "8980:0x34:Pewter Museum 1F",
+        "9037:0x02:Pewter City",
+        "9089:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 872,
+      "fp16": true,
+      "won": true,
+      "steps": 12841,
+      "wall_s": 155.56,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 230,
+        "parcel": 1302,
+        "dex": 3487,
+        "forest": 4328,
+        "pewter": 8689,
+        "gym": 8836,
+        "badge": 12841
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        38,
+        43
+      ],
+      "tail_maps": [
+        "10988:0x01:Viridian City",
+        "11210:0x2C:Viridian Nickname House",
+        "11275:0x01:Viridian City",
+        "11506:0x2B:Viridian School House",
+        "11541:0x01:Viridian City",
+        "11745:0x0D:Route 2",
+        "11841:0x32:Viridian Forest South Gate",
+        "11852:0x33:Viridian Forest",
+        "12330:0x2F:Viridian Forest North Gate",
+        "12341:0x0D:Route 2",
+        "12362:0x02:Pewter City",
+        "12406:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 906,
+      "fp16": true,
+      "won": true,
+      "steps": 11140,
+      "wall_s": 125.24,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 230,
+        "parcel": 1330,
+        "dex": 3373,
+        "forest": 4834,
+        "pewter": 9480,
+        "gym": 9627,
+        "badge": 11140
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        4,
+        43
+      ],
+      "tail_maps": [
+        "9480:0x02:Pewter City",
+        "9518:0x34:Pewter Museum 1F",
+        "9575:0x02:Pewter City",
+        "9627:0x36:Pewter Gym",
+        "10125:0x01:Viridian City",
+        "10158:0x0D:Route 2",
+        "10252:0x32:Viridian Forest South Gate",
+        "10292:0x33:Viridian Forest",
+        "10583:0x2F:Viridian Forest North Gate",
+        "10594:0x0D:Route 2",
+        "10614:0x02:Pewter City",
+        "10658:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 933,
+      "fp16": true,
+      "won": true,
+      "steps": 11831,
+      "wall_s": 133.45,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 230,
+        "parcel": 1241,
+        "dex": 4081,
+        "forest": 5088,
+        "pewter": 9738,
+        "gym": 9885,
+        "badge": 11831
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        14,
+        40
+      ],
+      "tail_maps": [
+        "9738:0x02:Pewter City",
+        "9776:0x34:Pewter Museum 1F",
+        "9833:0x02:Pewter City",
+        "9885:0x36:Pewter Gym",
+        "10753:0x01:Viridian City",
+        "10786:0x0D:Route 2",
+        "10935:0x32:Viridian Forest South Gate",
+        "10975:0x33:Viridian Forest",
+        "11323:0x2F:Viridian Forest North Gate",
+        "11334:0x0D:Route 2",
+        "11355:0x02:Pewter City",
+        "11399:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 936,
+      "fp16": true,
+      "won": true,
+      "steps": 10552,
+      "wall_s": 113.55,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 230,
+        "parcel": 1622,
+        "dex": 3117,
+        "forest": 4281,
+        "pewter": 8735,
+        "gym": 8882,
+        "badge": 10552
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        25,
+        44
+      ],
+      "tail_maps": [
+        "8735:0x02:Pewter City",
+        "8773:0x34:Pewter Museum 1F",
+        "8830:0x02:Pewter City",
+        "8882:0x36:Pewter Gym",
+        "9440:0x01:Viridian City",
+        "9473:0x0D:Route 2",
+        "9569:0x32:Viridian Forest South Gate",
+        "9607:0x33:Viridian Forest",
+        "9898:0x2F:Viridian Forest North Gate",
+        "9909:0x0D:Route 2",
+        "10039:0x02:Pewter City",
+        "10083:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 941,
+      "fp16": true,
+      "won": true,
+      "steps": 13111,
+      "wall_s": 152.53,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 229,
+        "parcel": 1310,
+        "dex": 3078,
+        "forest": 4381,
+        "pewter": 9150,
+        "gym": 9297,
+        "badge": 13111
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        13,
+        40
+      ],
+      "tail_maps": [
+        "11214:0x01:Viridian City",
+        "11436:0x2C:Viridian Nickname House",
+        "11492:0x01:Viridian City",
+        "11723:0x2B:Viridian School House",
+        "11758:0x01:Viridian City",
+        "11963:0x0D:Route 2",
+        "12003:0x32:Viridian Forest South Gate",
+        "12014:0x33:Viridian Forest",
+        "12486:0x2F:Viridian Forest North Gate",
+        "12497:0x0D:Route 2",
+        "12655:0x02:Pewter City",
+        "12699:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 1191,
+      "fp16": true,
+      "won": true,
+      "steps": 11638,
+      "wall_s": 133.55,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 238,
+        "parcel": 1871,
+        "dex": 3715,
+        "forest": 4895,
+        "pewter": 9847,
+        "gym": 9994,
+        "badge": 11638
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        39,
+        44
+      ],
+      "tail_maps": [
+        "9847:0x02:Pewter City",
+        "9885:0x34:Pewter Museum 1F",
+        "9942:0x02:Pewter City",
+        "9994:0x36:Pewter Gym",
+        "10540:0x01:Viridian City",
+        "10573:0x0D:Route 2",
+        "10614:0x32:Viridian Forest South Gate",
+        "10652:0x33:Viridian Forest",
+        "11055:0x2F:Viridian Forest North Gate",
+        "11066:0x0D:Route 2",
+        "11144:0x02:Pewter City",
+        "11188:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 1209,
+      "fp16": true,
+      "won": true,
+      "steps": 13836,
+      "wall_s": 161.97,
+      "blackouts": 3,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 229,
+        "parcel": 1793,
+        "dex": 3820,
+        "forest": 4533,
+        "pewter": 9747,
+        "gym": 9894,
+        "badge": 13836
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        38,
+        43
+      ],
+      "tail_maps": [
+        "12197:0x01:Viridian City",
+        "12419:0x2C:Viridian Nickname House",
+        "12478:0x01:Viridian City",
+        "12709:0x2B:Viridian School House",
+        "12744:0x01:Viridian City",
+        "12948:0x0D:Route 2",
+        "12989:0x32:Viridian Forest South Gate",
+        "13000:0x33:Viridian Forest",
+        "13251:0x2F:Viridian Forest North Gate",
+        "13262:0x0D:Route 2",
+        "13338:0x02:Pewter City",
+        "13382:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 1217,
+      "fp16": true,
+      "won": true,
+      "steps": 11701,
+      "wall_s": 161.94,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 230,
+        "parcel": 1210,
+        "dex": 3267,
+        "forest": 4465,
+        "pewter": 9759,
+        "gym": 9906,
+        "badge": 11701
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        33,
+        45
+      ],
+      "tail_maps": [
+        "9759:0x02:Pewter City",
+        "9797:0x34:Pewter Museum 1F",
+        "9854:0x02:Pewter City",
+        "9906:0x36:Pewter Gym",
+        "10631:0x01:Viridian City",
+        "10664:0x0D:Route 2",
+        "10705:0x32:Viridian Forest South Gate",
+        "10743:0x33:Viridian Forest",
+        "11173:0x2F:Viridian Forest North Gate",
+        "11184:0x0D:Route 2",
+        "11204:0x02:Pewter City",
+        "11248:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 1221,
+      "fp16": true,
+      "won": true,
+      "steps": 15056,
+      "wall_s": 199.78,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 5647,
+        "parcel": 7130,
+        "dex": 9020,
+        "forest": 9790,
+        "pewter": 14271,
+        "gym": 14418,
+        "badge": 15056
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        28,
+        42
+      ],
+      "tail_maps": [
+        "13218:0x01:Viridian City",
+        "13435:0x2C:Viridian Nickname House",
+        "13490:0x01:Viridian City",
+        "13724:0x0D:Route 2",
+        "13765:0x32:Viridian Forest South Gate",
+        "13776:0x33:Viridian Forest",
+        "14137:0x2F:Viridian Forest North Gate",
+        "14187:0x0D:Route 2",
+        "14271:0x02:Pewter City",
+        "14309:0x34:Pewter Museum 1F",
+        "14366:0x02:Pewter City",
+        "14418:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 1255,
+      "fp16": true,
+      "won": true,
+      "steps": 10471,
+      "wall_s": 165.66,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 334,
+        "parcel": 1317,
+        "dex": 3385,
+        "forest": 4626,
+        "pewter": 8919,
+        "gym": 9066,
+        "badge": 10471
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        6,
+        42
+      ],
+      "tail_maps": [
+        "8919:0x02:Pewter City",
+        "8957:0x34:Pewter Museum 1F",
+        "9014:0x02:Pewter City",
+        "9066:0x36:Pewter Gym",
+        "9455:0x01:Viridian City",
+        "9488:0x0D:Route 2",
+        "9529:0x32:Viridian Forest South Gate",
+        "9567:0x33:Viridian Forest",
+        "9858:0x2F:Viridian Forest North Gate",
+        "9869:0x0D:Route 2",
+        "9945:0x02:Pewter City",
+        "9989:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 1297,
+      "fp16": true,
+      "won": true,
+      "steps": 9904,
+      "wall_s": 146.68,
+      "blackouts": 0,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 229,
+        "parcel": 1175,
+        "dex": 3402,
+        "forest": 4640,
+        "pewter": 9149,
+        "gym": 9296,
+        "badge": 9904
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        13,
+        43
+      ],
+      "tail_maps": [
+        "7454:0x00:Pallet Town",
+        "7499:0x0C:Route 1",
+        "7903:0x01:Viridian City",
+        "8143:0x0D:Route 2",
+        "8239:0x32:Viridian Forest South Gate",
+        "8250:0x33:Viridian Forest",
+        "9025:0x2F:Viridian Forest North Gate",
+        "9075:0x0D:Route 2",
+        "9149:0x02:Pewter City",
+        "9187:0x34:Pewter Museum 1F",
+        "9244:0x02:Pewter City",
+        "9296:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 1317,
+      "fp16": true,
+      "won": true,
+      "steps": 10185,
+      "wall_s": 151.0,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 238,
+        "parcel": 1306,
+        "dex": 3200,
+        "forest": 4312,
+        "pewter": 8570,
+        "gym": 8717,
+        "badge": 10185
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        14,
+        40
+      ],
+      "tail_maps": [
+        "8570:0x02:Pewter City",
+        "8608:0x34:Pewter Museum 1F",
+        "8665:0x02:Pewter City",
+        "8717:0x36:Pewter Gym",
+        "9097:0x01:Viridian City",
+        "9130:0x0D:Route 2",
+        "9171:0x32:Viridian Forest South Gate",
+        "9211:0x33:Viridian Forest",
+        "9642:0x2F:Viridian Forest North Gate",
+        "9653:0x0D:Route 2",
+        "9674:0x02:Pewter City",
+        "9718:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 1448,
+      "fp16": true,
+      "won": true,
+      "steps": 9502,
+      "wall_s": 143.09,
+      "blackouts": 0,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 229,
+        "parcel": 1360,
+        "dex": 3417,
+        "forest": 4288,
+        "pewter": 8678,
+        "gym": 8825,
+        "badge": 9502
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        18,
+        39
+      ],
+      "tail_maps": [
+        "7285:0x01:Viridian City",
+        "7502:0x2C:Viridian Nickname House",
+        "7556:0x01:Viridian City",
+        "7790:0x0D:Route 2",
+        "7831:0x32:Viridian Forest South Gate",
+        "7842:0x33:Viridian Forest",
+        "8549:0x2F:Viridian Forest North Gate",
+        "8599:0x0D:Route 2",
+        "8678:0x02:Pewter City",
+        "8716:0x34:Pewter Museum 1F",
+        "8773:0x02:Pewter City",
+        "8825:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 1453,
+      "fp16": true,
+      "won": true,
+      "steps": 10940,
+      "wall_s": 157.11,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 334,
+        "parcel": 1448,
+        "dex": 3419,
+        "forest": 4552,
+        "pewter": 10138,
+        "gym": 10285,
+        "badge": 10940
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        13,
+        42
+      ],
+      "tail_maps": [
+        "8488:0x00:Pallet Town",
+        "8552:0x0C:Route 1",
+        "9137:0x01:Viridian City",
+        "9378:0x0D:Route 2",
+        "9471:0x32:Viridian Forest South Gate",
+        "9482:0x33:Viridian Forest",
+        "10067:0x2F:Viridian Forest North Gate",
+        "10117:0x0D:Route 2",
+        "10138:0x02:Pewter City",
+        "10176:0x34:Pewter Museum 1F",
+        "10233:0x02:Pewter City",
+        "10285:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 1544,
+      "fp16": true,
+      "won": true,
+      "steps": 11995,
+      "wall_s": 180.19,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 229,
+        "parcel": 1289,
+        "dex": 3739,
+        "forest": 4596,
+        "pewter": 8897,
+        "gym": 9044,
+        "badge": 11995
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        4,
+        44
+      ],
+      "tail_maps": [
+        "10299:0x32:Viridian Forest South Gate",
+        "10339:0x0D:Route 2",
+        "10457:0x01:Viridian City",
+        "10679:0x2C:Viridian Nickname House",
+        "10736:0x01:Viridian City",
+        "10970:0x0D:Route 2",
+        "11064:0x32:Viridian Forest South Gate",
+        "11075:0x33:Viridian Forest",
+        "11402:0x2F:Viridian Forest North Gate",
+        "11413:0x0D:Route 2",
+        "11487:0x02:Pewter City",
+        "11531:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 1567,
+      "fp16": true,
+      "won": true,
+      "steps": 10545,
+      "wall_s": 159.76,
+      "blackouts": 0,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 229,
+        "parcel": 1449,
+        "dex": 3296,
+        "forest": 4710,
+        "pewter": 9730,
+        "gym": 9877,
+        "badge": 10545
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        30,
+        44
+      ],
+      "tail_maps": [
+        "8352:0x01:Viridian City",
+        "8592:0x0D:Route 2",
+        "8633:0x32:Viridian Forest South Gate",
+        "8644:0x33:Viridian Forest",
+        "9165:0x32:Viridian Forest South Gate",
+        "9169:0x33:Viridian Forest",
+        "9659:0x2F:Viridian Forest North Gate",
+        "9709:0x0D:Route 2",
+        "9730:0x02:Pewter City",
+        "9768:0x34:Pewter Museum 1F",
+        "9825:0x02:Pewter City",
+        "9877:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 1573,
+      "fp16": true,
+      "won": true,
+      "steps": 14915,
+      "wall_s": 217.48,
+      "blackouts": 5,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 229,
+        "parcel": 1738,
+        "dex": 4878,
+        "forest": 6022,
+        "pewter": 10135,
+        "gym": 10282,
+        "badge": 14915
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        35,
+        41
+      ],
+      "tail_maps": [
+        "13350:0x01:Viridian City",
+        "13576:0x2B:Viridian School House",
+        "13611:0x01:Viridian City",
+        "13792:0x29:Viridian Pokecenter",
+        "13881:0x01:Viridian City",
+        "14097:0x0D:Route 2",
+        "14138:0x32:Viridian Forest South Gate",
+        "14149:0x33:Viridian Forest",
+        "14344:0x2F:Viridian Forest North Gate",
+        "14355:0x0D:Route 2",
+        "14428:0x02:Pewter City",
+        "14472:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 1575,
+      "fp16": true,
+      "won": true,
+      "steps": 11536,
+      "wall_s": 165.35,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 334,
+        "parcel": 1270,
+        "dex": 3526,
+        "forest": 4583,
+        "pewter": 9573,
+        "gym": 9720,
+        "badge": 11536
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        7,
+        40
+      ],
+      "tail_maps": [
+        "9573:0x02:Pewter City",
+        "9611:0x34:Pewter Museum 1F",
+        "9668:0x02:Pewter City",
+        "9720:0x36:Pewter Gym",
+        "10237:0x01:Viridian City",
+        "10452:0x0D:Route 2",
+        "10546:0x32:Viridian Forest South Gate",
+        "10586:0x33:Viridian Forest",
+        "10942:0x2F:Viridian Forest North Gate",
+        "10953:0x0D:Route 2",
+        "11026:0x02:Pewter City",
+        "11070:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 1579,
+      "fp16": true,
+      "won": true,
+      "steps": 16034,
+      "wall_s": 239.46,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 230,
+        "parcel": 1400,
+        "dex": 3544,
+        "forest": 4559,
+        "pewter": 8882,
+        "gym": 9029,
+        "badge": 16034
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        35,
+        45
+      ],
+      "tail_maps": [
+        "14209:0x01:Viridian City",
+        "14424:0x0D:Route 2",
+        "14518:0x32:Viridian Forest South Gate",
+        "14522:0x0D:Route 2",
+        "14618:0x01:Viridian City",
+        "14853:0x0D:Route 2",
+        "15000:0x32:Viridian Forest South Gate",
+        "15011:0x33:Viridian Forest",
+        "15433:0x2F:Viridian Forest North Gate",
+        "15444:0x0D:Route 2",
+        "15602:0x02:Pewter City",
+        "15646:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 1621,
+      "fp16": true,
+      "won": true,
+      "steps": 12895,
+      "wall_s": 184.66,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 229,
+        "parcel": 1173,
+        "dex": 3948,
+        "forest": 5234,
+        "pewter": 9689,
+        "gym": 9836,
+        "badge": 12895
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        27,
+        44
+      ],
+      "tail_maps": [
+        "11376:0x32:Viridian Forest South Gate",
+        "11414:0x0D:Route 2",
+        "11457:0x01:Viridian City",
+        "11683:0x2C:Viridian Nickname House",
+        "11742:0x01:Viridian City",
+        "11976:0x0D:Route 2",
+        "12017:0x32:Viridian Forest South Gate",
+        "12028:0x33:Viridian Forest",
+        "12379:0x2F:Viridian Forest North Gate",
+        "12390:0x0D:Route 2",
+        "12410:0x02:Pewter City",
+        "12454:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 1627,
+      "fp16": true,
+      "won": true,
+      "steps": 12660,
+      "wall_s": 178.5,
+      "blackouts": 3,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 261,
+        "parcel": 2473,
+        "dex": 4411,
+        "forest": 5321,
+        "pewter": 9708,
+        "gym": 9855,
+        "badge": 12660
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        23,
+        43
+      ],
+      "tail_maps": [
+        "11075:0x32:Viridian Forest South Gate",
+        "11113:0x0D:Route 2",
+        "11213:0x01:Viridian City",
+        "11435:0x2C:Viridian Nickname House",
+        "11491:0x01:Viridian City",
+        "11725:0x0D:Route 2",
+        "11823:0x32:Viridian Forest South Gate",
+        "11834:0x33:Viridian Forest",
+        "12129:0x2F:Viridian Forest North Gate",
+        "12140:0x0D:Route 2",
+        "12213:0x02:Pewter City",
+        "12257:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 1833,
+      "fp16": true,
+      "won": true,
+      "steps": 11688,
+      "wall_s": 167.37,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 229,
+        "parcel": 1093,
+        "dex": 3056,
+        "forest": 4063,
+        "pewter": 8357,
+        "gym": 8504,
+        "badge": 11688
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        44,
+        44
+      ],
+      "tail_maps": [
+        "9859:0x32:Viridian Forest South Gate",
+        "9899:0x0D:Route 2",
+        "9995:0x01:Viridian City",
+        "10217:0x2C:Viridian Nickname House",
+        "10272:0x01:Viridian City",
+        "10514:0x0D:Route 2",
+        "10612:0x32:Viridian Forest South Gate",
+        "10623:0x33:Viridian Forest",
+        "11101:0x2F:Viridian Forest North Gate",
+        "11112:0x0D:Route 2",
+        "11185:0x02:Pewter City",
+        "11229:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 1835,
+      "fp16": true,
+      "won": true,
+      "steps": 15183,
+      "wall_s": 226.23,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 334,
+        "parcel": 1505,
+        "dex": 3534,
+        "forest": 4529,
+        "pewter": 12861,
+        "gym": 13008,
+        "badge": 15183
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        32,
+        43
+      ],
+      "tail_maps": [
+        "13523:0x01:Viridian City",
+        "13737:0x0D:Route 2",
+        "13778:0x32:Viridian Forest South Gate",
+        "13782:0x0D:Route 2",
+        "13825:0x01:Viridian City",
+        "14060:0x0D:Route 2",
+        "14209:0x32:Viridian Forest South Gate",
+        "14220:0x33:Viridian Forest",
+        "14664:0x2F:Viridian Forest North Gate",
+        "14675:0x0D:Route 2",
+        "14696:0x02:Pewter City",
+        "14740:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 1861,
+      "fp16": true,
+      "won": true,
+      "steps": 12975,
+      "wall_s": 187.56,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 238,
+        "parcel": 999,
+        "dex": 3136,
+        "forest": 4506,
+        "pewter": 8639,
+        "gym": 8786,
+        "badge": 12975
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        14,
+        43
+      ],
+      "tail_maps": [
+        "10907:0x01:Viridian City",
+        "11129:0x2C:Viridian Nickname House",
+        "11185:0x01:Viridian City",
+        "11416:0x2B:Viridian School House",
+        "11451:0x01:Viridian City",
+        "11677:0x0D:Route 2",
+        "11771:0x32:Viridian Forest South Gate",
+        "11782:0x33:Viridian Forest",
+        "12300:0x2F:Viridian Forest North Gate",
+        "12311:0x0D:Route 2",
+        "12441:0x02:Pewter City",
+        "12485:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 1918,
+      "fp16": true,
+      "won": true,
+      "steps": 17831,
+      "wall_s": 250.22,
+      "blackouts": 5,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 230,
+        "parcel": 1340,
+        "dex": 3228,
+        "forest": 4032,
+        "pewter": 8424,
+        "gym": 8571,
+        "badge": 17831
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        10,
+        46
+      ],
+      "tail_maps": [
+        "15701:0x01:Viridian City",
+        "15951:0x0C:Route 1",
+        "16203:0x00:Pallet Town",
+        "16257:0x0C:Route 1",
+        "16713:0x01:Viridian City",
+        "16953:0x0D:Route 2",
+        "17049:0x32:Viridian Forest South Gate",
+        "17060:0x33:Viridian Forest",
+        "17310:0x2F:Viridian Forest North Gate",
+        "17321:0x0D:Route 2",
+        "17342:0x02:Pewter City",
+        "17386:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 1941,
+      "fp16": true,
+      "won": true,
+      "steps": 14282,
+      "wall_s": 208.46,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 334,
+        "parcel": 1298,
+        "dex": 3572,
+        "forest": 4827,
+        "pewter": 8877,
+        "gym": 9024,
+        "badge": 14282
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        20,
+        44
+      ],
+      "tail_maps": [
+        "12600:0x00:Pallet Town",
+        "12612:0x27:Rival's House",
+        "12635:0x00:Pallet Town",
+        "12699:0x0C:Route 1",
+        "13094:0x01:Viridian City",
+        "13280:0x0D:Route 2",
+        "13429:0x32:Viridian Forest South Gate",
+        "13440:0x33:Viridian Forest",
+        "13742:0x2F:Viridian Forest North Gate",
+        "13753:0x0D:Route 2",
+        "13773:0x02:Pewter City",
+        "13817:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 1960,
+      "fp16": true,
+      "won": true,
+      "steps": 10995,
+      "wall_s": 164.15,
+      "blackouts": 1,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 230,
+        "parcel": 1540,
+        "dex": 3637,
+        "forest": 4713,
+        "pewter": 9248,
+        "gym": 9395,
+        "badge": 10995
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        29,
+        44
+      ],
+      "tail_maps": [
+        "9248:0x02:Pewter City",
+        "9286:0x34:Pewter Museum 1F",
+        "9343:0x02:Pewter City",
+        "9395:0x36:Pewter Gym",
+        "9920:0x01:Viridian City",
+        "9953:0x0D:Route 2",
+        "9994:0x32:Viridian Forest South Gate",
+        "10032:0x33:Viridian Forest",
+        "10441:0x2F:Viridian Forest North Gate",
+        "10452:0x0D:Route 2",
+        "10525:0x02:Pewter City",
+        "10569:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 1966,
+      "fp16": true,
+      "won": true,
+      "steps": 12278,
+      "wall_s": 202.31,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 238,
+        "parcel": 1527,
+        "dex": 3243,
+        "forest": 4128,
+        "pewter": 8161,
+        "gym": 8308,
+        "badge": 12278
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        9,
+        44
+      ],
+      "tail_maps": [
+        "10415:0x01:Viridian City",
+        "10637:0x2C:Viridian Nickname House",
+        "10693:0x01:Viridian City",
+        "10924:0x2B:Viridian School House",
+        "10959:0x01:Viridian City",
+        "11185:0x0D:Route 2",
+        "11226:0x32:Viridian Forest South Gate",
+        "11237:0x33:Viridian Forest",
+        "11707:0x2F:Viridian Forest North Gate",
+        "11718:0x0D:Route 2",
+        "11793:0x02:Pewter City",
+        "11837:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    },
+    {
+      "rom": "red",
+      "delay": 1980,
+      "fp16": true,
+      "won": true,
+      "steps": 12463,
+      "wall_s": 186.02,
+      "blackouts": 2,
+      "maps_visited": 19,
+      "milestones": {
+        "starter": 334,
+        "parcel": 1133,
+        "dex": 3051,
+        "forest": 4062,
+        "pewter": 9516,
+        "gym": 9663,
+        "badge": 12463
+      },
+      "end_map": "Pewter Gym",
+      "end_pos": [
+        4,
+        2
+      ],
+      "end_hp": [
+        45,
+        45
+      ],
+      "tail_maps": [
+        "10686:0x32:Viridian Forest South Gate",
+        "10724:0x0D:Route 2",
+        "10767:0x01:Viridian City",
+        "10989:0x2C:Viridian Nickname House",
+        "11044:0x01:Viridian City",
+        "11278:0x0D:Route 2",
+        "11319:0x32:Viridian Forest South Gate",
+        "11330:0x33:Viridian Forest",
+        "11903:0x2F:Viridian Forest North Gate",
+        "11914:0x0D:Route 2",
+        "11935:0x02:Pewter City",
+        "11979:0x36:Pewter Gym"
+      ],
+      "button_sha256": null,
+      "error": null
+    }
+  ]
+}

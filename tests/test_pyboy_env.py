@@ -41,15 +41,23 @@ from env import (
     ITEM_POTION,
     JOY_DISABLED_ADDR,
     JOY_IGNORE_ADDR,
+    MAP_CONN_NORTH_ADDR,
+    MAP_CONNECTIONS_ADDR,
     MAP_HEIGHT_ADDR,
     MAP_NAMES,
     MAP_WIDTH_ADDR,
     MISSABLE_OBJECT_FLAGS_ADDR,
     MISSABLE_OBJECT_LIST_ADDR,
     NUM_BAG_ITEMS_ADDR,
+    NUM_WARPS_ADDR,
     OVERWORLD_MAP_ADDR,
     PARTY_COUNT_ADDR,
     PARTY_MONS_BASE_ADDR,
+    PLAYER_DIRECTION_ADDR,
+    PLAYER_FACING_DOWN,
+    PLAYER_FACING_LEFT,
+    PLAYER_FACING_RIGHT,
+    PLAYER_FACING_UP,
     PLAYER_X_ADDR,
     PLAYER_Y_ADDR,
     SPRITE_STATE_DATA1_ADDR,
@@ -62,21 +70,27 @@ from env import (
     TILESET_TYPE_ADDR,
     TOP_MENU_ITEM_X_ADDR,
     TOP_MENU_ITEM_Y_ADDR,
+    WARP_ENTRIES_ADDR,
     AutoCheckpointer,
+    BattleMenuState,
     BattleMode,
     BattleState,
+    EnvObservation,
     GameState,
     PartyPokemon,
     PokemonRedEnv,
     decode_badges,
     extract_walkable_from_tilemap,
     is_battle_main_menu,
+    is_battle_move_menu,
     is_dialogue_active,
     read_bag_items,
+    read_battle_menu_state,
     read_battle_state,
     read_event_flag,
     read_full_map_walkable,
     read_party,
+    read_player_facing_onehot,
     read_ram_state,
     read_u16_be,
 )
@@ -524,19 +538,8 @@ def test_real_rom_smoke() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Milestone 3: Battle state, bag items, dialogue detection, battle actions
+# Battle state, bag items, and dialogue detection
 # ---------------------------------------------------------------------------
-
-
-def _set_battle_main_menu(mem: bytearray, active: bool = True) -> None:
-    if active:
-        mem[TOP_MENU_ITEM_Y_ADDR] = 14
-        mem[TOP_MENU_ITEM_X_ADDR] = 9
-        mem[TILEMAP_ADDR + 12 * 20 + 8] = 0x79
-    else:
-        mem[TOP_MENU_ITEM_Y_ADDR] = 0
-        mem[TOP_MENU_ITEM_X_ADDR] = 0
-        mem[TILEMAP_ADDR + 12 * 20 + 8] = 0x7F
 
 
 def test_read_bag_items_and_event_flags() -> None:
@@ -686,141 +689,16 @@ def test_advance_dialogue_and_interact() -> None:
         env.advance_dialogue(taps=0)
 
 
-def test_execute_battle_action_moves_potion_and_fallback() -> None:
-    # 1. Move selection with stateful 1-indexed move cursor (starts at slot 2, target slot 0 -> presses up twice)
-    class StatefulMoveMock(MockPyBoy):
-        def button(self, input_name: str, delay: int = 1) -> None:
-            super().button(input_name, delay)
-            if input_name == "a" and is_battle_main_menu(self.memory):
-                # Entering move menu with remembered cursor on slot 3 (1-indexed)
-                _set_battle_main_menu(self.memory, False)
-                self.memory[TOP_MENU_ITEM_Y_ADDR] = 12
-                self.memory[CUR_MENU_ITEM_ADDR] = 3
-            elif self.memory[TOP_MENU_ITEM_Y_ADDR] == 12:
-                if input_name == "up":
-                    self.memory[CUR_MENU_ITEM_ADDR] = max(1, self.memory[CUR_MENU_ITEM_ADDR] - 1)
-                elif input_name == "down":
-                    self.memory[CUR_MENU_ITEM_ADDR] = min(4, self.memory[CUR_MENU_ITEM_ADDR] + 1)
-                elif input_name == "a":
-                    self.selected_slot = self.memory[CUR_MENU_ITEM_ADDR] - 1
-                    _set_battle_main_menu(self.memory, True)
-
-    mock_move = StatefulMoveMock()
-    mock_move.memory[IS_IN_BATTLE_ADDR] = int(BattleMode.WILD)
-    _set_battle_main_menu(mock_move.memory, True)
-    env_move = PokemonRedEnv(pyboy_instance=mock_move)
-
-    env_move.execute_battle_action(0, max_wait_taps=5)
-    assert env_move.last_battle_action_executed is True
-    assert mock_move.selected_slot == 0
-    assert [b for b, _ in mock_move.button_calls] == ["up", "left", "a", "up", "up", "a"]
-
-    # 2. Potion action when potion is at bag slot 1 and gets consumed
-    class StatefulPotionMock(MockPyBoy):
-        def __init__(self) -> None:
-            super().__init__()
-            self.stage = "main"
-
-        def button(self, input_name: str, delay: int = 1) -> None:
-            super().button(input_name, delay)
-            if self.stage == "main" and input_name == "a":
-                self.stage = "bag"
-                _set_battle_main_menu(self.memory, False)
-                self.memory[TOP_MENU_ITEM_Y_ADDR] = 4
-            elif self.stage == "bag" and input_name == "a":
-                self.stage = "party"
-                self.memory[TOP_MENU_ITEM_Y_ADDR] = 1
-            elif self.stage == "party" and input_name == "a":
-                self.stage = "main"
-                # Consume potion at bag slot 1
-                self.memory[BAG_ITEMS_ADDR + 3] -= 1
-                _set_battle_main_menu(self.memory, True)
-
-    mock_pot = StatefulPotionMock()
-    mock_pot.memory[IS_IN_BATTLE_ADDR] = int(BattleMode.WILD)
-    _set_battle_main_menu(mock_pot.memory, True)
-    mock_pot.memory[NUM_BAG_ITEMS_ADDR] = 2
-    mock_pot.memory[BAG_ITEMS_ADDR + 0] = ITEM_OAKS_PARCEL
-    mock_pot.memory[BAG_ITEMS_ADDR + 1] = 1
-    mock_pot.memory[BAG_ITEMS_ADDR + 2] = ITEM_POTION
-    mock_pot.memory[BAG_ITEMS_ADDR + 3] = 2
-
-    env_pot = PokemonRedEnv(pyboy_instance=mock_pot)
-    env_pot.execute_battle_action(4, max_wait_taps=5)
-    assert env_pot.last_battle_action_executed is True
-    assert mock_pot.memory[BAG_ITEMS_ADDR + 3] == 1
-    assert [b for b, _ in mock_pot.button_calls] == ["left", "down", "a", "down", "a", "a"]
-
-    # 3. Audit Fix #3: Action 4 with NO potion must NOT execute any Python fallback move
-    mock_no_pot = MockPyBoy()
-    mock_no_pot.memory[IS_IN_BATTLE_ADDR] = int(BattleMode.WILD)
-    _set_battle_main_menu(mock_no_pot.memory, True)
-    mock_no_pot.memory[BATTLE_MON_MOVES_ADDR + 0] = 33
-    mock_no_pot.memory[BATTLE_MON_PP_ADDR + 0] = 20
-    env_no_pot = PokemonRedEnv(pyboy_instance=mock_no_pot)
-    env_no_pot.execute_battle_action(4, max_wait_taps=2)
-    assert env_no_pot.last_battle_action_executed is False
-    assert mock_no_pot.button_calls == []
-
-    # 4. Action 4 when potion is present but refused/cancelled -> backs out cleanly, no fallback move
-    mock_cancel = MockPyBoy()
-    mock_cancel.memory[IS_IN_BATTLE_ADDR] = int(BattleMode.WILD)
-    _set_battle_main_menu(mock_cancel.memory, True)
-    mock_cancel.memory[NUM_BAG_ITEMS_ADDR] = 1
-    mock_cancel.memory[BAG_ITEMS_ADDR + 0] = ITEM_POTION
-    mock_cancel.memory[BAG_ITEMS_ADDR + 1] = 1
-    env_cancel = PokemonRedEnv(pyboy_instance=mock_cancel)
-    env_cancel.execute_battle_action(4, max_wait_taps=2)
-    assert env_cancel.last_battle_action_executed is False
-    assert [b for b, _ in mock_cancel.button_calls] == ["left", "down", "a", "a", "a"]
-
-    # 5. Out-of-battle returns without pressing buttons; invalid index raises ValueError
-    mock_ow = MockPyBoy()
-    env_ow = PokemonRedEnv(pyboy_instance=mock_ow)
-    env_ow.execute_battle_action(0)
-    assert env_ow.last_battle_action_executed is False
-    assert mock_ow.button_calls == []
-    with pytest.raises(ValueError, match="Invalid battle action_idx"):
-        env_ow.execute_battle_action(5)
-
-
 @pytest.mark.skipif(
     not (Path("roms/pokemon_red.gb").exists() and Path("states/pallet_town.state").exists()),
     reason="ROM or pallet_town.state not present",
 )
-def test_real_rom_dialogue_and_battle_execution() -> None:
+def test_real_rom_overworld_no_false_dialogue() -> None:
     with PokemonRedEnv("roms/pokemon_red.gb", window="null", sound=False) as env:
         state = env.reset_to_state("states/pallet_town.state")
         assert state.map_id == 0x00
         assert state.battle_mode is BattleMode.OVERWORLD
         assert env.is_dialogue_or_cutscene() is False
-
-        # Trigger a real wild battle with Squirtle + Potion and test move + heal execution
-        env.pyboy.game_wrapper.add_pokemon(
-            "SQUIRTLE",
-            level=5,
-            hp=10,
-            max_hp=20,
-            moves=["TACKLE", "TAIL_WHIP", "BUBBLE", "WATER_GUN"],
-        )
-        env.pyboy.game_wrapper.set_inventory({"POTION": 2})
-        env.pyboy.game_wrapper.start_wild_battle("PIDGEY", level=3)
-        env.tick(10, render=True)
-
-        # Wait until battle menu is ready via execute_battle_action(2) -> BUBBLE
-        env.execute_battle_action(2, max_wait_taps=60)
-        bstate_after_move = env.get_battle_state()
-        assert bstate_after_move.player_species == 0xB1  # Squirtle
-        assert bstate_after_move.player_moves == (33, 39, 145, 55)
-        assert bstate_after_move.player_pps[2] == 34  # BUBBLE used once
-        assert bstate_after_move.enemy_hp < bstate_after_move.enemy_max_hp
-
-        # If battle is still active and player took damage, execute_battle_action(4) uses Potion
-        if bstate_after_move.battle_mode != BattleMode.OVERWORLD:
-            env.execute_battle_action(4, max_wait_taps=60)
-            bstate_after_heal = env.get_battle_state()
-            assert bstate_after_heal.potion_count == 1
-            assert bstate_after_heal.has_potion is True
 
 
 # ---------------------------------------------------------------------------
@@ -1102,3 +980,292 @@ def test_real_rom_full_map_walkable_and_connectivity() -> None:
             assert st_r1.full_map_walkable.shape == (36, 20)
             assert _bfs_shortest_path(st_r1.full_map_walkable, (10, 35), (10, 0)) > 0
             assert _bfs_shortest_path(st_r1.full_map_walkable, (10, 0), (10, 35)) > 0
+
+
+# ---------------------------------------------------------------------------
+# Option B: Pure-perception read_observation() + press_raw_button() tests
+# ---------------------------------------------------------------------------
+
+
+def test_read_player_facing_onehot_and_battle_menu_state_synthetic() -> None:
+    mem = bytearray(65536)
+
+    for raw, expected in (
+        (PLAYER_FACING_UP, [1.0, 0.0, 0.0, 0.0]),
+        (PLAYER_FACING_DOWN, [0.0, 1.0, 0.0, 0.0]),
+        (PLAYER_FACING_LEFT, [0.0, 0.0, 1.0, 0.0]),
+        (PLAYER_FACING_RIGHT, [0.0, 0.0, 0.0, 1.0]),
+    ):
+        mem[PLAYER_DIRECTION_ADDR] = raw
+        vec = read_player_facing_onehot(mem)
+        assert vec.shape == (4,)
+        assert vec.dtype == np.float32
+        np.testing.assert_array_equal(vec, np.array(expected, dtype=np.float32))
+
+    # Out of battle -> all menu flags False
+    ms_ow = read_battle_menu_state(mem)
+    assert isinstance(ms_ow, BattleMenuState)
+    assert not (ms_ow.main_menu or ms_ow.move_menu or ms_ow.bag_menu or ms_ow.party_menu)
+
+    # Main Battle Menu across all 4 quadrants: FIGHT(0,0), PKMN(0,1), ITEM(1,0), RUN(1,1)
+    mem[IS_IN_BATTLE_ADDR] = int(BattleMode.WILD)
+    mem[TOP_MENU_ITEM_Y_ADDR] = 14
+    mem[TILEMAP_ADDR + 12 * 20 + 8] = 0x79
+    for top_x, cur, exp_row, exp_col in (
+        (9, 0, 0, 0),
+        (15, 0, 0, 1),
+        (9, 1, 1, 0),
+        (15, 1, 1, 1),
+    ):
+        mem[TOP_MENU_ITEM_X_ADDR] = top_x
+        mem[CUR_MENU_ITEM_ADDR] = cur
+        assert is_battle_main_menu(mem) is True
+        assert is_battle_move_menu(mem) is False
+        ms = read_battle_menu_state(mem)
+        assert ms.main_menu is True
+        assert ms.move_menu is False
+        assert (ms.menu_row, ms.menu_col) == (exp_row, exp_col)
+
+    # Move Select Menu: requires topY=12, topX=5, 1<=cur<=4, AND 0xED at (12+cur, 5)
+    mem[TILEMAP_ADDR + 12 * 20 + 8] = 0x7A
+    mem[TOP_MENU_ITEM_Y_ADDR] = 12
+    mem[TOP_MENU_ITEM_X_ADDR] = 5
+    for slot in range(4):
+        mem[CUR_MENU_ITEM_ADDR] = slot + 1
+        # Clear 0xED first -> simulates mid-attack animation where WRAM retains topY=12, cur=1..4
+        for r in range(13, 17):
+            mem[TILEMAP_ADDR + r * 20 + 5] = 0x7F
+        assert is_battle_move_menu(mem) is False
+        assert read_battle_menu_state(mem).move_menu is False
+
+        # Draw 0xED cursor at (13 + slot, 5) -> live Move Select Menu!
+        mem[TILEMAP_ADDR + (13 + slot) * 20 + 5] = 0xED
+        assert is_battle_move_menu(mem) is True
+        ms = read_battle_menu_state(mem)
+        assert ms.move_menu is True
+        assert ms.main_menu is False
+        assert ms.move_cursor == slot
+
+
+def test_read_observation_and_press_raw_button_synthetic() -> None:
+    mock = MockPyBoy()
+    mem = mock.memory
+    mem[CUR_MAP_ADDR] = 0x00  # Pallet Town
+    mem[MAP_HEIGHT_ADDR] = 9
+    mem[MAP_WIDTH_ADDR] = 10
+    mem[MAP_CONNECTIONS_ADDR] = 0x08  # North connection -> outdoor
+    mem[MAP_CONN_NORTH_ADDR] = 0x0C
+    mem[PLAYER_X_ADDR] = 5
+    mem[PLAYER_Y_ADDR] = 6
+    mem[PLAYER_DIRECTION_ADDR] = PLAYER_FACING_RIGHT
+    mem[BADGES_ADDR] = 0x01
+
+    # Party: 1 injured Squirtle (hp 8 / 20 -> injured=True, fainted=False)
+    mem[PARTY_COUNT_ADDR] = 1
+    _write_party_mon(mem, 0, species_id=0xB1, level=5, hp=8, max_hp=20, moves=(33, 39, 145, 0))
+
+    # Bag: Potion x2
+    mem[NUM_BAG_ITEMS_ADDR] = 1
+    mem[BAG_ITEMS_ADDR + 0] = ITEM_POTION
+    mem[BAG_ITEMS_ADDR + 1] = 2
+
+    # NPC slot 1 inside 9x10 viewport (6, 6); slot 2 outside viewport (18, 16)
+    s1 = SPRITE_STATE_DATA1_ADDR + 1 * SPRITE_SLOT_STRIDE
+    s2 = SPRITE_STATE_DATA2_ADDR + 1 * SPRITE_SLOT_STRIDE
+    mem[s1] = 0x04
+    mem[s2 + 4] = 6 + 4
+    mem[s2 + 5] = 6 + 4
+
+    s1_far = SPRITE_STATE_DATA1_ADDR + 2 * SPRITE_SLOT_STRIDE
+    s2_far = SPRITE_STATE_DATA2_ADDR + 2 * SPRITE_SLOT_STRIDE
+    mem[s1_far] = 0x04
+    mem[s2_far + 4] = 16 + 4
+    mem[s2_far + 5] = 18 + 4
+
+    env = PokemonRedEnv(pyboy_instance=mock)
+    obs = env.read_observation()
+    assert isinstance(obs, EnvObservation)
+    assert obs.map_id == 0x00
+    assert obs.map_dims == (18, 20)
+    assert obs.is_indoor is False
+    assert (obs.player_x, obs.player_y) == (5, 6)
+    np.testing.assert_array_equal(obs.facing_onehot, np.array([0, 0, 0, 1], dtype=np.float32))
+    assert obs.local_walkable.shape == (9, 10)
+    assert obs.visible_npcs == [(6, 6, 1)]  # offscreen NPC strictly excluded
+    assert obs.connections == {"N": 0x0C}
+    assert obs.in_battle is False
+    assert obs.party_count == 1
+    assert obs.party_fainted is False
+    assert not hasattr(obs, "party_injured")
+    assert not hasattr(PokemonRedEnv, "execute_battle_action")
+    assert obs.party_hp_ratio == pytest.approx(0.4)
+    assert obs.has_potion is True
+    assert obs.potion_count == 2
+    assert obs.battle_potion_slot == 0
+    assert bool(obs.bag_presence_mask[ITEM_POTION]) is True
+    assert obs.bag_hash != 0
+    assert obs.badges_mask == 0x01
+    assert obs.badge_count == 1
+
+    # Raw button presses 0..5 -> up, down, left, right, a, b
+    for idx in range(6):
+        env.press_raw_button(idx, hold_frames=6, settle_frames=16)
+    assert mock.button_calls == [
+        ("up", 6),
+        ("down", 6),
+        ("left", 6),
+        ("right", 6),
+        ("a", 6),
+        ("b", 6),
+    ]
+    assert mock.tick_calls == [(22, True)] * 6
+    with pytest.raises(ValueError, match="Invalid raw button_idx"):
+        env.press_raw_button(6)
+
+
+def test_read_observation_ablation_hide_walkable_and_hide_warp_dest() -> None:
+    mock = MockPyBoy()
+    mem = mock.memory
+    mem[CUR_MAP_ADDR] = 0x00
+    mem[MAP_HEIGHT_ADDR] = 9
+    mem[MAP_WIDTH_ADDR] = 10
+    mem[MAP_CONNECTIONS_ADDR] = 0x08  # North connection -> 0x0C
+    mem[MAP_CONN_NORTH_ADDR] = 0x0C
+    mem[PLAYER_X_ADDR] = 5
+    mem[PLAYER_Y_ADDR] = 6
+
+    # Make entire collision map solid walls (all 0)
+    mock._collision_map = np.zeros((18, 20), dtype=np.uint32)
+
+    # 2 warps: one inside 9x10 viewport (5, 5 -> 0x25), one outside viewport (12, 11 -> 0x28)
+    mem[NUM_WARPS_ADDR] = 2
+    mem[WARP_ENTRIES_ADDR + 0] = 5  # y
+    mem[WARP_ENTRIES_ADDR + 1] = 5  # x
+    mem[WARP_ENTRIES_ADDR + 2] = 0
+    mem[WARP_ENTRIES_ADDR + 3] = 0x25
+    mem[WARP_ENTRIES_ADDR + 4] = 11  # y
+    mem[WARP_ENTRIES_ADDR + 5] = 12  # x
+    mem[WARP_ENTRIES_ADDR + 6] = 1
+    mem[WARP_ENTRIES_ADDR + 7] = 0x28
+
+    # Party with 2 mons to verify raw party_hp_ratio
+    mem[PARTY_COUNT_ADDR] = 2
+    _write_party_mon(mem, 0, species_id=0xB1, level=5, hp=4, max_hp=20, moves=(33, 0, 0, 0))
+    _write_party_mon(mem, 1, species_id=0x24, level=5, hp=20, max_hp=20, moves=(33, 0, 0, 0))
+
+    # Default env sees walls and dest_map, plus strictly local visible_warp_coords
+    env_default = PokemonRedEnv(pyboy_instance=mock)
+    obs_norm = env_default.read_observation()
+    assert int(obs_norm.local_walkable.sum()) == 1  # only player's own (4, 4) tile
+    assert obs_norm.visible_warp_coords == [(5, 5)]
+    assert [w.dest_map for w in obs_norm.warps] == [0x25, 0x28]
+    assert obs_norm.connections == {"N": 0x0C}
+    assert obs_norm.party_hp_ratio == pytest.approx(0.6)
+
+    # Per-call hide_walkable + hide_warp_dest ablation
+    obs_blind = env_default.read_observation(hide_walkable=True, hide_warp_dest=True)
+    assert bool(obs_blind.local_walkable.all()) is True
+    assert obs_blind.local_walkable.shape == (9, 10)
+    assert [w.dest_map for w in obs_blind.warps] == [-1, -1]
+    assert obs_blind.connections == {"N": -1}
+    assert obs_blind.is_indoor is False
+    assert obs_blind.visible_warp_coords == [(5, 5)]
+
+    # Constructor-level hide_walkable + hide_warp_dest ablation
+    env_blind = PokemonRedEnv(pyboy_instance=mock, hide_walkable=True, hide_warp_dest=True)
+    obs_blind2 = env_blind.read_observation()
+    assert bool(obs_blind2.local_walkable.all()) is True
+    assert [w.dest_map for w in obs_blind2.warps] == [-1, -1]
+    assert obs_blind2.connections == {"N": -1}
+    assert obs_blind2.is_indoor is False
+    assert obs_blind2.visible_warp_coords == [(5, 5)]
+
+
+@pytest.mark.parametrize(
+    ("rom_path", "state_path"),
+    [
+        (Path("roms/pokemon_red.gb"), Path("states/reds_house_2f.state")),
+        (Path("roms/pokemon_blue.gb"), Path("states/blue_reds_house_2f.state")),
+    ],
+)
+def test_real_rom_read_observation_and_press_raw_button_battle(
+    rom_path: Path,
+    state_path: Path,
+) -> None:
+    if not (rom_path.is_file() and state_path.is_file()):
+        pytest.skip(f"ROM or state missing: {rom_path} / {state_path}")
+
+    with PokemonRedEnv(rom_path, window="null", sound=False) as env:
+        env.load_checkpoint(state_path)
+
+        # 1. Overworld facing direction 0xC109 via press_raw_button(0..3)
+        for btn_idx in range(4):
+            env.press_raw_button(btn_idx)
+            obs_dir = env.read_observation()
+            assert obs_dir.facing_onehot[btn_idx] == 1.0
+            assert float(obs_dir.facing_onehot.sum()) == 1.0
+
+        # 2. Live wild battle driven 100% via read_observation() + press_raw_button()
+        env.pyboy.game_wrapper.add_pokemon(
+            "SQUIRTLE",
+            level=5,
+            hp=10,
+            max_hp=20,
+            moves=["TACKLE", "TAIL_WHIP", "BUBBLE", "WATER_GUN"],
+        )
+        env.pyboy.game_wrapper.set_inventory({"POTION": 2})
+        env.pyboy.game_wrapper.start_wild_battle("PIDGEY", level=3)
+        env.tick(10, render=True)
+
+        # Advance intro text using ONLY raw B (5) until battle_main_menu is True
+        obs = env.read_observation()
+        for _ in range(60):
+            if obs.battle_main_menu:
+                break
+            env.press_raw_button(5)
+            obs = env.read_observation()
+
+        assert obs.in_battle is True
+        assert obs.battle_main_menu is True
+        assert obs.battle_move_menu is False
+        assert (obs.battle_menu_row, obs.battle_menu_col) == (0, 0)  # FIGHT
+        assert obs.move_names == ("TACKLE", "TAIL WHIP", "BUBBLE", "WATER GUN")
+        assert obs.move_powers == (35, 0, 20, 40)
+        assert obs.move_types == (0x00, 0x00, 0x15, 0x15)
+        assert obs.has_potion is True
+        assert obs.battle_potion_slot == 0
+
+        # Navigate all 4 main battle menu slots via raw D-pad: RIGHT->PKMN, DOWN->RUN, LEFT->ITEM, UP->FIGHT
+        for raw_btn, exp_rc in ((3, (0, 1)), (1, (1, 1)), (2, (1, 0)), (0, (0, 0))):
+            env.press_raw_button(raw_btn)
+            obs = env.read_observation()
+            assert obs.battle_main_menu is True
+            assert (obs.battle_menu_row, obs.battle_menu_col) == exp_rc
+
+        # Enter Move Select Menu with raw A (4) and walk cursor 0 -> 1 -> 2 -> 3
+        env.press_raw_button(4)
+        obs = env.read_observation()
+        assert obs.battle_main_menu is False
+        assert obs.battle_move_menu is True
+        assert obs.battle_move_cursor == 0
+
+        for expected_slot in (1, 2, 3):
+            env.press_raw_button(1)  # raw DOWN
+            obs = env.read_observation()
+            assert obs.battle_move_menu is True
+            assert obs.battle_move_cursor == expected_slot
+
+        # Select Move 3 (WATER GUN) with raw A (4); immediately verify move_menu becomes False!
+        env.press_raw_button(4)
+        obs_anim = env.read_observation()
+        assert obs_anim.battle_move_menu is False
+
+        # Finish turn with raw B (5) until back at main menu or battle won
+        for _ in range(60):
+            obs = env.read_observation()
+            if (not obs.in_battle) or obs.battle_main_menu:
+                break
+            env.press_raw_button(5)
+
+        assert obs.move_pps[3] == 34  # WATER GUN used once
+        assert obs.enemy_hp < obs.enemy_max_hp

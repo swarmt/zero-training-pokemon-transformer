@@ -1,31 +1,43 @@
-# LinkedIn Post Draft (422-Parameter Unified Model)
+# LinkedIn Post (WaveBrain v3: 17 Hand-Tuned Weights / 34 Bytes)
 
-I've been interested in looped models and Weight-Space Programming since I read MBZUAI's **LoopedWSP** research blog and Yang, Moon & Bhattad's **Looped ConvNeXt** paper. My friend Neon and I came up with this: a **422-parameter PyTorch model** (`190` non-zero weights, **`844 bytes` in float16**, **`24` ReLU neurons**, `0` hidden buffers) with **zero training** that beats Brock in *Pokémon Red* and *Pokémon Blue* **94 times out of 100** across shifted RNG starts, with zero hardcoded map coordinates.
+## Main Post (Exact 2 Sentences)
 
-To be clear up front: **no machine learning happens here.** Zero gradient descent, zero optimizers, zero `.backward()` calls. It is not RL from raw pixels like Peter Whidden's viral RL video (which solves the much harder problem of learning perception and strategy from scratch). This is a narrower exercise in compiling known algorithms directly into tiny PyTorch layers (built with AI coding agents and adversarial audits by Claude Opus 5.5, echoing LoopedWSP's LLM-written weights).
+I wrote a 1,079-line, zero-training PyTorch agent whose Tropical (max-plus) Value Iteration Network uses 17 hand-tuned `float16` weights (`34 bytes`) and `4.58 KB` of persistent `uint8` state (smaller than the 1989 Game Boy's 8 KB Work RAM) to treat overworld maps, room graphs, and battle menus as one unified max-plus wave. Across 100 held-out RNG-shifted trials with zero warp-destination peeking, those 34 bytes beat Brock on 99/100 Pokémon Red and unmodified Pokémon Blue runs (50/50 Red, 49/50 Blue) and clear 100/100 unseen generated multi-room dungeons in `fp16` in both normal and bump-only modes.
 
-**How the 422 parameters split across 5 submodules (with zero hardcoded move table):**
-- `LoopedConvBFS` (**66 params**, 3 ReLUs): textbook Looped ConvNet (`3×3` cross conv + `1×1` ReLU flood + 4 shifted `3×3` readouts). Runs in `O(HW)` per loop, matches a `394`-param attention BFS block bitwise, and runs `~12×` faster at 16 CPU threads (`~52×` at 4 threads, `~180×` single-threaded, `1.3×` on GPU).
-- `WorldGraphGNN` (**19 params**, 3 ReLUs): Looped GNN computing multi-map shortest paths over warp edges stored in episodic map memory.
-- `BattleMLP` (**265 params**, 6 ReLUs): zero hardcoded move dictionary (all `165` Gen 1 move types, powers, and names are read directly from the loaded cartridge ROM at `0x38000`/`0xB0000`) + `15×15` type chart in `log₂` space (`+1` / `-1` / `-50` → `-40` ReLU immunity) + `1.5×` STAB + `0-PP` mask + `<35%` HP Potion gate (unit-tested; unfired here since Charmander held 0 Potions).
-- `GoalMuxNet` (**20 params**, 6 ReLUs): binary frontier detection reusing `dw_conv` + 4-tier tile priority suppression + 2-tier world-graph mux.
-- `ModeGateMLP` (**52 params**, 6 ReLUs): 6-flag neural gate (including any missing HP in the first 24 dialogue taps) handling overworld movement, interaction, dialogue, and starter/Pokécenter `YES` confirmation.
+---
 
-**What the Python harness supplies (weights vs. harness):**
-- An **880-line PEP-8 Python episodic map harness** (`models/episodic_map.py`) plus PyBoy/WRAM wrapper and runner (`scripts/run_explorer.py`) builds the candidate goal-tier masks and retries unreachable tiers, manages episodic map memory, refreshes exploration on bag/party/badge changes, resets gym state on blackouts, reads strictly read-only WRAM + ROM move tables (current `9×10` viewport for terrain/NPCs, plus map bounds, connections, warp destinations, and battle state, with no raw pixels), and runs in-battle `FIGHT`/`ITEM` cursor macros.
-- Runs start from post-intro Bedroom 2F saves. On Red `d=0`, Charmander (nearest Pokéball on Oak's table) clears the Jr. Trainer, levels up, and blacks out three times to Brock's Onix across entries #1–#3 (`4,263→4,519`, `5,005→5,159`, `5,200→5,344`), then walks back in 41 steps later at full HP on entry #4 to win via STAB-boosted Ember (`step 5,701`).
+## First Comment (Technical Breakdown, Disclosures, Citations & Repo)
 
-**Reproducible 162-trial benchmarks (`scripts/run_benchmark.py`, zero hardcoded coordinates):**
-- **100 shifted-RNG trials** (`50` Red + `50` drop-in Blue, seed `42`, `max_steps=20,000`): **`94/100` (`94%`)** Boulder Badge wins (`93/100` within `14k`): `47/50` (`94%`) on Pokémon Red (`4,947–14,063` steps, median `5,901`) and `47/50` (`94%`) on drop-in Pokémon Blue (`5,269–12,472` steps, median `5,815`; Blue shares Red's maps and RAM layout, zero Blue-specific code). Transparently, the `6/100` stalls were `4` Viridian↔Route 2 border stalls, `1` Viridian City stall, and `1` Oak's Lab stall.
-- **`float16` (`844 bytes`):** `2/2` wins (`Red 5,701` in `~30 s` CPU compute; `Blue 5,598` in `~29 s` CPU compute), bitwise-identical to `float32`, `82.6%` of the 24 visited maps revealed. All gameplay footage runs literally on the `844-byte` `float16` weights.
-- **3-way `BattleMLP` ablations (`20` starts):** zeroing `type_chart` still wins `20/20` (Rock resists both Normal Scratch and Fire Ember equally on Charmander vs Brock, while `type_chart` generalizes across all `15×15` matchups in tests); **zeroing `STAB` collapses wins to `2/20` (`10%`, `0/20` within `14k`)**, showing STAB is the load-bearing weight picking Ember over Scratch; `FirstDamagingMoveBaseline` wins `3/20` (`15%`, `0/20` within `14k`).
-- **Test suite:** `160/160` passing tests (`pytest -q`, passes on a fresh clone without ROMs or `outputs/`).
+Code, tracked `benchmarks/*.json` evidence, and all charts (MIT License, no ROMs included):
+https://github.com/swarmt/zero-training-pokemon-transformer
+*(The repo slug keeps `-transformer` from our earlier looped-transformer prototype and archived `v0.1-422param` tag; `main` evolved to `WaveBrain`.)*
 
-Code, 162-trial reproducible benchmark & live visualizer (MIT License, no ROMs included): https://github.com/swarmt/zero-training-pokemon-transformer
+**All 17 hand-tuned weights (`34 bytes` in `fp16`, `68 bytes` in `fp32`, `0` buffers, `0` gradient training, `0` `.backward()`):**
+- Smells (2): `w_base=200`, `w_rematch=250`
+- Tropical wave costs (3): `step_cost=0.25`, `hop_cost=12`, `pass_thresh=24`
+- Integer-tick `uint8` memory dynamics (8): `visit_boredom=2`, `surprise_boredom=48`, `pushback_boredom=120`, `npc_boredom=254`, `edge_boredom=18`, `tile_decay=12`, `edge_decay=48`, `npc_decay=96`
+- Battle `4×1` move wave (2): `w_log2_power=2.0`, `w_stab=1.25` (`2^(1.25/2) ≈ 1.54×` `fp16` approximation of Gen 1's `1.5×` STAB, no type chart)
+- Policy scalars (2): `hp_heal_thresh=0.55`, `dlg_streak_max=25`
 
-Inspiration, research blogs & papers worth reading:
-- LoopedWSP research blog (Elsayed et al., MBZUAI): https://mbzuai-oryx.github.io/LoopedWSP/
-- Looped ConvNeXt paper (Yang, Moon & Bhattad, Johns Hopkins): https://arxiv.org/abs/2612.37755
-- Peter Whidden's Pokémon Red RL video: https://www.youtube.com/watch?v=DcYLT37ImBY
+**Footprint & full disclosures:**
+- Not machine learning and not raw-pixel RL (Peter Whidden's 2023 RL agent learning from raw pixels with RAM-derived rewards over ~50k simulated hours solves a far harder problem).
+- Persistent recurrent state (`WaveMemory.nbytes()`): **`4,688 bytes` (`4.58 KB < 8 KB` 1989 Game Boy WRAM)**; transient forward scratch (`WaveBrain.scratch_nbytes()`): formula estimate `37*(h+2)*(w+2)*elem_bytes` (`~225 KB` in `fp16` on `72×40`, `~293 KB` live PyTorch CPU peak incl. `max_pool2d` `int64` indices; `~10.4 KB`/`~12.5 KB` on `10×10`), discarded after `forward()`.
+- `models/wave_brain.py` is `1,079` lines: 5 AST-verified zero-`If`/zero-`torch.where` helpers (`nbr_max`, `wave`, `battle_wave`, `spatial_wave`, `policy_forward`) plus Python perception marshaling (`encode_wave_obs`), compact `uint8` table bookkeeping (`_update_memory`), state/goal assembly in `forward`, and structural heuristics (reverse-edge/landing-door inference, outdoor door step-off guess, locked-door cooldown `253->221`, pre-stamp story-NPC reset, collinear 2-tile counter talk, 2-step fade wait, `party/bag/badges` resets, indoor starter `YES` when `party_count==0`, fixed table capacities `128`/`64` and `72×40` clamp, and uncounted constants `0.5*step_cost`, `4*step_cost`, `5×5`/`8×8` coarse grid, `grid_iters=128`, `world_iters=12`).
+- Strictly read-only WRAM + ROM inputs (zero WRAM writes, zero hardcoded coordinates or map IDs, zero warp-destination peeking `hide_warp_dest=True`): reads `map_id`, `map_dims`, `connections` keys (`is_indoor = len(connections) == 0`), `player_x/y`, `facing`, local `9×10` walkability, visible warps/NPCs (slot IDs + hidden flags), `dialogue_active`, battle/menu flags/cursors, `party_count`, `party_hp_ratio`, `party_fainted`, `badges_mask`, `bag_items`, `player_types`, `move_ids`, WRAM move PP (`0xD02D`), and ROM move power/type (`0x38000`). Scope is Pallet Town -> Pewter Gym from post-intro Bedroom 2F saves (`MAX_SLOTS=32`), picking nearest Pokéball Charmander. Built with AI-assisted coding agents and adversarial reviews.
 
-*(Independent educational research demo; not affiliated with Nintendo, Game Freak, or The Pokémon Company. No ROMs or game assets distributed.)*
+**Key held-out numbers (all JSONs tracked in `benchmarks/`):**
+- **Pokémon Red + Unmodified Blue (`100` held-out RNG-shifted trials, `fp16`):** **`99/100` (`99.0%`, 95% Wilson CI `[94.6%, 99.8%]`)** (Red `50/50` `[92.9%, 100.0%]`, Blue `49/50` `[89.5%, 99.6%]`, mean wins `12,721.5` raw buttons, `1` timeout on `Blue d=1579`). Bit-exact `fp32 == fp16` full-episode button-stream SHA-256 parity on `d=0` (`4` checks: Red `13,839`, Blue `11,480`; single-step logit test `atol=5e-2`).
+- **17-weight leave-one-weight-out ablation (`340` runs on `10` smallest delays per ROM, `n=20`):** `7` statistically significant drops (Fisher's exact `p < 0.002`: `6` fatal `0/20` + `w_stab 11/20`), `5` smaller dips (`16-18/20`, `p >= 0.11`), `5` staying at `20/20` (`npc_decay` identical steps; `hp_heal_thresh`/`dlg_streak_max` form one coupled gate).
+- **Bytes-vs-win-rate frontier (`80` additional runs + `20` shared default):** Random+3w (`6 B`) `0/20`; No `896 B` room graph (`3,826 B`) `0/20`; No cross-map `248 B` coarse mask (`4,474 B`, cleared on map change) `19/20` (`95.0%`, `+16.4%` more steps); Default (`4,722 B`) `20/20`; Bump-only walls (`4,722 B`, `35k` cap) `0/20` badges (`20/20` Starter/Parcel, `14/20` Pokédex, `12/20` Pewter Gym).
+- **100 unseen generated multi-room dungeons (`seed_base=5000..5099`, `fp16` `34 B`, `>=95%` tile + `100%` room/NPC clear):** **`100/100` normal (`424.4` steps, `+30.2%` more steps than full-memory BFS `326.0`)** and **`100/100` bump-only (`544.4` steps, `+35.0%` more steps than BFS `403.4`)**, vs `random 0/100` and `greedy 44/100` / `50/100`.
+
+**Foundational works, credits & inspiration:**
+- Tamar et al. (NeurIPS 2016), *Value Iteration Networks*
+- Zhang, Naitzat & Lim (ICML 2018), *Tropical Geometry of Deep Neural Networks*
+- Peter Whidden (2023), *Training AI to Play Pokemon with Reinforcement Learning*: https://www.youtube.com/watch?v=DcYLT37ImBY
+- Elsayed, Heakl, Shaker, Khan, Khan & Claude Opus 5.5 (MBZUAI), *Looped Weight-Space Programming* (research blog): https://mbzuai-oryx.github.io/LoopedWSP/
+- Jens Lehmann (2026), *Compiling Known Rules into Compact Neural Agents: Weight-Space Programming on Unseen Games*: https://arxiv.org/abs/2611.16981
+- Yang, Moon & Bhattad (Johns Hopkins, Dec 2026), *ConvNets Beat Transformers in Parameter-Matched Looped Vision Models*: https://arxiv.org/abs/2612.37755
+- `pret/pokered` disassembly for Gen 1 WRAM/ROM symbol definitions: https://github.com/pret/pokered
+
+*(Independent educational research demonstration; not affiliated with Nintendo, Game Freak, or The Pokémon Company. No ROMs, savestates, or game assets distributed.)*

@@ -11,23 +11,20 @@ import numpy as np
 
 from env.ram_map import (
     CUR_MAP_ADDR,
-    CUR_MENU_ITEM_ADDR,
-    ITEM_POTION,
-    PLAYER_MON_NUMBER_ADDR,
     PLAYER_X_ADDR,
     PLAYER_Y_ADDR,
     TILEMAP_COLS,
     TILEMAP_ROWS,
-    TOP_MENU_ITEM_Y_ADDR,
+    BattleMenuState,
     BattleMode,
     BattleState,
+    EnvObservation,
     GameState,
     WarpEntry,
     extract_walkable_from_tilemap,
-    is_battle_main_menu,
     is_dialogue_active,
     read_bag_items,
-    read_battle_mode,
+    read_battle_menu_state,
     read_battle_state,
     read_full_map_walkable,
     read_map_connections,
@@ -35,6 +32,7 @@ from env.ram_map import (
     read_map_warps,
     read_npc_local_positions,
     read_passable_tiles,
+    read_player_facing_onehot,
     read_ram_state,
     read_rom_moves,
     read_visible_npcs,
@@ -55,6 +53,7 @@ class PokemonRedEnv:
         2: "left",
         3: "right",
     }
+    RAW_BUTTONS: tuple[str, ...] = ("up", "down", "left", "right", "a", "b")
     LOCAL_GRID_SHAPE: tuple[int, int] = (TILEMAP_ROWS // 2, TILEMAP_COLS // 2)  # (9, 10)
     LOCAL_PLAYER_XY: tuple[int, int] = (4, 4)
 
@@ -65,13 +64,16 @@ class PokemonRedEnv:
         sound: bool = False,
         emulation_speed: int = 0,
         pyboy_instance: Any | None = None,
+        hide_walkable: bool = False,
+        hide_warp_dest: bool = False,
     ) -> None:
         self.rom_path = Path(rom_path)
         self.window = window
         self.sound = sound
         self.emulation_speed = emulation_speed
+        self.hide_walkable = bool(hide_walkable)
+        self.hide_warp_dest = bool(hide_warp_dest)
         self._closed = False
-        self.last_battle_action_executed: bool = False
         self._rom_moves: dict[int, tuple[int, int, str]] = {}
 
         if pyboy_instance is not None:
@@ -249,6 +251,150 @@ class PokemonRedEnv:
         """Read active battle state (player/enemy mons + potion count + ROM move stats)."""
         return read_battle_state(self.pyboy.memory, rom_moves=self._rom_moves or None)
 
+    def get_battle_menu_state(self) -> BattleMenuState:
+        """Read current Gen 1 battle menu flags and cursor positions from WRAM + tilemap."""
+        return read_battle_menu_state(self.pyboy.memory)
+
+    def read_observation(
+        self,
+        *,
+        hide_walkable: bool | None = None,
+        hide_warp_dest: bool | None = None,
+    ) -> EnvObservation:
+        """Read a pure, choice-free WRAM + ROM observation snapshot for the recurrent agent.
+
+        Args:
+            hide_walkable: If True (or ``self.hide_walkable`` is True), returns an all-True
+                ``(9, 10)`` ``local_walkable`` grid for bump-only wall-discovery ablations.
+            hide_warp_dest: If True (or ``self.hide_warp_dest`` is True), masks
+                ``WarpEntry.dest_map`` to ``-1`` to guarantee zero warp-destination peeking.
+        """
+        mem = self.pyboy.memory
+        mask_walk = self.hide_walkable if hide_walkable is None else bool(hide_walkable)
+        mask_dest = self.hide_warp_dest if hide_warp_dest is None else bool(hide_warp_dest)
+
+        if mask_walk:
+            local_walkable = np.ones(self.LOCAL_GRID_SHAPE, dtype=bool)
+            local_player_xy = self.LOCAL_PLAYER_XY
+        else:
+            local_walkable, local_player_xy = self.get_local_walkable_grid()
+
+        base_state = read_ram_state(
+            mem,
+            local_walkable=local_walkable,
+            local_player_xy=local_player_xy,
+        )
+        map_dims = read_map_dims(mem)
+        raw_warps = read_map_warps(mem)
+        warps = (
+            [WarpEntry(x=w.x, y=w.y, dest_warp=w.dest_warp, dest_map=-1) for w in raw_warps]
+            if mask_dest
+            else raw_warps
+        )
+        raw_connections = read_map_connections(mem)
+        connections = {k: -1 for k in raw_connections} if mask_dest else raw_connections
+        is_indoor = len(connections) == 0
+
+        px, py = base_state.player_x, base_state.player_y
+        lpx, lpy = local_player_xy
+        lh, lw = local_walkable.shape
+        vx0, vx1 = px - lpx, px + (lw - lpx)
+        vy0, vy1 = py - lpy, py + (lh - lpy)
+        visible_npcs = [
+            (nx, ny, slot)
+            for nx, ny, slot in read_visible_npcs(mem)
+            if vx0 <= nx < vx1 and vy0 <= ny < vy1
+        ]
+        visible_warp_coords = [(w.x, w.y) for w in warps if vx0 <= w.x < vx1 and vy0 <= w.y < vy1]
+
+        facing_onehot = read_player_facing_onehot(mem)
+        battle_state = self.get_battle_state()
+        menu_state = read_battle_menu_state(mem)
+        in_battle = base_state.battle_mode != BattleMode.OVERWORLD
+        dialogue_active = is_dialogue_active(mem)
+
+        party = base_state.party
+        party_count = base_state.party_count
+        party_fainted = party_count > 0 and all(mon.hp == 0 for mon in party)
+        total_hp = sum(mon.hp for mon in party)
+        total_max_hp = sum(mon.max_hp for mon in party)
+        party_hp_ratio = (float(total_hp) / float(total_max_hp)) if total_max_hp > 0 else 1.0
+
+        bag_items = read_bag_items(mem)
+        bag_presence_mask = np.zeros(256, dtype=bool)
+        bag_hash = 0
+        for idx, (iid, qty) in enumerate(bag_items):
+            if qty > 0:
+                bag_presence_mask[iid & 0xFF] = True
+            bag_hash = (bag_hash + ((iid & 0xFF) * 257 + (qty & 0xFF)) * (idx + 1)) & 0x7FFFFFFF
+
+        move_types = (
+            tuple(battle_state.player_move_types[:4])
+            if len(battle_state.player_move_types) == 4
+            else (0, 0, 0, 0)
+        )
+        move_powers = (
+            tuple(battle_state.player_move_powers[:4])
+            if len(battle_state.player_move_powers) == 4
+            else (0, 0, 0, 0)
+        )
+        move_names = (
+            tuple(battle_state.player_move_names[:4])
+            if len(battle_state.player_move_names) == 4
+            else ("---", "---", "---", "---")
+        )
+
+        return EnvObservation(
+            map_id=base_state.map_id,
+            map_name=base_state.map_name,
+            map_dims=map_dims,
+            is_indoor=is_indoor,
+            player_x=px,
+            player_y=py,
+            facing_onehot=facing_onehot,
+            local_walkable=local_walkable,
+            local_player_xy=local_player_xy,
+            visible_npcs=visible_npcs,
+            warps=warps,
+            connections=connections,
+            battle_mode=base_state.battle_mode,
+            in_battle=in_battle,
+            dialogue_active=dialogue_active,
+            battle_main_menu=menu_state.main_menu,
+            battle_move_menu=menu_state.move_menu,
+            battle_bag_menu=menu_state.bag_menu,
+            battle_party_menu=menu_state.party_menu,
+            battle_menu_row=menu_state.menu_row,
+            battle_menu_col=menu_state.menu_col,
+            battle_move_cursor=menu_state.move_cursor,
+            battle_bag_cursor=menu_state.bag_cursor,
+            battle_potion_slot=menu_state.potion_slot,
+            party_count=party_count,
+            party=party,
+            party_fainted=party_fainted,
+            party_hp_ratio=party_hp_ratio,
+            bag_items=bag_items,
+            bag_presence_mask=bag_presence_mask,
+            bag_hash=bag_hash,
+            badges_mask=base_state.badges_mask,
+            badge_count=base_state.badge_count,
+            player_hp=battle_state.player_hp,
+            player_max_hp=battle_state.player_max_hp,
+            enemy_hp=battle_state.enemy_hp,
+            enemy_max_hp=battle_state.enemy_max_hp,
+            player_types=battle_state.player_types,
+            enemy_types=battle_state.enemy_types,
+            move_ids=battle_state.player_moves,
+            move_types=move_types,
+            move_powers=move_powers,
+            move_pps=battle_state.player_pps,
+            move_names=move_names,
+            has_potion=battle_state.has_potion,
+            potion_count=battle_state.potion_count,
+            battle_state=battle_state,
+            visible_warp_coords=visible_warp_coords,
+        )
+
     def get_bag_items(self) -> list[tuple[int, int]]:
         """Return list of ``(item_id, quantity)`` pairs currently in the player's bag."""
         return read_bag_items(self.pyboy.memory)
@@ -284,128 +430,24 @@ class PokemonRedEnv:
         self.press_button("a", hold_frames=hold_frames, settle_frames=settle_frames)
         return self.get_state()
 
-    def _tap_battle(
+    def press_raw_button(
         self,
-        button: str,
-        hold_frames: int = 4,
-        settle_frames: int = 10,
-        on_tick: Callable[[], None] | None = None,
+        button_idx: int,
+        hold_frames: int = 6,
+        settle_frames: int = 16,
     ) -> None:
-        self.press_button(button, hold_frames=hold_frames, settle_frames=settle_frames)
-        if on_tick is not None:
-            on_tick()
+        """Press one raw Game Boy button ``0..5`` = ``(up, down, left, right, a, b)``.
 
-    def _wait_battle_menu_or_over(
-        self,
-        max_taps: int = 40,
-        on_tick: Callable[[], None] | None = None,
-    ) -> None:
-        mem = self.pyboy.memory
-        for _ in range(max_taps):
-            if read_battle_mode(mem) == BattleMode.OVERWORLD or is_battle_main_menu(mem):
-                return
-            self._tap_battle("b", hold_frames=4, settle_frames=18, on_tick=on_tick)
-
-    def _execute_fight_move(
-        self,
-        move_slot: int,
-        max_wait_taps: int = 40,
-        on_tick: Callable[[], None] | None = None,
-    ) -> None:
-        mem = self.pyboy.memory
-        # Position main battle cursor at FIGHT (top-left) and enter Move menu.
-        self._tap_battle("up", hold_frames=4, settle_frames=8, on_tick=on_tick)
-        self._tap_battle("left", hold_frames=4, settle_frames=8, on_tick=on_tick)
-        self._tap_battle("a", hold_frames=4, settle_frames=18, on_tick=on_tick)
-
-        # In Pokémon Red, Move menu has wTopMenuItemY == 12 and 1-indexed wCurrentMenuItem (1..4),
-        # and remembers the previously selected move between turns.
-        if int(mem[TOP_MENU_ITEM_Y_ADDR]) == 12 and 1 <= int(mem[CUR_MENU_ITEM_ADDR]) <= 4:
-            for _ in range(4):
-                cur_slot = (int(mem[CUR_MENU_ITEM_ADDR]) & 0xFF) - 1
-                if cur_slot == move_slot:
-                    break
-                btn = "down" if cur_slot < move_slot else "up"
-                self._tap_battle(btn, hold_frames=4, settle_frames=8, on_tick=on_tick)
-        else:
-            for _ in range(move_slot):
-                self._tap_battle("down", hold_frames=4, settle_frames=8, on_tick=on_tick)
-
-        self._tap_battle("a", hold_frames=4, settle_frames=20, on_tick=on_tick)
-        self._wait_battle_menu_or_over(max_taps=max_wait_taps, on_tick=on_tick)
-
-    def execute_battle_action(
-        self,
-        action_idx: int,
-        max_wait_taps: int = 40,
-        on_tick: Callable[[], None] | None = None,
-    ) -> GameState:
-        """Execute a ``BattleMLP`` action index in ``{0, 1, 2, 3, 4}``.
-
-        - ``0..3``: select ``FIGHT`` -> move slot ``0..3`` and tick through the turn,
-          setting ``self.last_battle_action_executed = True``.
-        - ``4``: select ``ITEM`` -> ``Potion`` on the active Pokémon if available. If no
-          potion is present or the item menu cancels without consuming a potion, cleanly
-          backs out of any open bag menu and returns with
-          ``self.last_battle_action_executed = False`` (never executing a Python fallback
-          move, so the caller can immediately re-query ``BattleMLP(..., has_potion=False)``).
+        Strictly uniform low-level actuation with ZERO decision logic.
         """
-        action = int(action_idx)
-        if action not in (0, 1, 2, 3, 4):
-            raise ValueError(f"Invalid battle action_idx {action_idx!r}; expected 0..4")
-
-        self.last_battle_action_executed = False
-        mem = self.pyboy.memory
-        if read_battle_mode(mem) == BattleMode.OVERWORLD:
-            return self.get_state()
-
-        # Wait until the FIGHT/PKMN/ITEM/RUN main battle menu is ready if a battle intro/text is running.
-        if not is_battle_main_menu(mem):
-            self._wait_battle_menu_or_over(max_taps=max_wait_taps, on_tick=on_tick)
-            if read_battle_mode(mem) == BattleMode.OVERWORLD:
-                return self.get_state()
-
-        if action == 4:
-            bag = read_bag_items(mem)
-            potion_slot = next(
-                (idx for idx, (iid, qty) in enumerate(bag) if iid == ITEM_POTION and qty > 0),
-                None,
+        idx = int(button_idx)
+        if not (0 <= idx < len(self.RAW_BUTTONS)):
+            raise ValueError(
+                f"Invalid raw button_idx {button_idx!r}; expected 0..{len(self.RAW_BUTTONS) - 1}"
             )
-            if potion_slot is None:
-                return self.get_state()
-
-            before_potions = sum(qty for iid, qty in bag if iid == ITEM_POTION)
-            # Position main battle cursor at ITEM (bottom-left) and open bag.
-            self._tap_battle("left", hold_frames=4, settle_frames=8, on_tick=on_tick)
-            self._tap_battle("down", hold_frames=4, settle_frames=8, on_tick=on_tick)
-            self._tap_battle("a", hold_frames=4, settle_frames=20, on_tick=on_tick)
-
-            for _ in range(potion_slot):
-                self._tap_battle("down", hold_frames=4, settle_frames=8, on_tick=on_tick)
-            # Select Potion -> party menu.
-            self._tap_battle("a", hold_frames=4, settle_frames=24, on_tick=on_tick)
-
-            # Select active party Pokémon (usually slot 0).
-            active_slot = int(mem[PLAYER_MON_NUMBER_ADDR]) & 0xFF
-            if 0 < active_slot < 6:
-                for _ in range(active_slot):
-                    self._tap_battle("down", hold_frames=4, settle_frames=8, on_tick=on_tick)
-            self._tap_battle("a", hold_frames=4, settle_frames=36, on_tick=on_tick)
-            self._wait_battle_menu_or_over(max_taps=max_wait_taps, on_tick=on_tick)
-
-            after_potions = sum(qty for iid, qty in read_bag_items(mem) if iid == ITEM_POTION)
-            if read_battle_mode(mem) == BattleMode.OVERWORLD or after_potions < before_potions:
-                self.last_battle_action_executed = True
-                return self.get_state()
-
-            # Potion was refused/cancelled: back out cleanly if still in a sub-menu, no fallback move.
-            if not is_battle_main_menu(mem):
-                self._tap_battle("b", hold_frames=4, settle_frames=14, on_tick=on_tick)
-            return self.get_state()
-
-        self._execute_fight_move(action, max_wait_taps=max_wait_taps, on_tick=on_tick)
-        self.last_battle_action_executed = True
-        return self.get_state()
+        self.press_button(
+            self.RAW_BUTTONS[idx], hold_frames=hold_frames, settle_frames=settle_frames
+        )
 
     def press_button(self, button: str, hold_frames: int = 8, settle_frames: int = 8) -> None:
         """Press a Game Boy button for ``hold_frames`` and settle for ``settle_frames``."""

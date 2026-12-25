@@ -527,8 +527,8 @@ def _iter_beat_frames(
             out = burn_subtitle_overlay(
                 frame,
                 lines,
-                act_label=plan.act,
-                badge_text=plan.caption_badge,
+                act_label=None,
+                badge_text=None,
             )
             yield np.ascontiguousarray(out, dtype=np.uint8)
         else:
@@ -546,8 +546,8 @@ def _iter_beat_frames(
             out = burn_subtitle_overlay(
                 fallback,
                 lines,
-                act_label=plan.act,
-                badge_text=plan.caption_badge,
+                act_label=None,
+                badge_text=None,
             )
             yield np.ascontiguousarray(out, dtype=np.uint8)
         else:
@@ -559,7 +559,7 @@ def _load_graphics_backend(
     script_data: dict[str, Any],
     graphics_version: str = "v2",
 ) -> tuple[Any, Any]:
-    """Load the obsidian-black 422-parameter graphics & subtitle overlay engine."""
+    """Load the obsidian-black WaveBrain graphics & subtitle overlay engine."""
     from video.graphics_v2 import burn_subtitle_overlay, render_graphic_clip
 
     return burn_subtitle_overlay, render_graphic_clip
@@ -775,8 +775,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--audio-dir",
         type=Path,
-        default=Path("outputs/audio"),
-        help="Optional directory with per-beat ElevenLabs MP3/WAV files (default: outputs/audio)",
+        default=Path("outputs/audio_wave_v3"),
+        help="Optional directory with per-beat ElevenLabs MP3/WAV files (default: outputs/audio_wave_v3)",
     )
     parser.add_argument(
         "--output",

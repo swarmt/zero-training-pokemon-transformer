@@ -21,7 +21,7 @@ _VIEWER_HTML = """<!DOCTYPE html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Live Visualizer // Zero-Training Looped Transformer</title>
+  <title>Live Visualizer // Zero-Training WaveBrain</title>
   <style>
     :root {
       --bg: #0d1117;
