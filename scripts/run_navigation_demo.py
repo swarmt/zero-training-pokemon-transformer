@@ -91,13 +91,32 @@ def world_goal_to_local(
     world_goal_xy: tuple[int, int],
     local_player_xy: tuple[int, int],
     grid_shape: tuple[int, int],
+    walkable: np.ndarray | None = None,
 ) -> tuple[int, int]:
-    """Project a world-map coordinate into the local PyBoy viewport grid, clamped to bounds."""
+    """Project a world-map coordinate into the local PyBoy viewport grid.
+
+    If the target lies off-screen and ``walkable`` is provided, snaps to the
+    nearest walkable tile in the visible viewport toward the target so the
+    projected local goal never lands inside an out-of-room black border wall.
+    """
     h, w = grid_shape
-    dx = world_goal_xy[0] - world_player_xy[0]
-    dy = world_goal_xy[1] - world_player_xy[1]
-    lx = max(0, min(w - 1, local_player_xy[0] + dx))
-    ly = max(0, min(h - 1, local_player_xy[1] + dy))
+    raw_x = local_player_xy[0] + (world_goal_xy[0] - world_player_xy[0])
+    raw_y = local_player_xy[1] + (world_goal_xy[1] - world_player_xy[1])
+    if 0 <= raw_x < w and 0 <= raw_y < h:
+        return (raw_x, raw_y)
+
+    if walkable is not None:
+        ys, xs = np.nonzero(walkable)
+        if len(xs) > 0:
+            d2 = (xs - raw_x) ** 2 + (ys - raw_y) ** 2
+            if len(xs) > 1:
+                is_player = (xs == local_player_xy[0]) & (ys == local_player_xy[1])
+                d2 = np.where(is_player, d2 + 1e9, d2)
+            best = int(np.argmin(d2))
+            return (int(xs[best]), int(ys[best]))
+
+    lx = max(0, min(w - 1, raw_x))
+    ly = max(0, min(h - 1, raw_y))
     return (lx, ly)
 
 
@@ -320,7 +339,7 @@ def run_navigation_demo(
                     local_goal = target_world
                 else:
                     local_goal = world_goal_to_local(
-                        world_pos, target_world, local_player, walkable.shape
+                        world_pos, target_world, local_player, walkable.shape, walkable=walkable
                     )
 
                 # Pure forward pass of our hand-written PyTorch Looped BFS Transformer

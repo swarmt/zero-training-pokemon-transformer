@@ -57,9 +57,16 @@ def test_navigation_demo_with_live_stream_server() -> None:
 
 
 def test_world_goal_to_local_clamping() -> None:
+    import numpy as np
+
     assert world_goal_to_local((10, 10), (12, 9), (4, 4), (9, 10)) == (6, 3)
     assert world_goal_to_local((10, 10), (50, -20), (4, 4), (9, 10)) == (9, 0)
     assert world_goal_to_local((10, 10), (0, 50), (4, 4), (9, 10)) == (0, 8)
+
+    # Off-screen goal snaps to nearest walkable interior tile instead of outer black void wall
+    room = np.zeros((9, 10), dtype=bool)
+    room[2:7, 2:8] = True
+    assert world_goal_to_local((7, 1), (3, 7), (4, 4), (9, 10), walkable=room) == (2, 6)
 
 
 def test_repo_has_zero_training_or_backward_calls() -> None:
