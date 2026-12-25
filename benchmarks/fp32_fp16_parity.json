@@ -1,0 +1,31 @@
+{
+  "suite": "fp32_fp16_parity",
+  "rom_sha256": {
+    "red": "5ca7ba01642a3b27b0cc0b5349b52792795b62d3ed977e98a09390659af96b7b",
+    "blue": "2a951313c2640e8c2cb21f25d1db019ae6245d9c7121f754fa61afd7bee6452d"
+  },
+  "state_sha256": {
+    "red": "c05789eff86b7ee4801fc97a4a420c52a35c2731408056914b084dce58df873f",
+    "blue": "0ef077eab4b28921acab9aa144f5001a7a7cddd55f913bd8051dec65b3a6c3d3"
+  },
+  "parity": {
+    "red": {
+      "bit_exact": true,
+      "fp32_steps": 13839,
+      "fp16_steps": 13839,
+      "button_sha256_fp32": "1e8ed4835fb07557e315ce89a0c64b2ce37d0694380a1a7037d82c83b2bbd693",
+      "button_sha256_fp16": "1e8ed4835fb07557e315ce89a0c64b2ce37d0694380a1a7037d82c83b2bbd693",
+      "fp32_wall_s": 97.79,
+      "fp16_wall_s": 98.21
+    },
+    "blue": {
+      "bit_exact": true,
+      "fp32_steps": 11480,
+      "fp16_steps": 11480,
+      "button_sha256_fp32": "c005ad1697799005b024fcdbf0c4b330f1bf1669364843bc57db779a120a074d",
+      "button_sha256_fp16": "c005ad1697799005b024fcdbf0c4b330f1bf1669364843bc57db779a120a074d",
+      "fp32_wall_s": 76.47,
+      "fp16_wall_s": 76.7
+    }
+  }
+}

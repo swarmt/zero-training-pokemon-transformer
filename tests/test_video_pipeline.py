@@ -1,4 +1,4 @@
-"""Tests for the 422-param video script, obsidian motion graphics, subtitle overlay, and assembler."""
+"""Tests for the 17-param WaveBrain video script, obsidian motion graphics, subtitle overlay, and assembler."""
 
 from __future__ import annotations
 
@@ -19,20 +19,11 @@ SCRIPT_PATH = REPO_ROOT / "video" / "script_384.json"
 BROLL_DIR = REPO_ROOT / "outputs" / "broll_v2"
 
 VALID_BROLL_IDS = {
-    "01_viridian_fog_flood",
-    "02_reds_house_zero_coord",
-    "03_oaks_lab_starter_rival",
-    "04_route1_viridian_parcel",
-    "05_world_graph_return_pokedex",
-    "06_viridian_forest_fog_walk",
-    "07_pewter_pokecenter_gym",
-    "08_red_vs_brock_victory",
-    "09_blue_blind_dropin_journey",
-    "10_red_vs_blue_brock_splitscreen",
-    "11_zoom_warp_graph_6buttons",
-    "12_zoom_battle_mlp_matrix",
-    "13_conv_vs_transformer_maze",
-    "14_live_24_neurons_slowmo",
+    "01_wave_race16_parallel",
+    "02_wave_overworld_pallet_forest",
+    "03_wave_battle_4x1_menu",
+    "04_wave_blackout_smell3_comeback",
+    "05_wave_red_then_blue_fullscreen",
 }
 
 VALID_GRAPHIC_IDS = set(GRAPHIC_IDS_V2)
@@ -88,7 +79,7 @@ def test_script_json_schema_integrity_and_citations() -> None:
     assert data.get("resolution") == [1920, 1080]
 
     beats = data.get("beats")
-    assert isinstance(beats, list) and len(beats) >= 20
+    assert isinstance(beats, list) and len(beats) >= 12
 
     seen_ids: set[str] = set()
     full_narration_parts: list[str] = []
@@ -145,13 +136,13 @@ def test_script_json_schema_integrity_and_citations() -> None:
 
     assert "slam" not in full_text_lower, "Found inaccurate 'SLAM' claim in narration"
     assert "whidden" in full_text_lower
-    assert "weiss" in full_text_lower or "rasp" in full_text_lower
-    assert "tracr" in full_text_lower or "lindner" in full_text_lower
-    assert "giannou" in full_text_lower
+    assert "tamar" in full_text_lower or "value iteration" in full_text_lower
+    assert "zhang" in full_text_lower or "tropical" in full_text_lower
     assert "elsayed" in full_text_lower or "loopedwsp" in full_text_lower
+    assert "lehmann" in full_text_lower
     assert "yang" in full_text_lower
-    assert "422" in full_text_lower or "four hundred twenty-two" in full_text_lower
-    assert "265" in full_text_lower or "two hundred sixty-five" in full_text_lower
+    assert "17" in full_text_lower or "seventeen" in full_text_lower
+    assert "34" in full_text_lower or "thirty-four" in full_text_lower
 
 
 def test_script_anti_repetition_and_non_overlapping_broll() -> None:
@@ -255,9 +246,9 @@ def test_render_graphic_clip_and_burn_subtitle_overlay() -> None:
 
         overlaid = burn_subtitle_overlay(
             frame,
-            ["Four hundred twenty-two hand-written weights.", "Zero gradient steps."],
+            ["Seventeen hand-tuned float16 weights.", "Zero gradient steps."],
             act_label="ACT 1 • COLD OPEN",
-            badge_text="422 PARAMS • 844 BYTES FP16",
+            badge_text="17 PARAMS • 34 BYTES FP16",
         )
         assert overlaid.shape == (1080, 1920, 3)
         assert overlaid.dtype == np.uint8

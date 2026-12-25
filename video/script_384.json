@@ -1,5 +1,5 @@
 {
-  "title": "Beating Brock on Pokemon Red & Blue With 422 Hand-Written Parameters (Zero Training, Zero Hardcoded Coordinates)",
+  "title": "Beating Brock in Pokemon Red & Blue With 17 Weights (34 Bytes, Zero Training)",
   "subtitle_style": "clean_dark",
   "fps": 30,
   "resolution": [
@@ -10,179 +10,172 @@
     {
       "id": "beat_001",
       "act": "ACT 1 • COLD OPEN",
-      "text": "Watch this glowing wave peel back the Fog of War across Viridian Forest on a local Game Boy emulator. A tiny neural network is exploring from a 9 by 10 window around Red, with zero hardcoded coordinates and zero training.",
+      "text": "Sixteen local Game Boy emulators racing at once: eight Pokemon Red, eight unmodified Pokemon Blue, all exploring from Bedroom 2F with zero hardcoded coordinates, zero warp-destination peeking, and zero training.",
       "subtitle_lines": [
-        "Watch this glowing wave peel back the Fog of War",
-        "across Viridian Forest on a local Game Boy emulator."
+        "Sixteen local Game Boy emulators racing at once:",
+        "eight Pokemon Red, eight unmodified Pokemon Blue,"
       ],
       "subtitles": [
         {
           "start": 0.0,
-          "end": 6.22,
+          "end": 5.86,
           "lines": [
-            "Watch this glowing wave peel back the Fog of War",
-            "across Viridian Forest on a local Game Boy emulator."
+            "Sixteen local Game Boy emulators racing at once:",
+            "eight Pokemon Red, eight unmodified Pokemon Blue,"
           ]
         },
         {
-          "start": 6.22,
-          "end": 12.38,
+          "start": 5.86,
+          "end": 11.96,
           "lines": [
-            "A tiny neural network is exploring from a 9 by 10",
-            "window around Red, with zero hardcoded coordinates"
+            "all exploring from Bedroom 2F with zero hardcoded",
+            "coordinates, zero warp-destination peeking, and zero"
           ]
         },
         {
-          "start": 12.38,
-          "end": 13.5,
+          "start": 11.96,
+          "end": 12.5,
           "lines": [
-            "and zero training."
+            "training."
           ]
         }
       ],
-      "duration_sec": 13.5,
+      "duration_sec": 12.5,
       "visual": {
         "type": "broll",
-        "source": "01_viridian_fog_flood",
+        "source": "01_wave_race16_parallel",
         "start_sec": 0.0,
-        "speed": 0.88,
-        "caption_badge": "9×10 FOG OF WAR • 0 HARDCODED COORDS"
+        "speed": 1.0,
+        "caption_badge": "16 PARALLEL EMULATORS • 0 TRAINING • 0 HARDCODED COORDS"
       },
-      "elevenlabs_note": "Warm, curious Peter Whidden opening. Let the glowing fog peel-back hook the viewer naturally."
+      "elevenlabs_note": "Warm, curious Peter Whidden hook over the 4x4 16-screen parallel race mosaic."
     },
     {
       "id": "beat_002",
       "act": "ACT 1 • COLD OPEN",
-      "text": "Up front: this isn't machine learning. No training run, no gradient descent at all. One 422-parameter PyTorch model, 190 non-zero weights, 844 bytes in half precision, handles pathfinding, priority gating, and move scoring, paired with an 880-line Python harness to beat Brock on Pokemon Red and drop-in Blue.",
+      "text": "Up front: this isn't machine learning. There are just 17 hand-tuned float16 weights, 34 bytes, inside a 1,079-line PyTorch agent with 4.58 kilobytes of persistent uint8 state, smaller than a 1989 Game Boy's 8-kilobyte Work RAM. On 100 held-out runs, it beats Brock 99 times out of 100.",
       "subtitle_lines": [
-        "Up front: this isn't machine learning. No training",
-        "run, no gradient descent at all. One 422-parameter"
+        "Up front: this isn't machine learning. There are",
+        "just 17 hand-tuned float16 weights, 34 bytes, inside"
       ],
       "subtitles": [
         {
           "start": 0.0,
-          "end": 6.44,
+          "end": 6.43,
           "lines": [
-            "Up front: this isn't machine learning. No training",
-            "run, no gradient descent at all. One 422-parameter"
+            "Up front: this isn't machine learning. There are",
+            "just 17 hand-tuned float16 weights, 34 bytes, inside"
           ]
         },
         {
-          "start": 6.44,
-          "end": 12.49,
+          "start": 6.43,
+          "end": 12.67,
           "lines": [
-            "PyTorch model, 190 non-zero weights, 844 bytes in",
-            "half precision, handles pathfinding, priority"
+            "a 1,079-line PyTorch agent with 4.58 kilobytes of",
+            "persistent uint8 state, smaller than a 1989 Game"
           ]
         },
         {
-          "start": 12.49,
-          "end": 18.67,
+          "start": 12.67,
+          "end": 18.0,
           "lines": [
-            "gating, and move scoring, paired with an 880-line",
-            "Python harness to beat Brock on Pokemon Red and"
-          ]
-        },
-        {
-          "start": 18.67,
-          "end": 19.5,
-          "lines": [
-            "drop-in Blue."
+            "Boy's 8-kilobyte Work RAM. On 100 held-out runs, it",
+            "beats Brock 99 times out of 100."
           ]
         }
       ],
-      "duration_sec": 19.5,
+      "duration_sec": 18.0,
       "visual": {
         "type": "graphic",
         "source": "card_384_overview",
         "start_sec": 0.0,
         "speed": 1.0,
-        "caption_badge": "422 PARAMS • 844 BYTES FP16 • 0 TRAINING"
+        "caption_badge": "17 HAND-TUNED WEIGHTS (34 B) • 4.58 KB STATE • 99/100"
       },
-      "elevenlabs_note": "Candid, friendly Aussie honesty right up front. Clear beat on '844 bytes in half precision'."
+      "elevenlabs_note": "Understated Aussie matter-of-factness on '34 bytes' and '99 times out of 100'."
     },
     {
       "id": "beat_003",
       "act": "ACT 1 • COLD OPEN",
-      "text": "You've probably seen Peter Whidden's classic 2023 video training an AI to play Pokemon with reinforcement learning. His agent spent around 50,000 hours learning from raw pixels with no rules given, which is genuinely hard. This is a narrower trick: writing known algorithms into weights while reading Game Boy memory.",
+      "text": "Peter Whidden's classic 2023 video trained an RL agent on Pokemon Red from raw pixels with RAM-derived rewards for around 50,000 hours, which is genuinely hard. This is a completely different trick: hand-compiling a tiny Tropical Value Iteration Network while reading structured Game Boy memory.",
       "subtitle_lines": [
-        "You've probably seen Peter Whidden's classic 2023",
-        "video training an AI to play Pokemon with"
+        "Peter Whidden's classic 2023 video trained an RL",
+        "agent on Pokemon Red from raw pixels with"
       ],
       "subtitles": [
         {
           "start": 0.0,
-          "end": 5.5,
+          "end": 5.08,
           "lines": [
-            "You've probably seen Peter Whidden's classic 2023",
-            "video training an AI to play Pokemon with"
+            "Peter Whidden's classic 2023 video trained an RL",
+            "agent on Pokemon Red from raw pixels with"
           ]
         },
         {
-          "start": 5.5,
-          "end": 11.43,
+          "start": 5.08,
+          "end": 10.73,
           "lines": [
-            "reinforcement learning. His agent spent around",
-            "50,000 hours learning from raw pixels with no rules"
+            "RAM-derived rewards for around 50,000 hours, which",
+            "is genuinely hard. This is a completely different"
           ]
         },
         {
-          "start": 11.43,
-          "end": 17.54,
+          "start": 10.73,
+          "end": 16.1,
           "lines": [
-            "given, which is genuinely hard. This is a narrower",
-            "trick: writing known algorithms into weights while"
+            "trick: hand-compiling a tiny Tropical Value",
+            "Iteration Network while reading structured Game Boy"
           ]
         },
         {
-          "start": 17.54,
-          "end": 19.0,
+          "start": 16.1,
+          "end": 16.5,
           "lines": [
-            "reading Game Boy memory."
+            "memory."
           ]
         }
       ],
-      "duration_sec": 19.0,
+      "duration_sec": 16.5,
       "visual": {
         "type": "graphic",
         "source": "card_384_contrast",
         "start_sec": 0.0,
         "speed": 1.0,
-        "caption_badge": "TWO DIFFERENT PARADIGMS • RL & WSP"
+        "caption_badge": "RAW-PIXEL RL VS 17-WEIGHT TROPICAL VIN"
       },
-      "elevenlabs_note": "Warm, respectful nod to Peter Whidden's RL work."
+      "elevenlabs_note": "Warm, genuine respect for Peter Whidden's RL work."
     },
     {
       "id": "beat_004",
-      "act": "ACT 2 • THE RESEARCH LINEAGE",
-      "text": "This grew out of a really cool line of research. RASP and DeepMind's Tracr showed you can compile small programs straight into transformer weights. Then Giannou and colleagues showed looping one shallow block turns a network into a general computer.",
+      "act": "ACT 2 • ONE MAX-PLUS WAVE FOR EVERYTHING",
+      "text": "The math builds on Value Iteration Networks from Tamar et al. in 2016 and tropical geometry from Zhang et al. in 2018, alongside MBZUAI's LoopedWSP research blog, Jens Lehmann, and Yang et al.'s Looped ConvNeXt paper. Full citations are on screen and below.",
       "subtitle_lines": [
-        "This grew out of a really cool line of research.",
-        "RASP and DeepMind's Tracr showed you can compile"
+        "The math builds on Value Iteration Networks from",
+        "Tamar et al. in 2016 and tropical geometry from"
       ],
       "subtitles": [
         {
           "start": 0.0,
-          "end": 6.3,
+          "end": 6.03,
           "lines": [
-            "This grew out of a really cool line of research.",
-            "RASP and DeepMind's Tracr showed you can compile"
+            "The math builds on Value Iteration Networks from",
+            "Tamar et al. in 2016 and tropical geometry from"
           ]
         },
         {
-          "start": 6.3,
-          "end": 12.53,
+          "start": 6.03,
+          "end": 12.13,
           "lines": [
-            "small programs straight into transformer weights.",
-            "Then Giannou and colleagues showed looping one"
+            "Zhang et al. in 2018, alongside MBZUAI's LoopedWSP",
+            "research blog, Jens Lehmann, and Yang et al.'s"
           ]
         },
         {
-          "start": 12.53,
+          "start": 12.13,
           "end": 16.0,
           "lines": [
-            "shallow block turns a network into a general",
-            "computer."
+            "Looped ConvNeXt paper. Full citations are on screen",
+            "and below."
           ]
         }
       ],
@@ -192,574 +185,300 @@
         "source": "card_384_papers",
         "start_sec": 0.0,
         "speed": 1.0,
-        "caption_badge": "RESEARCH LINEAGE • 2021-2026"
+        "caption_badge": "LINEAGE • VIN 2016 → TROPICAL → LOOPEDWSP"
       },
-      "elevenlabs_note": "Conversational, zero bibliography stiffness. Full author names sit cleanly on card_384_papers."
+      "elevenlabs_note": "Conversational, zero bibliography stiffness; graphic card displays full citations."
     },
     {
       "id": "beat_005",
-      "act": "ACT 2 • THE RESEARCH LINEAGE",
-      "text": "More recently, MBZUAI's LoopedWSP research blog used an LLM to write looped weights for long algorithmic tasks with no training, and a December 2026 Johns Hopkins paper by Yang and colleagues explored looped ConvNets for ImageNet, DINO, and image generation. Full links and citations are on screen and below.",
+      "act": "ACT 2 • ONE MAX-PLUS WAVE FOR EVERYTHING",
+      "text": "The fun idea: treat every map and battle menu as a small grid, and run the same max-plus wave over it. Two 1D max-pools check the four neighbors, subtracting one step-cost weight each loop, flooding three smells so Red climbs uphill.",
       "subtitle_lines": [
-        "More recently, MBZUAI's LoopedWSP research blog used",
-        "an LLM to write looped weights for long algorithmic"
+        "The fun idea: treat every map and battle menu as a",
+        "small grid, and run the same max-plus wave"
       ],
       "subtitles": [
         {
           "start": 0.0,
-          "end": 6.25,
+          "end": 6.57,
           "lines": [
-            "More recently, MBZUAI's LoopedWSP research blog used an",
-            "LLM to write looped weights for long algorithmic tasks"
+            "The fun idea: treat every map and battle menu as a",
+            "small grid, and run the same max-plus wave"
           ]
         },
         {
-          "start": 6.25,
-          "end": 12.57,
+          "start": 6.57,
+          "end": 13.66,
           "lines": [
-            "with no training, and a December 2026 Johns Hopkins",
-            "paper by Yang and colleagues explored looped ConvNets"
+            "over it. Two 1D max-pools check the four neighbors,",
+            "subtracting one step-cost weight each loop, flooding"
           ]
         },
         {
-          "start": 12.57,
-          "end": 18.0,
-          "lines": [
-            "for ImageNet, DINO, and image generation. Full links",
-            "and citations are on screen and below."
-          ]
-        }
-      ],
-      "duration_sec": 18.0,
-      "visual": {
-        "type": "broll",
-        "source": "13_conv_vs_transformer_maze",
-        "start_sec": 0.0,
-        "speed": 0.36,
-        "caption_badge": "LOOPEDWSP BLOG & LOOPED CONVNEXT"
-      },
-      "elevenlabs_note": "Natural, appreciative pacing, lets the graphic card carry the full bibliography."
-    },
-    {
-      "id": "beat_006",
-      "act": "ACT 2 • THE RESEARCH LINEAGE",
-      "text": "Reading those, I got curious: what happens if you drop zero-training looped networks into a local copy of 1996 Pokemon Red without feeding them any map coordinates? Starting from a post-intro save in Red's bedroom, everything outside his 9 by 10 view is pitch-black Fog of War.",
-      "subtitle_lines": [
-        "Reading those, I got curious: what happens if you",
-        "drop zero-training looped networks into a local copy"
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 6.5,
-          "lines": [
-            "Reading those, I got curious: what happens if you",
-            "drop zero-training looped networks into a local copy"
-          ]
-        },
-        {
-          "start": 6.5,
-          "end": 12.61,
-          "lines": [
-            "of 1996 Pokemon Red without feeding them any map",
-            "coordinates? Starting from a post-intro save in"
-          ]
-        },
-        {
-          "start": 12.61,
-          "end": 17.5,
-          "lines": [
-            "Red's bedroom, everything outside his 9 by 10 view",
-            "is pitch-black Fog of War."
-          ]
-        }
-      ],
-      "duration_sec": 17.5,
-      "visual": {
-        "type": "broll",
-        "source": "02_reds_house_zero_coord",
-        "start_sec": 0.0,
-        "speed": 0.38,
-        "caption_badge": "BEDROOM 2F • 9×10 LOCAL VIEWPORT"
-      },
-      "elevenlabs_note": "Curious, relatable 'I got curious' Peter Whidden storytelling voice."
-    },
-    {
-      "id": "beat_007",
-      "act": "ACT 3 • 66-PARAM LOOPED CONVNET BFS",
-      "text": "Inspired by looped ConvNets, we built a 66-parameter Looped ConvNet called LoopedConvBFS, just 24 non-zero weights. A 3 by 3 cross kernel checks up, down, left, and right, with zero-padding giving us the border for free. Three ReLUs flood water from unexplored frontier tiles, and four shifted 3 by 3 kernels pick the step.",
-      "subtitle_lines": [
-        "Inspired by looped ConvNets, we built a 66-parameter",
-        "Looped ConvNet called LoopedConvBFS, just 24"
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 6.36,
-          "lines": [
-            "Inspired by looped ConvNets, we built a 66-parameter",
-            "Looped ConvNet called LoopedConvBFS, just 24"
-          ]
-        },
-        {
-          "start": 6.36,
-          "end": 12.98,
-          "lines": [
-            "non-zero weights. A 3 by 3 cross kernel checks up,",
-            "down, left, and right, with zero-padding giving us"
-          ]
-        },
-        {
-          "start": 12.98,
-          "end": 19.54,
-          "lines": [
-            "the border for free. Three ReLUs flood water from",
-            "unexplored frontier tiles, and four shifted 3 by 3"
-          ]
-        },
-        {
-          "start": 19.54,
-          "end": 21.0,
-          "lines": [
-            "kernels pick the step."
-          ]
-        }
-      ],
-      "duration_sec": 21.0,
-      "visual": {
-        "type": "graphic",
-        "source": "card_conv_bfs_math",
-        "start_sec": 0.0,
-        "speed": 1.0,
-        "caption_badge": "LOOPED CONVNET BFS • 66 PARAMS (24 NZ)"
-      },
-      "elevenlabs_note": "Intuition-first 3Blue1Brown / Whidden clarity on how 66 weights flood water across a grid."
-    },
-    {
-      "id": "beat_008",
-      "act": "ACT 3 • 66-PARAM LOOPED CONVNET BFS",
-      "text": "Instead of every tile attending to every other tile like quadratic attention, a tiny 3 by 3 grid just slides over the map once per loop. You get bitwise-identical paths to a 394-parameter attention block with six times fewer weights: about 12 times faster on 16 CPU threads, 52 times faster on four threads, 180 times faster single-threaded, and 1.3 times faster on GPU.",
-      "subtitle_lines": [
-        "Instead of every tile attending to every other tile",
-        "like quadratic attention, a tiny 3 by 3 grid just"
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 6.2,
-          "lines": [
-            "Instead of every tile attending to every other tile",
-            "like quadratic attention, a tiny 3 by 3 grid just"
-          ]
-        },
-        {
-          "start": 6.2,
-          "end": 12.03,
-          "lines": [
-            "slides over the map once per loop. You get",
-            "bitwise-identical paths to a 394-parameter attention"
-          ]
-        },
-        {
-          "start": 12.03,
-          "end": 18.17,
-          "lines": [
-            "block with six times fewer weights: about 12 times",
-            "faster on 16 CPU threads, 52 times faster on four"
-          ]
-        },
-        {
-          "start": 18.17,
-          "end": 22.5,
-          "lines": [
-            "threads, 180 times faster single-threaded, and 1.3",
-            "times faster on GPU."
-          ]
-        }
-      ],
-      "duration_sec": 22.5,
-      "visual": {
-        "type": "broll",
-        "source": "13_conv_vs_transformer_maze",
-        "start_sec": 7.0,
-        "speed": 0.3,
-        "caption_badge": "O(HW) PER LOOP • 12×-180× FASTER CPU"
-      },
-      "elevenlabs_note": "Vivid, non-jargon contrast; dry satisfaction on '7 milliseconds versus 69'."
-    },
-    {
-      "id": "beat_009",
-      "act": "ACT 3 • 66-PARAM LOOPED CONVNET BFS",
-      "text": "Back in Red's bedroom, that frontier wave pulls him around the furniture, finds the staircase, wanders through the living room downstairs, and steps straight out into Pallet Town, without a single hardcoded coordinate.",
-      "subtitle_lines": [
-        "Back in Red's bedroom, that frontier wave pulls him",
-        "around the furniture, finds the staircase, wanders"
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 6.14,
-          "lines": [
-            "Back in Red's bedroom, that frontier wave pulls him",
-            "around the furniture, finds the staircase, wanders"
-          ]
-        },
-        {
-          "start": 6.14,
-          "end": 11.73,
-          "lines": [
-            "through the living room downstairs, and steps",
-            "straight out into Pallet Town, without a single"
-          ]
-        },
-        {
-          "start": 11.73,
-          "end": 13.0,
-          "lines": [
-            "hardcoded coordinate."
-          ]
-        }
-      ],
-      "duration_sec": 13.0,
-      "visual": {
-        "type": "broll",
-        "source": "02_reds_house_zero_coord",
-        "start_sec": 7.0,
-        "speed": 0.5,
-        "caption_badge": "2F STAIRS → 1F → PALLET TOWN"
-      },
-      "elevenlabs_note": "Easygoing narration letting the live bedroom escape shine."
-    },
-    {
-      "id": "beat_010",
-      "act": "ACT 3 • 66-PARAM LOOPED CONVNET BFS",
-      "text": "Inside Oak's Lab, Red simply walks to the nearest unseen Pokeball on the table. Which turns out to be Charmander, literally the hardest starter in the game for Brock. Our Mode Gate's YES neuron confirms the prompt, and Red walks straight into the Rival battle.",
-      "subtitle_lines": [
-        "Inside Oak's Lab, Red simply walks to the nearest",
-        "unseen Pokeball on the table. Which turns out to be"
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 6.27,
-          "lines": [
-            "Inside Oak's Lab, Red simply walks to the nearest",
-            "unseen Pokeball on the table. Which turns out to be"
-          ]
-        },
-        {
-          "start": 6.27,
-          "end": 12.48,
-          "lines": [
-            "Charmander, literally the hardest starter in the",
-            "game for Brock. Our Mode Gate's YES neuron confirms"
-          ]
-        },
-        {
-          "start": 12.48,
+          "start": 13.66,
           "end": 16.0,
           "lines": [
-            "the prompt, and Red walks straight into the Rival",
-            "battle."
+            "three smells so Red climbs uphill."
           ]
         }
       ],
       "duration_sec": 16.0,
       "visual": {
-        "type": "broll",
-        "source": "03_oaks_lab_starter_rival",
+        "type": "graphic",
+        "source": "card_conv_bfs_math",
         "start_sec": 0.0,
-        "speed": 0.43,
-        "caption_badge": "OAK'S LAB • NEAREST BALL: CHARMANDER"
+        "speed": 1.0,
+        "caption_badge": "MAX-PLUS WAVE() • 0 CONV PARAMS • 1 STEP COST"
       },
-      "elevenlabs_note": "Dryly funny beat on 'Which turns out to be Charmander, literally the hardest starter in the game for Brock.'"
+      "elevenlabs_note": "Clear, visual 3Blue1Brown / Whidden intuition."
     },
     {
-      "id": "beat_011",
-      "act": "ACT 4 • 19-PARAM LOOPED GNN & EPISODIC MAP",
-      "text": "Okay, Red can clear one room. How does he get between towns without a hardcoded map table? A 19-parameter Looped Graph Neural Network called WorldGraphGNN. Terrain and NPCs come strictly from Red's current 9 by 10 view, while read-only memory also gives our episodic map buffer the map bounds, connections, and warp destinations. Those 19 weights hold only the shortest-path algorithm.",
+      "id": "beat_006",
+      "act": "ACT 2 • ONE MAX-PLUS WAVE FOR EVERYTHING",
+      "text": "Watch the wave live through Pallet Town and Viridian Forest. Every tile stores one uint8 byte of boredom decaying on integer periods so float16 sub-ULP rounding never freezes decay. Unexpected bumps and NPC pushbacks spike prediction-error boredom, nudging Red smoothly around obstacles.",
       "subtitle_lines": [
-        "Okay, Red can clear one room. How does he get",
-        "between towns without a hardcoded map table? A"
+        "Watch the wave live through Pallet Town and Viridian",
+        "Forest. Every tile stores one uint8 byte of boredom"
       ],
       "subtitles": [
         {
           "start": 0.0,
-          "end": 5.54,
+          "end": 5.66,
           "lines": [
-            "Okay, Red can clear one room. How does he get",
-            "between towns without a hardcoded map table? A"
+            "Watch the wave live through Pallet Town and Viridian",
+            "Forest. Every tile stores one uint8 byte of boredom"
           ]
         },
         {
-          "start": 5.54,
-          "end": 11.44,
+          "start": 5.66,
+          "end": 10.94,
           "lines": [
-            "19-parameter Looped Graph Neural Network called",
-            "WorldGraphGNN. Terrain and NPCs come strictly from"
+            "decaying on integer periods so float16 sub-ULP",
+            "rounding never freezes decay. Unexpected bumps and"
           ]
         },
         {
-          "start": 11.44,
-          "end": 17.52,
+          "start": 10.94,
+          "end": 15.5,
           "lines": [
-            "Red's current 9 by 10 view, while read-only memory",
-            "also gives our episodic map buffer the map bounds,"
-          ]
-        },
-        {
-          "start": 17.52,
-          "end": 23.0,
-          "lines": [
-            "connections, and warp destinations. Those 19 weights",
-            "hold only the shortest-path algorithm."
+            "NPC pushbacks spike prediction-error boredom,",
+            "nudging Red smoothly around obstacles."
           ]
         }
       ],
-      "duration_sec": 23.0,
+      "duration_sec": 15.5,
+      "visual": {
+        "type": "broll",
+        "source": "02_wave_overworld_pallet_forest",
+        "start_sec": 0.0,
+        "speed": 0.82,
+        "caption_badge": "TROPICAL SCENT WAVE + UINT8 INTEGER DECAY"
+      },
+      "elevenlabs_note": "Easygoing narration letting the live scent wave and boredom map shine."
+    },
+    {
+      "id": "beat_007",
+      "act": "ACT 2 • ONE MAX-PLUS WAVE FOR EVERYTHING",
+      "text": "Between rooms, we never peek at warp destination IDs in RAM. Visible doors smell unexplored until Red crosses them, logging edges into our 4.58-kilobyte state where a matching max-plus scatter-reduce wave routes from Pallet Town to Pewter Gym.",
+      "subtitle_lines": [
+        "Between rooms, we never peek at warp destination IDs",
+        "in RAM. Visible doors smell unexplored until Red"
+      ],
+      "subtitles": [
+        {
+          "start": 0.0,
+          "end": 6.07,
+          "lines": [
+            "Between rooms, we never peek at warp destination IDs",
+            "in RAM. Visible doors smell unexplored until Red"
+          ]
+        },
+        {
+          "start": 6.07,
+          "end": 12.2,
+          "lines": [
+            "crosses them, logging edges into our 4.58-kilobyte",
+            "state where a matching max-plus scatter-reduce wave"
+          ]
+        },
+        {
+          "start": 12.2,
+          "end": 14.5,
+          "lines": [
+            "routes from Pallet Town to Pewter Gym."
+          ]
+        }
+      ],
+      "duration_sec": 14.5,
       "visual": {
         "type": "graphic",
         "source": "card_world_graph_gnn",
         "start_sec": 0.0,
         "speed": 1.0,
-        "caption_badge": "WORLD GRAPH GNN • 19 PARAMS (14 NZ)"
+        "caption_badge": "ZERO WARP-DEST PEEKING • PALLET → PEWTER GYM"
       },
-      "elevenlabs_note": "Clear, conversational transition + crystal-clear honesty about WRAM vs the 19 weights."
+      "elevenlabs_note": "Crisp emphasis on structural destination-blindness."
     },
     {
-      "id": "beat_012",
-      "act": "ACT 4 • 19-PARAM LOOPED GNN & EPISODIC MAP",
-      "text": "Heading north up Route 1, every 9 by 10 view gets stitched into Red's live Fog-of-War grid. The Python harness builds the candidate goal masks and retries unreachable ones, while a 20-parameter GoalMuxNet spots the frontier and picks the winning priority tier in pure ReLU weights.",
+      "id": "beat_008",
+      "act": "ACT 3 • EVERY MENU IS A SMALL MAP",
+      "text": "My favorite trick: battle menus run the exact same wave, with zero cursor macros and zero Gen 1 type chart. Main menu is a 2 by 2 grid with a source on Fight. Move menu is a 4 by 1 grid seeded by two weights: log2 power and 1.25 for STAB.",
       "subtitle_lines": [
-        "Heading north up Route 1, every 9 by 10 view gets",
-        "stitched into Red's live Fog-of-War grid. The Python"
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 6.4,
-          "lines": [
-            "Heading north up Route 1, every 9 by 10 view gets",
-            "stitched into Red's live Fog-of-War grid. The Python"
-          ]
-        },
-        {
-          "start": 6.4,
-          "end": 12.74,
-          "lines": [
-            "harness builds the candidate goal masks and retries",
-            "unreachable ones, while a 20-parameter GoalMuxNet"
-          ]
-        },
-        {
-          "start": 12.74,
-          "end": 17.5,
-          "lines": [
-            "spots the frontier and picks the winning priority",
-            "tier in pure ReLU weights."
-          ]
-        }
-      ],
-      "duration_sec": 17.5,
-      "visual": {
-        "type": "broll",
-        "source": "04_route1_viridian_parcel",
-        "start_sec": 0.0,
-        "speed": 0.41,
-        "caption_badge": "ROUTE 1 • GOALMUXNET FRONTIER & TIER MUX"
-      },
-      "elevenlabs_note": "Natural, accurate split between Python tier prep and GoalMuxNet ReLU selection."
-    },
-    {
-      "id": "beat_013",
-      "act": "ACT 4 • 19-PARAM LOOPED GNN & EPISODIC MAP",
-      "text": "Once he hits Viridian City, Red wanders into Viridian Mart, chats with the clerk behind the counter, and picks up Oak's Parcel.",
-      "subtitle_lines": [
-        "Once he hits Viridian City, Red wanders into",
-        "Viridian Mart, chats with the clerk behind the"
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 6.84,
-          "lines": [
-            "Once he hits Viridian City, Red wanders into",
-            "Viridian Mart, chats with the clerk behind the"
-          ]
-        },
-        {
-          "start": 6.84,
-          "end": 9.5,
-          "lines": [
-            "counter, and picks up Oak's Parcel."
-          ]
-        }
-      ],
-      "duration_sec": 9.5,
-      "visual": {
-        "type": "broll",
-        "source": "04_route1_viridian_parcel",
-        "start_sec": 7.4,
-        "speed": 0.74,
-        "caption_badge": "VIRIDIAN MART • OAK'S PARCEL"
-      },
-      "elevenlabs_note": "Light, brisk travel beat."
-    },
-    {
-      "id": "beat_014",
-      "act": "ACT 4 • 19-PARAM LOOPED GNN & EPISODIC MAP",
-      "text": "Now watch the Kanto Warp Graph on the right. The second Oak's Parcel lands in Red's bag, the Python harness refreshes its quest epoch and marks indoor rooms worth revisiting. Then our 19-parameter GNN floods shortest paths across the graph, pulling Red south down Route 1 into Pallet Town.",
-      "subtitle_lines": [
-        "Now watch the Kanto Warp Graph on the right. The",
-        "second Oak's Parcel lands in Red's bag, the Python"
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 6.21,
-          "lines": [
-            "Now watch the Kanto Warp Graph on the right. The",
-            "second Oak's Parcel lands in Red's bag, the Python"
-          ]
-        },
-        {
-          "start": 6.21,
-          "end": 12.48,
-          "lines": [
-            "harness refreshes its quest epoch and marks indoor",
-            "rooms worth revisiting. Then our 19-parameter GNN"
-          ]
-        },
-        {
-          "start": 12.48,
-          "end": 18.0,
-          "lines": [
-            "floods shortest paths across the graph, pulling Red",
-            "south down Route 1 into Pallet Town."
-          ]
-        }
-      ],
-      "duration_sec": 18.0,
-      "visual": {
-        "type": "broll",
-        "source": "05_world_graph_return_pokedex",
-        "start_sec": 0.0,
-        "speed": 0.42,
-        "caption_badge": "HARNESS REFRESH + 19-PARAM GNN BACKTRACK"
-      },
-      "elevenlabs_note": "Engaging guide to the right-hand warp graph, honestly crediting both harness refresh and GNN."
-    },
-    {
-      "id": "beat_015",
-      "act": "ACT 4 • 19-PARAM LOOPED GNN & EPISODIC MAP",
-      "text": "It threads him straight back through Oak's Lab door to drop off the Parcel and grab the Pokedex, hopping town to town via the GNN over warp edges read from memory.",
-      "subtitle_lines": [
-        "It threads him straight back through Oak's Lab door",
-        "to drop off the Parcel and grab the Pokedex, hopping"
+        "My favorite trick: battle menus run the exact same",
+        "wave, with zero cursor macros and zero Gen 1 type"
       ],
       "subtitles": [
         {
           "start": 0.0,
           "end": 7.4,
           "lines": [
-            "It threads him straight back through Oak's Lab door",
-            "to drop off the Parcel and grab the Pokedex, hopping"
+            "My favorite trick: battle menus run the exact same",
+            "wave, with zero cursor macros and zero Gen 1 type"
           ]
         },
         {
           "start": 7.4,
-          "end": 11.5,
+          "end": 14.65,
           "lines": [
-            "town to town via the GNN over warp edges read from",
-            "memory."
-          ]
-        }
-      ],
-      "duration_sec": 11.5,
-      "visual": {
-        "type": "broll",
-        "source": "05_world_graph_return_pokedex",
-        "start_sec": 8.0,
-        "speed": 0.65,
-        "caption_badge": "OAK'S LAB RETURN • POKEDEX UNLOCKED"
-      },
-      "elevenlabs_note": "Clean, understated wrap on the backtrack."
-    },
-    {
-      "id": "beat_016",
-      "act": "ACT 4 • 19-PARAM LOOPED GNN & EPISODIC MAP",
-      "text": "Zooming into the HUD, you see the Fog-of-War map, the live warp graph, and our 52-parameter Mode Gate MLP handling overworld movement, interaction, and dialogue from six flags, including any missing HP in the first 24 taps. Inside battle, a plain Python cursor macro handles the fight and item menus.",
-      "subtitle_lines": [
-        "Zooming into the HUD, you see the Fog-of-War map,",
-        "the live warp graph, and our 52-parameter Mode Gate"
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 6.1,
-          "lines": [
-            "Zooming into the HUD, you see the Fog-of-War map,",
-            "the live warp graph, and our 52-parameter Mode Gate"
+            "chart. Main menu is a 2 by 2 grid with a source on",
+            "Fight. Move menu is a 4 by 1 grid seeded by two"
           ]
         },
         {
-          "start": 6.1,
-          "end": 12.26,
-          "lines": [
-            "MLP handling overworld movement, interaction, and",
-            "dialogue from six flags, including any missing HP in"
-          ]
-        },
-        {
-          "start": 12.26,
-          "end": 18.0,
-          "lines": [
-            "the first 24 taps. Inside battle, a plain Python",
-            "cursor macro handles the fight and item menus."
-          ]
-        }
-      ],
-      "duration_sec": 18.0,
-      "visual": {
-        "type": "broll",
-        "source": "11_zoom_warp_graph_6buttons",
-        "start_sec": 0.0,
-        "speed": 0.73,
-        "caption_badge": "MODE GATE MLP (52P) + BATTLE MENU MACRO"
-      },
-      "elevenlabs_note": "Clear, matter-of-fact walkthrough of ModeGateMLP vs the Python battle-menu macro."
-    },
-    {
-      "id": "beat_017",
-      "act": "ACT 5 • ALL 24 NEURONS IN 422 PARAMS",
-      "text": "Because the whole unified model is only 422 weights, 190 non-zero, you can fit every single neuron onto one screen. Five tiny pieces and 24 ReLU neurons total: three in the ConvNet, three in the GNN, six in BattleMLP, six in GoalMuxNet, and six in the Mode Gate.",
-      "subtitle_lines": [
-        "Because the whole unified model is only 422 weights,",
-        "190 non-zero, you can fit every single neuron onto"
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 6.95,
-          "lines": [
-            "Because the whole unified model is only 422 weights,",
-            "190 non-zero, you can fit every single neuron onto"
-          ]
-        },
-        {
-          "start": 6.95,
-          "end": 13.62,
-          "lines": [
-            "one screen. Five tiny pieces and 24 ReLU neurons",
-            "total: three in the ConvNet, three in the GNN, six"
-          ]
-        },
-        {
-          "start": 13.62,
+          "start": 14.65,
           "end": 17.5,
           "lines": [
-            "in BattleMLP, six in GoalMuxNet, and six in the Mode",
-            "Gate."
+            "weights: log2 power and 1.25 for STAB."
+          ]
+        }
+      ],
+      "duration_sec": 17.5,
+      "visual": {
+        "type": "graphic",
+        "source": "card_384_battle_mlp",
+        "start_sec": 0.0,
+        "speed": 1.0,
+        "caption_badge": "2×2 MAIN MENU + 4×1 MOVE WAVE • NO MACROS"
+      },
+      "elevenlabs_note": "Playful Peter Whidden enthusiasm on 'My favorite trick'."
+    },
+    {
+      "id": "beat_009",
+      "act": "ACT 3 • EVERY MENU IS A SMALL MAP",
+      "text": "All 165 move powers and types come straight from the loaded ROM at 0x38000, zero hardcoded move dict. Red picks the nearest Pokeball on Oak's table, Charmander, and 1.25 gives roughly 1.54x effective STAB in float16, pulling the cursor straight to Ember.",
+      "subtitle_lines": [
+        "All 165 move powers and types come straight from the",
+        "loaded ROM at 0x38000, zero hardcoded move dict. Red"
+      ],
+      "subtitles": [
+        {
+          "start": 0.0,
+          "end": 5.64,
+          "lines": [
+            "All 165 move powers and types come straight from the",
+            "loaded ROM at 0x38000, zero hardcoded move dict. Red"
+          ]
+        },
+        {
+          "start": 5.64,
+          "end": 10.63,
+          "lines": [
+            "picks the nearest Pokeball on Oak's table,",
+            "Charmander, and 1.25 gives roughly 1.54x effective"
+          ]
+        },
+        {
+          "start": 10.63,
+          "end": 13.5,
+          "lines": [
+            "STAB in float16, pulling the cursor straight to",
+            "Ember."
+          ]
+        }
+      ],
+      "duration_sec": 13.5,
+      "visual": {
+        "type": "broll",
+        "source": "03_wave_battle_4x1_menu",
+        "start_sec": 0.0,
+        "speed": 0.7,
+        "caption_badge": "LIVE 4×1 MOVE WAVE • ~1.54× STAB → EMBER"
+      },
+      "elevenlabs_note": "Dryly amused note on picking Charmander and 1.54x fp16 STAB."
+    },
+    {
+      "id": "beat_010",
+      "act": "ACT 3 • EVERY MENU IS A SMALL MAP",
+      "text": "Charmander doesn't sweep Brock on entry one. After blacking out in Pewter Gym, he wakes up healed back in Pallet Town, and our rematch smell lights up the lost gym at weight 250, pulling Red all the way back north for the Boulder Badge.",
+      "subtitle_lines": [
+        "Charmander doesn't sweep Brock on entry one. After",
+        "blacking out in Pewter Gym, he wakes up healed back"
+      ],
+      "subtitles": [
+        {
+          "start": 0.0,
+          "end": 6.75,
+          "lines": [
+            "Charmander doesn't sweep Brock on entry one. After",
+            "blacking out in Pewter Gym, he wakes up healed back"
+          ]
+        },
+        {
+          "start": 6.75,
+          "end": 13.63,
+          "lines": [
+            "in Pallet Town, and our rematch smell lights up the",
+            "lost gym at weight 250, pulling Red all the way back"
+          ]
+        },
+        {
+          "start": 13.63,
+          "end": 15.5,
+          "lines": [
+            "north for the Boulder Badge."
+          ]
+        }
+      ],
+      "duration_sec": 15.5,
+      "visual": {
+        "type": "broll",
+        "source": "04_wave_blackout_smell3_comeback",
+        "start_sec": 0.0,
+        "speed": 1.12,
+        "caption_badge": "BLACKOUT → PALLET TOWN → SMELL 3 REMATCH (W=250)"
+      },
+      "elevenlabs_note": "Classic Whidden deadpan comeback beat."
+    },
+    {
+      "id": "beat_011",
+      "act": "ACT 4 • HELD-OUT TRIALS & ABLATIONS",
+      "text": "Every weight is tested with leave-one-out ablations across 20 held-out trials, with bit-exact float32 to float16 button parity on seed zero. Six drop wins to zero, removing STAB drops it to 11 of 20, five more dip to 16 to 18, and five stay at 20.",
+      "subtitle_lines": [
+        "Every weight is tested with leave-one-out ablations",
+        "across 20 held-out trials, with bit-exact float32 to"
+      ],
+      "subtitles": [
+        {
+          "start": 0.0,
+          "end": 7.38,
+          "lines": [
+            "Every weight is tested with leave-one-out ablations",
+            "across 20 held-out trials, with bit-exact float32 to"
+          ]
+        },
+        {
+          "start": 7.38,
+          "end": 14.83,
+          "lines": [
+            "float16 button parity on seed zero. Six drop wins to",
+            "zero, removing STAB drops it to 11 of 20, five more"
+          ]
+        },
+        {
+          "start": 14.83,
+          "end": 17.5,
+          "lines": [
+            "dip to 16 to 18, and five stay at 20."
           ]
         }
       ],
@@ -769,639 +488,157 @@
         "source": "card_384_neuron_circuit",
         "start_sec": 0.0,
         "speed": 1.0,
-        "caption_badge": "COMPLETE CIRCUIT • 24 RELUS • 422 PARAMS"
+        "caption_badge": "LEAVE-ONE-OUT ABLATION (n=20) • 7 SIGNIFICANT (p<0.002)"
       },
-      "elevenlabs_note": "Warm wonder at seeing the whole network on one screen."
+      "elevenlabs_note": "Clean, authoritative walk through the 340-run leave-one-out ablation."
     },
     {
-      "id": "beat_018",
-      "act": "ACT 5 • ALL 24 NEURONS IN 422 PARAMS",
-      "text": "And here are all 24 of those ReLU neurons firing in slow motion on real Pokemon Red. First an overworld step lights up the ConvNet and GoalMuxNet, then Oak's Parcel fires the GNN cross-map wave, and finally Brock's battle lights up the 15 by 15 type chart and move neurons.",
+      "id": "beat_012",
+      "act": "ACT 4 • HELD-OUT TRIALS & ABLATIONS",
+      "text": "Back to back in full screen: Red clearing Brock in 13,839 raw buttons, then unmodified Blue in 11,480 buttons on the same 34 bytes. Across 100 held-out trials: Red 50 of 50, Blue 49 of 50, 99 of 100 overall, with one 25k-step timeout on Blue seed 1579.",
       "subtitle_lines": [
-        "And here are all 24 of those ReLU neurons firing in",
-        "slow motion on real Pokemon Red. First an overworld"
+        "Back to back in full screen: Red clearing Brock in",
+        "13,839 raw buttons, then unmodified Blue in 11,480"
       ],
       "subtitles": [
         {
           "start": 0.0,
-          "end": 6.85,
+          "end": 6.28,
           "lines": [
-            "And here are all 24 of those ReLU neurons firing in",
-            "slow motion on real Pokemon Red. First an overworld"
+            "Back to back in full screen: Red clearing Brock in",
+            "13,839 raw buttons, then unmodified Blue in 11,480"
           ]
         },
         {
-          "start": 6.85,
-          "end": 13.1,
+          "start": 6.28,
+          "end": 12.24,
           "lines": [
-            "step lights up the ConvNet and GoalMuxNet, then",
-            "Oak's Parcel fires the GNN cross-map wave, and"
+            "buttons on the same 34 bytes. Across 100 held-out",
+            "trials: Red 50 of 50, Blue 49 of 50, 99 of 100"
           ]
         },
         {
-          "start": 13.1,
-          "end": 18.0,
+          "start": 12.24,
+          "end": 15.5,
           "lines": [
-            "finally Brock's battle lights up the 15 by 15 type",
-            "chart and move neurons."
+            "overall, with one 25k-step timeout on Blue seed",
+            "1579."
           ]
         }
       ],
-      "duration_sec": 18.0,
+      "duration_sec": 15.5,
       "visual": {
         "type": "broll",
-        "source": "14_live_24_neurons_slowmo",
+        "source": "05_wave_red_then_blue_fullscreen",
         "start_sec": 0.0,
-        "speed": 0.88,
-        "caption_badge": "SLOW MOTION • ALL 24 RELUS FIRING LIVE"
+        "speed": 0.66,
+        "caption_badge": "99/100 HELD-OUT • RED 50/50 • UNMODIFIED BLUE 49/50"
       },
-      "elevenlabs_note": "Let the slow-motion live oscilloscope shine."
+      "elevenlabs_note": "Understated Aussie payoff on 99/100 held-out wins."
     },
     {
-      "id": "beat_019",
-      "act": "ACT 5 • ALL 24 NEURONS IN 422 PARAMS",
-      "text": "Most weights sit inside our 265-parameter BattleMLP, with zero hardcoded move table: all 165 authentic Gen 1 move types, powers, and names are read directly from the loaded Game Boy ROM. 225 weights form one 15 by 15 layer in log-base-2 space: 2x is plus one, half damage is minus one, and 0x immunity is minus fifty, passing through a ReLU for minus forty. Dual types simply add.",
+      "id": "beat_013",
+      "act": "ACT 5 • FRONTIER, DUNGEONS & BOUNDARIES",
+      "text": "On the bytes frontier, removing the 896-byte room graph drops wins to zero, while clearing cross-map fog still wins 19 of 20 at 16 percent more steps. Bump-only walls win zero of 20 Pokemon badges at a 35k cap, reaching Pewter Gym 12 times. On 100 unseen generated dungeons in float16, both normal and bump-only clear 100 of 100, taking 30 to 35 percent more steps than full-memory BFS.",
       "subtitle_lines": [
-        "Most weights sit inside our 265-parameter BattleMLP,",
-        "with zero hardcoded move table: all 165 authentic"
+        "On the bytes frontier, removing the 896-byte room",
+        "graph drops wins to zero, while clearing cross-map"
       ],
       "subtitles": [
         {
           "start": 0.0,
-          "end": 6.36,
+          "end": 6.27,
           "lines": [
-            "Most weights sit inside our 265-parameter BattleMLP,",
-            "with zero hardcoded move table: all 165 authentic"
+            "On the bytes frontier, removing the 896-byte room",
+            "graph drops wins to zero, while clearing cross-map"
           ]
         },
         {
-          "start": 6.36,
-          "end": 12.28,
+          "start": 6.27,
+          "end": 12.54,
           "lines": [
-            "Gen 1 move types, powers, and names are read",
-            "directly from the loaded Game Boy ROM. 225 weights"
+            "fog still wins 19 of 20 at 16 percent more steps.",
+            "Bump-only walls win zero of 20 Pokemon badges at a"
           ]
         },
         {
-          "start": 12.28,
-          "end": 18.64,
+          "start": 12.54,
+          "end": 18.75,
           "lines": [
-            "form one 15 by 15 layer in log-base-2 space: 2x is",
-            "plus one, half damage is minus one, and 0x immunity"
+            "35k cap, reaching Pewter Gym 12 times. On 100 unseen",
+            "generated dungeons in float16, both normal and"
           ]
         },
         {
-          "start": 18.64,
-          "end": 23.5,
+          "start": 18.75,
+          "end": 24.0,
           "lines": [
-            "is minus fifty, passing through a ReLU for minus",
-            "forty. Dual types simply add."
+            "bump-only clear 100 of 100, taking 30 to 35 percent",
+            "more steps than full-memory BFS."
           ]
         }
       ],
-      "duration_sec": 23.5,
+      "duration_sec": 24.0,
       "visual": {
         "type": "graphic",
-        "source": "card_384_battle_mlp",
+        "source": "card_wave_disclosures",
         "start_sec": 0.0,
         "speed": 1.0,
-        "caption_badge": "BATTLE MLP • 265P • 165 MOVES FROM ROM"
+        "caption_badge": "BYTES FRONTIER + 100 UNSEEN DUNGEONS (FP16 34 B)"
       },
-      "elevenlabs_note": "Intuition-first explanation of why log2 makes dual-type stacking effortless."
+      "elevenlabs_note": "Sharp, candid walkthrough of the 5-point frontier and 100 unseen dungeons in fp16."
     },
     {
-      "id": "beat_020",
-      "act": "ACT 5 • ALL 24 NEURONS IN 422 PARAMS",
-      "text": "The last 40 battle weights run four shared move neurons for 1.5x STAB, move power, and zero-PP masking, plus two neurons for a 35 percent HP Potion gate. That Potion gate is unit-tested, though it never fires here since Charmander never grabs a Potion. Watch the HUD flip cyan to amber as battle starts.",
+      "id": "beat_014",
+      "act": "ACT 5 • FRONTIER, DUNGEONS & BOUNDARIES",
+      "text": "Clear boundaries: the full wave brain file is 1,079 lines including Python perception marshaling, uint8 bookkeeping, and structural heuristics, estimated forward scratch is 225 kilobytes on 72 by 40 maps, and read-only WRAM supplies local 9 by 10 walkability, dims, connections, and progress resets. All 17 weights, charts, and tracked benchmarks are on GitHub.",
       "subtitle_lines": [
-        "The last 40 battle weights run four shared move",
-        "neurons for 1.5x STAB, move power, and zero-PP"
+        "Clear boundaries: the full wave brain file is 1,079",
+        "lines including Python perception marshaling, uint8"
       ],
       "subtitles": [
         {
           "start": 0.0,
-          "end": 5.95,
+          "end": 5.91,
           "lines": [
-            "The last 40 battle weights run four shared move",
-            "neurons for 1.5x STAB, move power, and zero-PP"
+            "Clear boundaries: the full wave brain file is 1,079",
+            "lines including Python perception marshaling, uint8"
           ]
         },
         {
-          "start": 5.95,
-          "end": 12.35,
+          "start": 5.91,
+          "end": 11.64,
           "lines": [
-            "masking, plus two neurons for a 35 percent HP Potion",
-            "gate. That Potion gate is unit-tested, though it"
+            "bookkeeping, and structural heuristics, estimated",
+            "forward scratch is 225 kilobytes on 72 by 40 maps,"
           ]
         },
         {
-          "start": 12.35,
-          "end": 18.56,
+          "start": 11.64,
+          "end": 17.03,
           "lines": [
-            "never fires here since Charmander never grabs a",
-            "Potion. Watch the HUD flip cyan to amber as battle"
+            "and read-only WRAM supplies local 9 by 10",
+            "walkability, dims, connections, and progress resets."
           ]
         },
         {
-          "start": 18.56,
-          "end": 19.0,
-          "lines": [
-            "starts."
-          ]
-        }
-      ],
-      "duration_sec": 19.0,
-      "visual": {
-        "type": "broll",
-        "source": "03_oaks_lab_starter_rival",
-        "start_sec": 7.2,
-        "speed": 0.39,
-        "caption_badge": "CYAN OVERWORLD → AMBER BATTLE HANDOFF"
-      },
-      "elevenlabs_note": "Candid, dryly honest note on the unfired Potion gate."
-    },
-    {
-      "id": "beat_021",
-      "act": "ACT 5 • ALL 24 NEURONS IN 422 PARAMS",
-      "text": "Zooming into Brock's live matrix, Rock and Ground light up gold. BattleMLP doesn't see Pokemon stats, only type, power, and STAB. Both Fire and Normal are resisted by Rock, so that 1.5x STAB nudge puts Ember slightly above Scratch, which in Gen 1 happens to chew right through Brock's tiny Special.",
-      "subtitle_lines": [
-        "Zooming into Brock's live matrix, Rock and Ground",
-        "light up gold. BattleMLP doesn't see Pokemon stats,"
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 6.31,
-          "lines": [
-            "Zooming into Brock's live matrix, Rock and Ground",
-            "light up gold. BattleMLP doesn't see Pokemon stats,"
-          ]
-        },
-        {
-          "start": 6.31,
-          "end": 12.88,
-          "lines": [
-            "only type, power, and STAB. Both Fire and Normal are",
-            "resisted by Rock, so that 1.5x STAB nudge puts Ember"
-          ]
-        },
-        {
-          "start": 12.88,
-          "end": 18.5,
-          "lines": [
-            "slightly above Scratch, which in Gen 1 happens to",
-            "chew right through Brock's tiny Special."
-          ]
-        }
-      ],
-      "duration_sec": 18.5,
-      "visual": {
-        "type": "broll",
-        "source": "12_zoom_battle_mlp_matrix",
-        "start_sec": 0.0,
-        "speed": 0.78,
-        "caption_badge": "LIVE 15×15 MATRIX • STAB EMBER (+14.91)"
-      },
-      "elevenlabs_note": "Friendly, insightful Gen 1 quirk explanation without claiming stat inputs."
-    },
-    {
-      "id": "beat_022",
-      "act": "ACT 5 • ALL 24 NEURONS IN 422 PARAMS",
-      "text": "Back in the overworld, here's Viridian Forest under strict 9 by 10 Fog of War. Red wanders into a dead-end tree pocket, uncovers the blockage, and the 66-parameter ConvNet smoothly loops him around the bend and north toward Pewter City.",
-      "subtitle_lines": [
-        "Back in the overworld, here's Viridian Forest under",
-        "strict 9 by 10 Fog of War. Red wanders into a"
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 6.21,
-          "lines": [
-            "Back in the overworld, here's Viridian Forest under",
-            "strict 9 by 10 Fog of War. Red wanders into a"
-          ]
-        },
-        {
-          "start": 6.21,
-          "end": 12.8,
-          "lines": [
-            "dead-end tree pocket, uncovers the blockage, and the",
-            "66-parameter ConvNet smoothly loops him around the"
-          ]
-        },
-        {
-          "start": 12.8,
-          "end": 15.0,
-          "lines": [
-            "bend and north toward Pewter City."
-          ]
-        }
-      ],
-      "duration_sec": 15.0,
-      "visual": {
-        "type": "broll",
-        "source": "06_viridian_forest_fog_walk",
-        "start_sec": 0.0,
-        "speed": 0.96,
-        "caption_badge": "VIRIDIAN FOREST • FOG PEEL-BACK & EXIT"
-      },
-      "elevenlabs_note": "Crisp, visual forest narrative."
-    },
-    {
-      "id": "beat_023",
-      "act": "ACT 6 • PEWTER GYM & 100-TRIAL BENCHMARK",
-      "text": "In Pewter City, Red explores the unvisited doors around town, steps into the Pokecenter where ModeGateMLP confirms Nurse Joy's heal prompt, and then finds Pewter Gym.",
-      "subtitle_lines": [
-        "In Pewter City, Red explores the unvisited doors",
-        "around town, steps into the Pokecenter where"
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 6.49,
-          "lines": [
-            "In Pewter City, Red explores the unvisited doors",
-            "around town, steps into the Pokecenter where"
-          ]
-        },
-        {
-          "start": 6.49,
-          "end": 11.5,
-          "lines": [
-            "ModeGateMLP confirms Nurse Joy's heal prompt, and",
-            "then finds Pewter Gym."
-          ]
-        }
-      ],
-      "duration_sec": 11.5,
-      "visual": {
-        "type": "broll",
-        "source": "07_pewter_pokecenter_gym",
-        "start_sec": 0.0,
-        "speed": 1.18,
-        "caption_badge": "PEWTER CITY • POKECENTER → PEWTER GYM"
-      },
-      "elevenlabs_note": "Honest, natural Pewter City transition."
-    },
-    {
-      "id": "beat_024",
-      "act": "ACT 6 • PEWTER GYM & 100-TRIAL BENCHMARK",
-      "text": "Charmander doesn't stroll in and beat Brock on try one. Across the first three gym entries it clears the Junior Trainer, levels up, and gets wiped out three times by Brock's Onix. After the third blackout, he wakes up healed in Pewter City and 41 steps later walks straight back in at full HP for entry four.",
-      "subtitle_lines": [
-        "Charmander doesn't stroll in and beat Brock on try one.",
-        "Across the first three gym entries it clears the Junior"
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 6.26,
-          "lines": [
-            "Charmander doesn't stroll in and beat Brock on try one.",
-            "Across the first three gym entries it clears the Junior"
-          ]
-        },
-        {
-          "start": 6.26,
-          "end": 12.52,
-          "lines": [
-            "Trainer, levels up, and gets wiped out three times by",
-            "Brock's Onix."
-          ]
-        },
-        {
-          "start": 12.52,
-          "end": 18.66,
-          "lines": [
-            "After the third blackout, he wakes up healed in",
-            "Pewter City and 41 steps later walks straight back"
-          ]
-        },
-        {
-          "start": 18.66,
+          "start": 17.03,
           "end": 20.5,
           "lines": [
-            "in at full HP for entry four."
+            "All 17 weights, charts, and tracked benchmarks are",
+            "on GitHub."
           ]
         }
       ],
       "duration_sec": 20.5,
       "visual": {
-        "type": "broll",
-        "source": "08_red_vs_brock_victory",
-        "start_sec": 0.0,
-        "speed": 0.45,
-        "caption_badge": "PEWTER GYM • 3 BLACKOUTS → ENTRY #4 WIN"
-      },
-      "elevenlabs_note": "Dry Peter Whidden delivery on 3 gym blackouts -> full-HP entry #4 rematch (synced 0.00-9.22s before rematch_start=9.40s)."
-    },
-    {
-      "id": "beat_025",
-      "act": "ACT 6 • PEWTER GYM & 100-TRIAL BENCHMARK",
-      "text": "Arriving fresh on entry four, STAB-boosted Ember clears both Geodude and Onix for the Boulder Badge at step 5,701, around 30 seconds of headless CPU compute, uncovering 82.6 percent of the 24 visited maps. Here's the cool ablation across 20 runs: zero out the type chart and it still wins 20 of 20 because Rock resists both Scratch and Ember equally, but zero out STAB and wins collapse to 2 of 20, versus 3 of 20 for always picking the first damaging move.",
-      "subtitle_lines": [
-        "Arriving fresh on entry four, STAB-boosted Ember",
-        "clears both Geodude and Onix for the Boulder Badge"
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 5.58,
-          "lines": [
-            "Arriving fresh on entry four, STAB-boosted Ember",
-            "clears both Geodude and Onix for the Boulder Badge"
-          ]
-        },
-        {
-          "start": 5.58,
-          "end": 11.16,
-          "lines": [
-            "at step 5,701, around 30 seconds of headless CPU",
-            "compute, uncovering 82.6 percent of the 24 visited"
-          ]
-        },
-        {
-          "start": 11.16,
-          "end": 16.62,
-          "lines": [
-            "maps. Here's the cool ablation across 20 runs: zero",
-            "out the type chart and it still wins 20 of 20"
-          ]
-        },
-        {
-          "start": 16.62,
-          "end": 22.26,
-          "lines": [
-            "because Rock resists both Scratch and Ember equally,",
-            "but zero out STAB and wins collapse to 2 of 20,"
-          ]
-        },
-        {
-          "start": 22.26,
-          "end": 25.5,
-          "lines": [
-            "versus 3 of 20 for always picking the first damaging",
-            "move."
-          ]
-        }
-      ],
-      "duration_sec": 25.5,
-      "visual": {
-        "type": "broll",
-        "source": "08_red_vs_brock_victory",
-        "start_sec": 9.4,
-        "speed": 0.37,
-        "caption_badge": "RED: STEP 5,701 • STAB ABLATION: 2/20"
-      },
-      "elevenlabs_note": "Starts on exact Entry #4 rematch frame (9.40s -> 18.84s <= 19.00s) through Geodude/Onix KO -> Boulder Badge at step 5,701 + honest 3-way ablation."
-    },
-    {
-      "id": "beat_026",
-      "act": "ACT 6 • PEWTER GYM & 100-TRIAL BENCHMARK",
-      "text": "Next, a drop-in sanity check on Pokemon Blue, which shares Red's maps and memory layout, with zero Blue-specific code and the exact same 422 frozen weights. From Bedroom 2F, Blue grabs Charmander at 524, picks up Oak's Parcel at 1,046, gets the Pokedex at 2,236, and beats Brock at step 5,598.",
-      "subtitle_lines": [
-        "Next, a drop-in sanity check on Pokemon Blue, which",
-        "shares Red's maps and memory layout, with zero"
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 6.4,
-          "lines": [
-            "Next, a drop-in sanity check on Pokemon Blue, which",
-            "shares Red's maps and memory layout, with zero"
-          ]
-        },
-        {
-          "start": 6.4,
-          "end": 12.87,
-          "lines": [
-            "Blue-specific code and the exact same 422 frozen",
-            "weights. From Bedroom 2F, Blue grabs Charmander at"
-          ]
-        },
-        {
-          "start": 12.87,
-          "end": 19.0,
-          "lines": [
-            "524, picks up Oak's Parcel at 1,046, gets the",
-            "Pokedex at 2,236, and beats Brock at step 5,598."
-          ]
-        }
-      ],
-      "duration_sec": 19.0,
-      "visual": {
-        "type": "broll",
-        "source": "09_blue_blind_dropin_journey",
-        "start_sec": 0.0,
-        "speed": 0.93,
-        "caption_badge": "BLIND DROP-IN • POKEMON BLUE (STEP 5,598)"
-      },
-      "elevenlabs_note": "Modest, honest framing of Blue as a drop-in check."
-    },
-    {
-      "id": "beat_027",
-      "act": "ACT 6 • PEWTER GYM & 100-TRIAL BENCHMARK",
-      "text": "To see how reliable this really is beyond one seed, we ran 100 shifted-RNG trials, 50 on Red and 50 on Blue: 47 of 50 wins on Red, 47 of 50 on Blue, 94 out of 100 overall within 20,000 steps, plus 2 of 2 wins in 844-byte float16, bitwise-identical to float32.",
-      "subtitle_lines": [
-        "To see how reliable this really is beyond one seed,",
-        "we ran 100 shifted-RNG trials, 50 on Red and 50 on"
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 7.13,
-          "lines": [
-            "To see how reliable this really is beyond one seed,",
-            "we ran 100 shifted-RNG trials, 50 on Red and 50 on"
-          ]
-        },
-        {
-          "start": 7.13,
-          "end": 14.47,
-          "lines": [
-            "Blue: 47 of 50 wins on Red, 47 of 50 on Blue, 94 out",
-            "of 100 overall within 20,000 steps, plus 2 of 2 wins"
-          ]
-        },
-        {
-          "start": 14.47,
-          "end": 18.0,
-          "lines": [
-            "in 844-byte float16, bitwise-identical to float32."
-          ]
-        }
-      ],
-      "duration_sec": 18.0,
-      "visual": {
-        "type": "broll",
-        "source": "06_viridian_forest_fog_walk",
-        "start_sec": 15.0,
-        "speed": 0.16,
-        "caption_badge": "100-TRIAL BENCHMARK • 94/100 (94%) + 2/2 FP16"
-      },
-      "elevenlabs_note": "Grounded confidence on 20/20 + 2/2 844-byte fp16."
-    },
-    {
-      "id": "beat_028",
-      "act": "ACT 6 • PEWTER GYM & 100-TRIAL BENCHMARK",
-      "text": "Back to back for the finish: first Pokemon Red clearing Brock in 5,701 steps, then drop-in Pokemon Blue clearing Brock in 5,598 steps, both runs literally driven by the exact same 844 bytes of frozen half-precision weights and both walking out with the Boulder Badge.",
-      "subtitle_lines": [
-        "Back to back for the finish: first Pokemon Red",
-        "clearing Brock in 5,701 steps, then drop-in Pokemon"
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 6.11,
-          "lines": [
-            "Back to back for the finish: first Pokemon Red",
-            "clearing Brock in 5,701 steps, then drop-in Pokemon"
-          ]
-        },
-        {
-          "start": 6.11,
-          "end": 11.9,
-          "lines": [
-            "Blue clearing Brock in 5,598 steps, both runs",
-            "literally driven by the exact same 844 bytes of"
-          ]
-        },
-        {
-          "start": 11.9,
-          "end": 16.5,
-          "lines": [
-            "frozen half-precision weights and both walking out",
-            "with the Boulder Badge."
-          ]
-        }
-      ],
-      "duration_sec": 16.5,
-      "visual": {
-        "type": "broll",
-        "source": "10_red_vs_blue_brock_splitscreen",
-        "start_sec": 0.0,
-        "speed": 0.96,
-        "caption_badge": "CLIMAX • RED (5,701) & BLUE (5,598) • 844 B FP16"
-      },
-      "elevenlabs_note": "Understated Aussie payoff. Full-screen back-to-back Red -> Blue climax."
-    },
-    {
-      "id": "beat_029",
-      "act": "ACT 7 • SCOPE, LIMITS & WHAT'S NEXT",
-      "text": "Before we wrap up, here's the exact split. The 422 weights generalize across arbitrary grids, warp graphs, Gen 1 matchups, and 94 out of 100 shifted-RNG runs on Red and drop-in Blue. What we supplied: read-only memory for the 9 by 10 view, map bounds, connections, warp destinations, ROM move stats, and battle state with no pixels, an 880-line Python harness plus emulator wrapper for episodic map memory, epoch refreshes, tier retries, and battle menus, post-intro saves, and AI-assisted coding.",
-      "subtitle_lines": [
-        "Before we wrap up, here's the exact split. The 422",
-        "weights generalize across arbitrary grids, warp"
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 5.72,
-          "lines": [
-            "Before we wrap up, here's the exact split. The 422",
-            "weights generalize across arbitrary grids, warp"
-          ]
-        },
-        {
-          "start": 5.72,
-          "end": 10.98,
-          "lines": [
-            "graphs, Gen 1 matchups, and 94 out of 100",
-            "shifted-RNG runs on Red and drop-in Blue. What we"
-          ]
-        },
-        {
-          "start": 10.98,
-          "end": 16.82,
-          "lines": [
-            "supplied: read-only memory for the 9 by 10 view, map",
-            "bounds, connections, warp destinations, ROM move"
-          ]
-        },
-        {
-          "start": 16.82,
-          "end": 22.66,
-          "lines": [
-            "stats, and battle state with no pixels, an 880-line",
-            "Python harness plus emulator wrapper for episodic"
-          ]
-        },
-        {
-          "start": 22.66,
-          "end": 28.09,
-          "lines": [
-            "map memory, epoch refreshes, tier retries, and",
-            "battle menus, post-intro saves, and AI-assisted"
-          ]
-        },
-        {
-          "start": 28.09,
-          "end": 28.5,
-          "lines": [
-            "coding."
-          ]
-        }
-      ],
-      "duration_sec": 28.5,
-      "visual": {
-        "type": "graphic",
-        "source": "card_384_honest_verdict",
-        "start_sec": 0.0,
-        "speed": 1.0,
-        "caption_badge": "SCOPE & LIMITS • WEIGHTS VS HARNESS"
-      },
-      "elevenlabs_note": "Clear, matter-of-fact breakdown of weights vs harness, zero spin."
-    },
-    {
-      "id": "beat_030",
-      "act": "ACT 7 • SCOPE, LIMITS & WHAT'S NEXT",
-      "text": "All 422 weights, 160 tests, the 162-trial benchmark script, and the live visualizer are open on GitHub if you want to poke around. Next experiment: a tiny Pokeball catching gate, six-Pokemon party switching, and seeing how much deeper into Kanto, past Mt. Moon and Misty toward all eight gyms, fits under 1,000 weights.",
-      "subtitle_lines": [
-        "All 422 weights, 160 tests, the 162-trial benchmark",
-        "script, and the live visualizer are open on GitHub"
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 5.97,
-          "lines": [
-            "All 422 weights, 160 tests, the 162-trial benchmark",
-            "script, and the live visualizer are open on GitHub"
-          ]
-        },
-        {
-          "start": 5.97,
-          "end": 12.06,
-          "lines": [
-            "if you want to poke around. Next experiment: a tiny",
-            "Pokeball catching gate, six-Pokemon party switching,"
-          ]
-        },
-        {
-          "start": 12.06,
-          "end": 18.03,
-          "lines": [
-            "and seeing how much deeper into Kanto, past Mt. Moon",
-            "and Misty toward all eight gyms, fits under 1,000"
-          ]
-        },
-        {
-          "start": 18.03,
-          "end": 18.5,
-          "lines": [
-            "weights."
-          ]
-        }
-      ],
-      "duration_sec": 18.5,
-      "visual": {
         "type": "graphic",
         "source": "card_384_next",
         "start_sec": 0.0,
         "speed": 1.0,
-        "caption_badge": "NEXT EXPERIMENT • UNDER 1,000 WEIGHTS?"
+        "caption_badge": "FULL DISCLOSURE • 1,079 LINES • BENCHMARKS ON GITHUB"
       },
-      "elevenlabs_note": "Friendly, curious Peter Whidden sign-off."
+      "elevenlabs_note": "Grounded, DeepMind-grade closing sign-off."
     }
   ]
 }

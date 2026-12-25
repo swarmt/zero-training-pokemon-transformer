@@ -1,0 +1,4251 @@
+{
+  "suite": "bytes_frontier",
+  "seed": 20261225,
+  "delays": [
+    11,
+    35,
+    172,
+    193,
+    195,
+    356,
+    359,
+    387,
+    406,
+    412
+  ],
+  "wall_seconds": 1054.7,
+  "variants": [
+    {
+      "id": "random_walk_3w_scorer",
+      "label": "Random Walk + 3-weight Battle Wave",
+      "params": 3,
+      "weight_bytes_fp16": 6,
+      "persistent_state_bytes": 0,
+      "total_bytes": 6,
+      "summary": {
+        "wins": 0,
+        "total": 20,
+        "win_rate": 0.0,
+        "wilson_95_ci": [
+          0.0,
+          0.1611
+        ],
+        "win_steps_mean": null,
+        "win_steps_median": null,
+        "win_steps_min": null,
+        "win_steps_max": null,
+        "mean_blackouts": 1.05
+      },
+      "milestones_reached": {
+        "starter": 19,
+        "parcel": 0,
+        "dex": 0,
+        "forest": 0,
+        "pewter": 0,
+        "gym": 0,
+        "badge": 0
+      },
+      "trials": [
+        {
+          "rom": "blue",
+          "delay": 11,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 135.14,
+          "blackouts": 0,
+          "maps_visited": 4,
+          "milestones": {},
+          "end_map": "Oak's Lab",
+          "end_pos": [
+            5,
+            5
+          ],
+          "end_hp": [
+            0,
+            0
+          ],
+          "tail_maps": [
+            "7689:0x00:Pallet Town",
+            "7697:0x25:Player's House 1F",
+            "7704:0x00:Pallet Town",
+            "7708:0x25:Player's House 1F",
+            "7712:0x00:Pallet Town",
+            "7716:0x25:Player's House 1F",
+            "7723:0x00:Pallet Town",
+            "7973:0x25:Player's House 1F",
+            "7978:0x00:Pallet Town",
+            "8046:0x25:Player's House 1F",
+            "8089:0x00:Pallet Town",
+            "9513:0x28:Oak's Lab"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 35,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 138.81,
+          "blackouts": 0,
+          "maps_visited": 4,
+          "milestones": {
+            "starter": 6905
+          },
+          "end_map": "Pallet Town",
+          "end_pos": [
+            10,
+            12
+          ],
+          "end_hp": [
+            0,
+            20
+          ],
+          "tail_maps": [
+            "20219:0x28:Oak's Lab",
+            "20296:0x00:Pallet Town",
+            "20300:0x28:Oak's Lab",
+            "20304:0x00:Pallet Town",
+            "20308:0x28:Oak's Lab",
+            "22671:0x00:Pallet Town",
+            "22685:0x28:Oak's Lab",
+            "22942:0x00:Pallet Town",
+            "22954:0x28:Oak's Lab",
+            "23187:0x00:Pallet Town",
+            "23580:0x25:Player's House 1F",
+            "24199:0x00:Pallet Town"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 172,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 128.44,
+          "blackouts": 0,
+          "maps_visited": 5,
+          "milestones": {
+            "starter": 10095
+          },
+          "end_map": "Pallet Town",
+          "end_pos": [
+            10,
+            5
+          ],
+          "end_hp": [
+            0,
+            20
+          ],
+          "tail_maps": [
+            "20636:0x28:Oak's Lab",
+            "20645:0x00:Pallet Town",
+            "20651:0x28:Oak's Lab",
+            "20940:0x00:Pallet Town",
+            "20943:0x28:Oak's Lab",
+            "23618:0x00:Pallet Town",
+            "23637:0x28:Oak's Lab",
+            "23641:0x00:Pallet Town",
+            "23895:0x27:Rival's House",
+            "23899:0x00:Pallet Town",
+            "24633:0x27:Rival's House",
+            "24673:0x00:Pallet Town"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 193,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 125.27,
+          "blackouts": 1,
+          "maps_visited": 6,
+          "milestones": {
+            "starter": 9501
+          },
+          "end_map": "Player's House 1F",
+          "end_pos": [
+            5,
+            7
+          ],
+          "end_hp": [
+            0,
+            24
+          ],
+          "tail_maps": [
+            "22443:0x00:Pallet Town",
+            "22459:0x25:Player's House 1F",
+            "22492:0x00:Pallet Town",
+            "22756:0x27:Rival's House",
+            "24258:0x00:Pallet Town",
+            "24280:0x27:Rival's House",
+            "24292:0x00:Pallet Town",
+            "24296:0x27:Rival's House",
+            "24300:0x00:Pallet Town",
+            "24785:0x25:Player's House 1F",
+            "24837:0x26:Player's House 2F",
+            "24845:0x25:Player's House 1F"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 195,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 116.27,
+          "blackouts": 2,
+          "maps_visited": 6,
+          "milestones": {
+            "starter": 6301
+          },
+          "end_map": "Player's House 1F",
+          "end_pos": [
+            2,
+            5
+          ],
+          "end_hp": [
+            0,
+            28
+          ],
+          "tail_maps": [
+            "23953:0x00:Pallet Town",
+            "23957:0x25:Player's House 1F",
+            "23961:0x00:Pallet Town",
+            "23965:0x25:Player's House 1F",
+            "23987:0x00:Pallet Town",
+            "24023:0x25:Player's House 1F",
+            "24140:0x26:Player's House 2F",
+            "24149:0x25:Player's House 1F",
+            "24156:0x26:Player's House 2F",
+            "24167:0x25:Player's House 1F",
+            "24725:0x26:Player's House 2F",
+            "24739:0x25:Player's House 1F"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 356,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 123.76,
+          "blackouts": 0,
+          "maps_visited": 6,
+          "milestones": {
+            "starter": 10663
+          },
+          "end_map": "Player's House 1F",
+          "end_pos": [
+            7,
+            1
+          ],
+          "end_hp": [
+            6,
+            24
+          ],
+          "tail_maps": [
+            "24200:0x26:Player's House 2F",
+            "24488:0x25:Player's House 1F",
+            "24498:0x26:Player's House 2F",
+            "24504:0x25:Player's House 1F",
+            "24532:0x26:Player's House 2F",
+            "24541:0x25:Player's House 1F",
+            "24548:0x26:Player's House 2F",
+            "24600:0x25:Player's House 1F",
+            "24606:0x26:Player's House 2F",
+            "24828:0x25:Player's House 1F",
+            "24890:0x26:Player's House 2F",
+            "24996:0x25:Player's House 1F"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 359,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 128.72,
+          "blackouts": 3,
+          "maps_visited": 5,
+          "milestones": {
+            "starter": 3596
+          },
+          "end_map": "Player's House 2F",
+          "end_pos": [
+            0,
+            5
+          ],
+          "end_hp": [
+            20,
+            25
+          ],
+          "tail_maps": [
+            "22725:0x0C:Route 1",
+            "22729:0x00:Pallet Town",
+            "22738:0x0C:Route 1",
+            "22905:0x00:Pallet Town",
+            "22906:0x0C:Route 1",
+            "22907:0x00:Pallet Town",
+            "23040:0x25:Player's House 1F",
+            "23046:0x00:Pallet Town",
+            "23552:0x25:Player's House 1F",
+            "23575:0x00:Pallet Town",
+            "24147:0x25:Player's House 1F",
+            "24616:0x26:Player's House 2F"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 387,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 127.68,
+          "blackouts": 1,
+          "maps_visited": 6,
+          "milestones": {
+            "starter": 8975
+          },
+          "end_map": "Pallet Town",
+          "end_pos": [
+            2,
+            2
+          ],
+          "end_hp": [
+            0,
+            24
+          ],
+          "tail_maps": [
+            "19632:0x28:Oak's Lab",
+            "19636:0x00:Pallet Town",
+            "20073:0x28:Oak's Lab",
+            "20834:0x00:Pallet Town",
+            "20858:0x28:Oak's Lab",
+            "21116:0x00:Pallet Town",
+            "21722:0x28:Oak's Lab",
+            "22760:0x00:Pallet Town",
+            "23184:0x27:Rival's House",
+            "23460:0x00:Pallet Town",
+            "24229:0x27:Rival's House",
+            "24330:0x00:Pallet Town"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 406,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 131.57,
+          "blackouts": 1,
+          "maps_visited": 6,
+          "milestones": {
+            "starter": 4839
+          },
+          "end_map": "Pallet Town",
+          "end_pos": [
+            12,
+            6
+          ],
+          "end_hp": [
+            14,
+            26
+          ],
+          "tail_maps": [
+            "23379:0x28:Oak's Lab",
+            "23383:0x00:Pallet Town",
+            "23389:0x28:Oak's Lab",
+            "23660:0x00:Pallet Town",
+            "24004:0x28:Oak's Lab",
+            "24488:0x00:Pallet Town",
+            "24492:0x28:Oak's Lab",
+            "24562:0x00:Pallet Town",
+            "24593:0x28:Oak's Lab",
+            "24861:0x00:Pallet Town",
+            "24865:0x28:Oak's Lab",
+            "24877:0x00:Pallet Town"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 412,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 125.4,
+          "blackouts": 2,
+          "maps_visited": 5,
+          "milestones": {
+            "starter": 2723
+          },
+          "end_map": "Pallet Town",
+          "end_pos": [
+            18,
+            15
+          ],
+          "end_hp": [
+            37,
+            37
+          ],
+          "tail_maps": [
+            "11845:0x0C:Route 1",
+            "11852:0x00:Pallet Town",
+            "11853:0x0C:Route 1",
+            "11855:0x00:Pallet Town",
+            "11859:0x0C:Route 1",
+            "16181:0x00:Pallet Town",
+            "16215:0x25:Player's House 1F",
+            "16219:0x00:Pallet Town",
+            "17511:0x0C:Route 1",
+            "17571:0x00:Pallet Town",
+            "17611:0x25:Player's House 1F",
+            "17863:0x00:Pallet Town"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 11,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 124.74,
+          "blackouts": 2,
+          "maps_visited": 6,
+          "milestones": {
+            "starter": 2362
+          },
+          "end_map": "Pallet Town",
+          "end_pos": [
+            11,
+            14
+          ],
+          "end_hp": [
+            0,
+            21
+          ],
+          "tail_maps": [
+            "19659:0x27:Rival's House",
+            "20072:0x00:Pallet Town",
+            "21986:0x27:Rival's House",
+            "22120:0x00:Pallet Town",
+            "22644:0x25:Player's House 1F",
+            "22648:0x00:Pallet Town",
+            "23785:0x25:Player's House 1F",
+            "23791:0x00:Pallet Town",
+            "23799:0x25:Player's House 1F",
+            "23959:0x26:Player's House 2F",
+            "23965:0x25:Player's House 1F",
+            "24101:0x00:Pallet Town"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 35,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 121.86,
+          "blackouts": 1,
+          "maps_visited": 6,
+          "milestones": {
+            "starter": 9204
+          },
+          "end_map": "Pallet Town",
+          "end_pos": [
+            17,
+            7
+          ],
+          "end_hp": [
+            0,
+            22
+          ],
+          "tail_maps": [
+            "16854:0x25:Player's House 1F",
+            "16859:0x00:Pallet Town",
+            "16944:0x25:Player's House 1F",
+            "17095:0x00:Pallet Town",
+            "17103:0x25:Player's House 1F",
+            "17109:0x00:Pallet Town",
+            "20699:0x0C:Route 1",
+            "21002:0x00:Pallet Town",
+            "22272:0x27:Rival's House",
+            "22960:0x00:Pallet Town",
+            "22964:0x27:Rival's House",
+            "22968:0x00:Pallet Town"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 172,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 128.53,
+          "blackouts": 3,
+          "maps_visited": 6,
+          "milestones": {
+            "starter": 1948
+          },
+          "end_map": "Pallet Town",
+          "end_pos": [
+            1,
+            14
+          ],
+          "end_hp": [
+            6,
+            32
+          ],
+          "tail_maps": [
+            "24173:0x25:Player's House 1F",
+            "24178:0x26:Player's House 2F",
+            "24368:0x25:Player's House 1F",
+            "24431:0x26:Player's House 2F",
+            "24444:0x25:Player's House 1F",
+            "24456:0x26:Player's House 2F",
+            "24461:0x25:Player's House 1F",
+            "24468:0x26:Player's House 2F",
+            "24477:0x25:Player's House 1F",
+            "24682:0x00:Pallet Town",
+            "24729:0x25:Player's House 1F",
+            "24733:0x00:Pallet Town"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 193,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 123.74,
+          "blackouts": 0,
+          "maps_visited": 6,
+          "milestones": {
+            "starter": 5418
+          },
+          "end_map": "Pallet Town",
+          "end_pos": [
+            11,
+            3
+          ],
+          "end_hp": [
+            13,
+            24
+          ],
+          "tail_maps": [
+            "24147:0x27:Rival's House",
+            "24158:0x00:Pallet Town",
+            "24375:0x0C:Route 1",
+            "24381:0x00:Pallet Town",
+            "24391:0x0C:Route 1",
+            "24497:0x00:Pallet Town",
+            "24498:0x0C:Route 1",
+            "24506:0x00:Pallet Town",
+            "24508:0x0C:Route 1",
+            "24607:0x00:Pallet Town",
+            "24621:0x0C:Route 1",
+            "24624:0x00:Pallet Town"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 195,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 120.28,
+          "blackouts": 3,
+          "maps_visited": 6,
+          "milestones": {
+            "starter": 3421
+          },
+          "end_map": "Pallet Town",
+          "end_pos": [
+            10,
+            1
+          ],
+          "end_hp": [
+            39,
+            39
+          ],
+          "tail_maps": [
+            "24435:0x0C:Route 1",
+            "24441:0x00:Pallet Town",
+            "24449:0x0C:Route 1",
+            "24814:0x00:Pallet Town",
+            "24832:0x0C:Route 1",
+            "24972:0x00:Pallet Town",
+            "24973:0x0C:Route 1",
+            "24974:0x00:Pallet Town",
+            "24988:0x0C:Route 1",
+            "24993:0x00:Pallet Town",
+            "24994:0x0C:Route 1",
+            "24998:0x00:Pallet Town"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 356,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 123.88,
+          "blackouts": 1,
+          "maps_visited": 6,
+          "milestones": {
+            "starter": 10373
+          },
+          "end_map": "Pallet Town",
+          "end_pos": [
+            8,
+            12
+          ],
+          "end_hp": [
+            0,
+            23
+          ],
+          "tail_maps": [
+            "22071:0x27:Rival's House",
+            "22075:0x00:Pallet Town",
+            "22119:0x27:Rival's House",
+            "22410:0x00:Pallet Town",
+            "22418:0x27:Rival's House",
+            "22457:0x00:Pallet Town",
+            "22462:0x27:Rival's House",
+            "22625:0x00:Pallet Town",
+            "22629:0x27:Rival's House",
+            "22957:0x00:Pallet Town",
+            "22961:0x27:Rival's House",
+            "22971:0x00:Pallet Town"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 359,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 142.61,
+          "blackouts": 0,
+          "maps_visited": 5,
+          "milestones": {
+            "starter": 3334
+          },
+          "end_map": "Pallet Town",
+          "end_pos": [
+            16,
+            15
+          ],
+          "end_hp": [
+            6,
+            21
+          ],
+          "tail_maps": [
+            "22419:0x28:Oak's Lab",
+            "22548:0x00:Pallet Town",
+            "22813:0x27:Rival's House",
+            "22876:0x00:Pallet Town",
+            "23288:0x25:Player's House 1F",
+            "23511:0x26:Player's House 2F",
+            "23794:0x25:Player's House 1F",
+            "23970:0x00:Pallet Town",
+            "23975:0x25:Player's House 1F",
+            "24347:0x00:Pallet Town",
+            "24350:0x25:Player's House 1F",
+            "24354:0x00:Pallet Town"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 387,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 124.42,
+          "blackouts": 1,
+          "maps_visited": 6,
+          "milestones": {
+            "starter": 674
+          },
+          "end_map": "Pallet Town",
+          "end_pos": [
+            18,
+            11
+          ],
+          "end_hp": [
+            0,
+            21
+          ],
+          "tail_maps": [
+            "20766:0x25:Player's House 1F",
+            "20772:0x00:Pallet Town",
+            "20780:0x25:Player's House 1F",
+            "21194:0x00:Pallet Town",
+            "22179:0x28:Oak's Lab",
+            "23033:0x00:Pallet Town",
+            "23341:0x25:Player's House 1F",
+            "23349:0x00:Pallet Town",
+            "23353:0x25:Player's House 1F",
+            "23454:0x00:Pallet Town",
+            "24298:0x28:Oak's Lab",
+            "24673:0x00:Pallet Town"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 406,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 127.08,
+          "blackouts": 0,
+          "maps_visited": 6,
+          "milestones": {
+            "starter": 8931
+          },
+          "end_map": "Player's House 1F",
+          "end_pos": [
+            2,
+            1
+          ],
+          "end_hp": [
+            13,
+            19
+          ],
+          "tail_maps": [
+            "22707:0x26:Player's House 2F",
+            "22784:0x25:Player's House 1F",
+            "22796:0x26:Player's House 2F",
+            "22801:0x25:Player's House 1F",
+            "22816:0x26:Player's House 2F",
+            "22825:0x25:Player's House 1F",
+            "22852:0x26:Player's House 2F",
+            "23167:0x25:Player's House 1F",
+            "23253:0x00:Pallet Town",
+            "23270:0x25:Player's House 1F",
+            "23290:0x00:Pallet Town",
+            "24260:0x25:Player's House 1F"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 412,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 132.32,
+          "blackouts": 0,
+          "maps_visited": 5,
+          "milestones": {
+            "starter": 9962
+          },
+          "end_map": "Route 1",
+          "end_pos": [
+            9,
+            31
+          ],
+          "end_hp": [
+            19,
+            24
+          ],
+          "tail_maps": [
+            "22054:0x00:Pallet Town",
+            "22103:0x28:Oak's Lab",
+            "22872:0x00:Pallet Town",
+            "22902:0x28:Oak's Lab",
+            "23884:0x00:Pallet Town",
+            "24222:0x0C:Route 1",
+            "24225:0x00:Pallet Town",
+            "24579:0x0C:Route 1",
+            "24583:0x00:Pallet Town",
+            "24594:0x0C:Route 1",
+            "24597:0x00:Pallet Town",
+            "24601:0x0C:Route 1"
+          ],
+          "button_sha256": null,
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "wave_no_room_graph",
+      "label": "WaveBrain (no room-graph memory)",
+      "params": 17,
+      "weight_bytes_fp16": 34,
+      "persistent_state_bytes": 3792,
+      "total_bytes": 3826,
+      "summary": {
+        "wins": 0,
+        "total": 20,
+        "win_rate": 0.0,
+        "wilson_95_ci": [
+          0.0,
+          0.1611
+        ],
+        "win_steps_mean": null,
+        "win_steps_median": null,
+        "win_steps_min": null,
+        "win_steps_max": null,
+        "mean_blackouts": 0
+      },
+      "milestones_reached": {
+        "starter": 0,
+        "parcel": 0,
+        "dex": 0,
+        "forest": 0,
+        "pewter": 0,
+        "gym": 0,
+        "badge": 0
+      },
+      "trials": [
+        {
+          "rom": "blue",
+          "delay": 11,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 189.59,
+          "blackouts": 0,
+          "maps_visited": 3,
+          "milestones": {},
+          "end_map": "Player's House 1F",
+          "end_pos": [
+            2,
+            7
+          ],
+          "end_hp": [
+            0,
+            0
+          ],
+          "tail_maps": [
+            "24953:0x00:Pallet Town",
+            "24957:0x25:Player's House 1F",
+            "24961:0x00:Pallet Town",
+            "24965:0x25:Player's House 1F",
+            "24969:0x00:Pallet Town",
+            "24973:0x25:Player's House 1F",
+            "24977:0x00:Pallet Town",
+            "24981:0x25:Player's House 1F",
+            "24985:0x00:Pallet Town",
+            "24989:0x25:Player's House 1F",
+            "24993:0x00:Pallet Town",
+            "24997:0x25:Player's House 1F"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 35,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 188.79,
+          "blackouts": 0,
+          "maps_visited": 3,
+          "milestones": {},
+          "end_map": "Player's House 1F",
+          "end_pos": [
+            2,
+            7
+          ],
+          "end_hp": [
+            0,
+            0
+          ],
+          "tail_maps": [
+            "24953:0x00:Pallet Town",
+            "24957:0x25:Player's House 1F",
+            "24961:0x00:Pallet Town",
+            "24965:0x25:Player's House 1F",
+            "24969:0x00:Pallet Town",
+            "24973:0x25:Player's House 1F",
+            "24977:0x00:Pallet Town",
+            "24981:0x25:Player's House 1F",
+            "24985:0x00:Pallet Town",
+            "24989:0x25:Player's House 1F",
+            "24993:0x00:Pallet Town",
+            "24997:0x25:Player's House 1F"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 172,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 194.31,
+          "blackouts": 0,
+          "maps_visited": 3,
+          "milestones": {},
+          "end_map": "Player's House 1F",
+          "end_pos": [
+            2,
+            7
+          ],
+          "end_hp": [
+            0,
+            0
+          ],
+          "tail_maps": [
+            "24953:0x00:Pallet Town",
+            "24957:0x25:Player's House 1F",
+            "24961:0x00:Pallet Town",
+            "24965:0x25:Player's House 1F",
+            "24969:0x00:Pallet Town",
+            "24973:0x25:Player's House 1F",
+            "24977:0x00:Pallet Town",
+            "24981:0x25:Player's House 1F",
+            "24985:0x00:Pallet Town",
+            "24989:0x25:Player's House 1F",
+            "24993:0x00:Pallet Town",
+            "24997:0x25:Player's House 1F"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 193,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 190.59,
+          "blackouts": 0,
+          "maps_visited": 3,
+          "milestones": {},
+          "end_map": "Player's House 1F",
+          "end_pos": [
+            2,
+            7
+          ],
+          "end_hp": [
+            0,
+            0
+          ],
+          "tail_maps": [
+            "24953:0x00:Pallet Town",
+            "24957:0x25:Player's House 1F",
+            "24961:0x00:Pallet Town",
+            "24965:0x25:Player's House 1F",
+            "24969:0x00:Pallet Town",
+            "24973:0x25:Player's House 1F",
+            "24977:0x00:Pallet Town",
+            "24981:0x25:Player's House 1F",
+            "24985:0x00:Pallet Town",
+            "24989:0x25:Player's House 1F",
+            "24993:0x00:Pallet Town",
+            "24997:0x25:Player's House 1F"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 195,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 192.38,
+          "blackouts": 0,
+          "maps_visited": 3,
+          "milestones": {},
+          "end_map": "Player's House 1F",
+          "end_pos": [
+            2,
+            7
+          ],
+          "end_hp": [
+            0,
+            0
+          ],
+          "tail_maps": [
+            "24953:0x00:Pallet Town",
+            "24957:0x25:Player's House 1F",
+            "24961:0x00:Pallet Town",
+            "24965:0x25:Player's House 1F",
+            "24969:0x00:Pallet Town",
+            "24973:0x25:Player's House 1F",
+            "24977:0x00:Pallet Town",
+            "24981:0x25:Player's House 1F",
+            "24985:0x00:Pallet Town",
+            "24989:0x25:Player's House 1F",
+            "24993:0x00:Pallet Town",
+            "24997:0x25:Player's House 1F"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 356,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 194.84,
+          "blackouts": 0,
+          "maps_visited": 3,
+          "milestones": {},
+          "end_map": "Player's House 1F",
+          "end_pos": [
+            2,
+            7
+          ],
+          "end_hp": [
+            0,
+            0
+          ],
+          "tail_maps": [
+            "24953:0x00:Pallet Town",
+            "24957:0x25:Player's House 1F",
+            "24961:0x00:Pallet Town",
+            "24965:0x25:Player's House 1F",
+            "24969:0x00:Pallet Town",
+            "24973:0x25:Player's House 1F",
+            "24977:0x00:Pallet Town",
+            "24981:0x25:Player's House 1F",
+            "24985:0x00:Pallet Town",
+            "24989:0x25:Player's House 1F",
+            "24993:0x00:Pallet Town",
+            "24997:0x25:Player's House 1F"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 359,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 189.64,
+          "blackouts": 0,
+          "maps_visited": 3,
+          "milestones": {},
+          "end_map": "Player's House 1F",
+          "end_pos": [
+            2,
+            7
+          ],
+          "end_hp": [
+            0,
+            0
+          ],
+          "tail_maps": [
+            "24953:0x00:Pallet Town",
+            "24957:0x25:Player's House 1F",
+            "24961:0x00:Pallet Town",
+            "24965:0x25:Player's House 1F",
+            "24969:0x00:Pallet Town",
+            "24973:0x25:Player's House 1F",
+            "24977:0x00:Pallet Town",
+            "24981:0x25:Player's House 1F",
+            "24985:0x00:Pallet Town",
+            "24989:0x25:Player's House 1F",
+            "24993:0x00:Pallet Town",
+            "24997:0x25:Player's House 1F"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 387,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 191.17,
+          "blackouts": 0,
+          "maps_visited": 3,
+          "milestones": {},
+          "end_map": "Player's House 1F",
+          "end_pos": [
+            2,
+            7
+          ],
+          "end_hp": [
+            0,
+            0
+          ],
+          "tail_maps": [
+            "24953:0x00:Pallet Town",
+            "24957:0x25:Player's House 1F",
+            "24961:0x00:Pallet Town",
+            "24965:0x25:Player's House 1F",
+            "24969:0x00:Pallet Town",
+            "24973:0x25:Player's House 1F",
+            "24977:0x00:Pallet Town",
+            "24981:0x25:Player's House 1F",
+            "24985:0x00:Pallet Town",
+            "24989:0x25:Player's House 1F",
+            "24993:0x00:Pallet Town",
+            "24997:0x25:Player's House 1F"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 406,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 191.39,
+          "blackouts": 0,
+          "maps_visited": 3,
+          "milestones": {},
+          "end_map": "Player's House 1F",
+          "end_pos": [
+            2,
+            7
+          ],
+          "end_hp": [
+            0,
+            0
+          ],
+          "tail_maps": [
+            "24953:0x00:Pallet Town",
+            "24957:0x25:Player's House 1F",
+            "24961:0x00:Pallet Town",
+            "24965:0x25:Player's House 1F",
+            "24969:0x00:Pallet Town",
+            "24973:0x25:Player's House 1F",
+            "24977:0x00:Pallet Town",
+            "24981:0x25:Player's House 1F",
+            "24985:0x00:Pallet Town",
+            "24989:0x25:Player's House 1F",
+            "24993:0x00:Pallet Town",
+            "24997:0x25:Player's House 1F"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 412,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 189.84,
+          "blackouts": 0,
+          "maps_visited": 3,
+          "milestones": {},
+          "end_map": "Player's House 1F",
+          "end_pos": [
+            2,
+            7
+          ],
+          "end_hp": [
+            0,
+            0
+          ],
+          "tail_maps": [
+            "24953:0x00:Pallet Town",
+            "24957:0x25:Player's House 1F",
+            "24961:0x00:Pallet Town",
+            "24965:0x25:Player's House 1F",
+            "24969:0x00:Pallet Town",
+            "24973:0x25:Player's House 1F",
+            "24977:0x00:Pallet Town",
+            "24981:0x25:Player's House 1F",
+            "24985:0x00:Pallet Town",
+            "24989:0x25:Player's House 1F",
+            "24993:0x00:Pallet Town",
+            "24997:0x25:Player's House 1F"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 11,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 189.56,
+          "blackouts": 0,
+          "maps_visited": 3,
+          "milestones": {},
+          "end_map": "Player's House 1F",
+          "end_pos": [
+            2,
+            7
+          ],
+          "end_hp": [
+            0,
+            0
+          ],
+          "tail_maps": [
+            "24953:0x00:Pallet Town",
+            "24957:0x25:Player's House 1F",
+            "24961:0x00:Pallet Town",
+            "24965:0x25:Player's House 1F",
+            "24969:0x00:Pallet Town",
+            "24973:0x25:Player's House 1F",
+            "24977:0x00:Pallet Town",
+            "24981:0x25:Player's House 1F",
+            "24985:0x00:Pallet Town",
+            "24989:0x25:Player's House 1F",
+            "24993:0x00:Pallet Town",
+            "24997:0x25:Player's House 1F"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 35,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 189.57,
+          "blackouts": 0,
+          "maps_visited": 3,
+          "milestones": {},
+          "end_map": "Player's House 1F",
+          "end_pos": [
+            2,
+            7
+          ],
+          "end_hp": [
+            0,
+            0
+          ],
+          "tail_maps": [
+            "24953:0x00:Pallet Town",
+            "24957:0x25:Player's House 1F",
+            "24961:0x00:Pallet Town",
+            "24965:0x25:Player's House 1F",
+            "24969:0x00:Pallet Town",
+            "24973:0x25:Player's House 1F",
+            "24977:0x00:Pallet Town",
+            "24981:0x25:Player's House 1F",
+            "24985:0x00:Pallet Town",
+            "24989:0x25:Player's House 1F",
+            "24993:0x00:Pallet Town",
+            "24997:0x25:Player's House 1F"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 172,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 194.21,
+          "blackouts": 0,
+          "maps_visited": 3,
+          "milestones": {},
+          "end_map": "Player's House 1F",
+          "end_pos": [
+            2,
+            7
+          ],
+          "end_hp": [
+            0,
+            0
+          ],
+          "tail_maps": [
+            "24953:0x00:Pallet Town",
+            "24957:0x25:Player's House 1F",
+            "24961:0x00:Pallet Town",
+            "24965:0x25:Player's House 1F",
+            "24969:0x00:Pallet Town",
+            "24973:0x25:Player's House 1F",
+            "24977:0x00:Pallet Town",
+            "24981:0x25:Player's House 1F",
+            "24985:0x00:Pallet Town",
+            "24989:0x25:Player's House 1F",
+            "24993:0x00:Pallet Town",
+            "24997:0x25:Player's House 1F"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 193,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 190.49,
+          "blackouts": 0,
+          "maps_visited": 3,
+          "milestones": {},
+          "end_map": "Player's House 1F",
+          "end_pos": [
+            2,
+            7
+          ],
+          "end_hp": [
+            0,
+            0
+          ],
+          "tail_maps": [
+            "24953:0x00:Pallet Town",
+            "24957:0x25:Player's House 1F",
+            "24961:0x00:Pallet Town",
+            "24965:0x25:Player's House 1F",
+            "24969:0x00:Pallet Town",
+            "24973:0x25:Player's House 1F",
+            "24977:0x00:Pallet Town",
+            "24981:0x25:Player's House 1F",
+            "24985:0x00:Pallet Town",
+            "24989:0x25:Player's House 1F",
+            "24993:0x00:Pallet Town",
+            "24997:0x25:Player's House 1F"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 195,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 191.49,
+          "blackouts": 0,
+          "maps_visited": 3,
+          "milestones": {},
+          "end_map": "Player's House 1F",
+          "end_pos": [
+            2,
+            7
+          ],
+          "end_hp": [
+            0,
+            0
+          ],
+          "tail_maps": [
+            "24953:0x00:Pallet Town",
+            "24957:0x25:Player's House 1F",
+            "24961:0x00:Pallet Town",
+            "24965:0x25:Player's House 1F",
+            "24969:0x00:Pallet Town",
+            "24973:0x25:Player's House 1F",
+            "24977:0x00:Pallet Town",
+            "24981:0x25:Player's House 1F",
+            "24985:0x00:Pallet Town",
+            "24989:0x25:Player's House 1F",
+            "24993:0x00:Pallet Town",
+            "24997:0x25:Player's House 1F"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 356,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 186.58,
+          "blackouts": 0,
+          "maps_visited": 3,
+          "milestones": {},
+          "end_map": "Player's House 1F",
+          "end_pos": [
+            2,
+            7
+          ],
+          "end_hp": [
+            0,
+            0
+          ],
+          "tail_maps": [
+            "24953:0x00:Pallet Town",
+            "24957:0x25:Player's House 1F",
+            "24961:0x00:Pallet Town",
+            "24965:0x25:Player's House 1F",
+            "24969:0x00:Pallet Town",
+            "24973:0x25:Player's House 1F",
+            "24977:0x00:Pallet Town",
+            "24981:0x25:Player's House 1F",
+            "24985:0x00:Pallet Town",
+            "24989:0x25:Player's House 1F",
+            "24993:0x00:Pallet Town",
+            "24997:0x25:Player's House 1F"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 359,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 192.79,
+          "blackouts": 0,
+          "maps_visited": 3,
+          "milestones": {},
+          "end_map": "Player's House 1F",
+          "end_pos": [
+            2,
+            7
+          ],
+          "end_hp": [
+            0,
+            0
+          ],
+          "tail_maps": [
+            "24953:0x00:Pallet Town",
+            "24957:0x25:Player's House 1F",
+            "24961:0x00:Pallet Town",
+            "24965:0x25:Player's House 1F",
+            "24969:0x00:Pallet Town",
+            "24973:0x25:Player's House 1F",
+            "24977:0x00:Pallet Town",
+            "24981:0x25:Player's House 1F",
+            "24985:0x00:Pallet Town",
+            "24989:0x25:Player's House 1F",
+            "24993:0x00:Pallet Town",
+            "24997:0x25:Player's House 1F"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 387,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 192.76,
+          "blackouts": 0,
+          "maps_visited": 3,
+          "milestones": {},
+          "end_map": "Player's House 1F",
+          "end_pos": [
+            2,
+            7
+          ],
+          "end_hp": [
+            0,
+            0
+          ],
+          "tail_maps": [
+            "24953:0x00:Pallet Town",
+            "24957:0x25:Player's House 1F",
+            "24961:0x00:Pallet Town",
+            "24965:0x25:Player's House 1F",
+            "24969:0x00:Pallet Town",
+            "24973:0x25:Player's House 1F",
+            "24977:0x00:Pallet Town",
+            "24981:0x25:Player's House 1F",
+            "24985:0x00:Pallet Town",
+            "24989:0x25:Player's House 1F",
+            "24993:0x00:Pallet Town",
+            "24997:0x25:Player's House 1F"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 406,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 192.85,
+          "blackouts": 0,
+          "maps_visited": 3,
+          "milestones": {},
+          "end_map": "Player's House 1F",
+          "end_pos": [
+            2,
+            7
+          ],
+          "end_hp": [
+            0,
+            0
+          ],
+          "tail_maps": [
+            "24953:0x00:Pallet Town",
+            "24957:0x25:Player's House 1F",
+            "24961:0x00:Pallet Town",
+            "24965:0x25:Player's House 1F",
+            "24969:0x00:Pallet Town",
+            "24973:0x25:Player's House 1F",
+            "24977:0x00:Pallet Town",
+            "24981:0x25:Player's House 1F",
+            "24985:0x00:Pallet Town",
+            "24989:0x25:Player's House 1F",
+            "24993:0x00:Pallet Town",
+            "24997:0x25:Player's House 1F"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 412,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 191.45,
+          "blackouts": 0,
+          "maps_visited": 3,
+          "milestones": {},
+          "end_map": "Player's House 1F",
+          "end_pos": [
+            2,
+            7
+          ],
+          "end_hp": [
+            0,
+            0
+          ],
+          "tail_maps": [
+            "24953:0x00:Pallet Town",
+            "24957:0x25:Player's House 1F",
+            "24961:0x00:Pallet Town",
+            "24965:0x25:Player's House 1F",
+            "24969:0x00:Pallet Town",
+            "24973:0x25:Player's House 1F",
+            "24977:0x00:Pallet Town",
+            "24981:0x25:Player's House 1F",
+            "24985:0x00:Pallet Town",
+            "24989:0x25:Player's House 1F",
+            "24993:0x00:Pallet Town",
+            "24997:0x25:Player's House 1F"
+          ],
+          "button_sha256": null,
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "wave_no_crossmap_coarse",
+      "label": "WaveBrain (no cross-map coarse mask)",
+      "params": 17,
+      "weight_bytes_fp16": 34,
+      "persistent_state_bytes": 4440,
+      "total_bytes": 4474,
+      "summary": {
+        "wins": 19,
+        "total": 20,
+        "win_rate": 0.95,
+        "wilson_95_ci": [
+          0.7639,
+          0.9911
+        ],
+        "win_steps_mean": 14062.4,
+        "win_steps_median": 14294,
+        "win_steps_min": 10403,
+        "win_steps_max": 19651,
+        "mean_blackouts": 1.3
+      },
+      "milestones_reached": {
+        "starter": 20,
+        "parcel": 20,
+        "dex": 20,
+        "forest": 20,
+        "pewter": 19,
+        "gym": 19,
+        "badge": 19
+      },
+      "trials": [
+        {
+          "rom": "blue",
+          "delay": 11,
+          "fp16": true,
+          "won": true,
+          "steps": 14470,
+          "wall_s": 118.94,
+          "blackouts": 2,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 240,
+            "parcel": 1701,
+            "dex": 4151,
+            "forest": 5608,
+            "pewter": 11189,
+            "gym": 11318,
+            "badge": 14470
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            34,
+            44
+          ],
+          "tail_maps": [
+            "12108:0x32:Viridian Forest South Gate",
+            "12158:0x0D:Route 2",
+            "12265:0x01:Viridian City",
+            "12544:0x2C:Viridian Nickname House",
+            "12601:0x01:Viridian City",
+            "12878:0x0D:Route 2",
+            "13095:0x32:Viridian Forest South Gate",
+            "13126:0x33:Viridian Forest",
+            "13688:0x2F:Viridian Forest North Gate",
+            "13699:0x0D:Route 2",
+            "13773:0x02:Pewter City",
+            "13817:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 35,
+          "fp16": true,
+          "won": true,
+          "steps": 14752,
+          "wall_s": 124.48,
+          "blackouts": 1,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 241,
+            "parcel": 1237,
+            "dex": 3114,
+            "forest": 4683,
+            "pewter": 10012,
+            "gym": 10141,
+            "badge": 14752
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            39,
+            44
+          ],
+          "tail_maps": [
+            "12714:0x01:Viridian City",
+            "12967:0x29:Viridian Pokecenter",
+            "13056:0x01:Viridian City",
+            "13301:0x2A:Viridian Mart",
+            "13350:0x01:Viridian City",
+            "13628:0x0D:Route 2",
+            "13883:0x32:Viridian Forest South Gate",
+            "13916:0x33:Viridian Forest",
+            "14170:0x2F:Viridian Forest North Gate",
+            "14181:0x0D:Route 2",
+            "14258:0x02:Pewter City",
+            "14302:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 172,
+          "fp16": true,
+          "won": true,
+          "steps": 14294,
+          "wall_s": 119.37,
+          "blackouts": 0,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 240,
+            "parcel": 1476,
+            "dex": 3238,
+            "forest": 4571,
+            "pewter": 13475,
+            "gym": 13604,
+            "badge": 14294
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            31,
+            44
+          ],
+          "tail_maps": [
+            "12004:0x00:Pallet Town",
+            "12077:0x0C:Route 1",
+            "12565:0x01:Viridian City",
+            "12836:0x0D:Route 2",
+            "12884:0x32:Viridian Forest South Gate",
+            "12915:0x33:Viridian Forest",
+            "13348:0x2F:Viridian Forest North Gate",
+            "13398:0x0D:Route 2",
+            "13475:0x02:Pewter City",
+            "13513:0x34:Pewter Museum 1F",
+            "13570:0x02:Pewter City",
+            "13604:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 193,
+          "fp16": true,
+          "won": true,
+          "steps": 13147,
+          "wall_s": 105.65,
+          "blackouts": 1,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 232,
+            "parcel": 1332,
+            "dex": 3377,
+            "forest": 4877,
+            "pewter": 10175,
+            "gym": 10304,
+            "badge": 13147
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            37,
+            42
+          ],
+          "tail_maps": [
+            "11403:0x32:Viridian Forest South Gate",
+            "11447:0x0D:Route 2",
+            "11497:0x01:Viridian City",
+            "11776:0x2C:Viridian Nickname House",
+            "11835:0x01:Viridian City",
+            "12109:0x0D:Route 2",
+            "12322:0x32:Viridian Forest South Gate",
+            "12355:0x33:Viridian Forest",
+            "12605:0x2F:Viridian Forest North Gate",
+            "12616:0x0D:Route 2",
+            "12637:0x02:Pewter City",
+            "12681:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 195,
+          "fp16": true,
+          "won": true,
+          "steps": 10929,
+          "wall_s": 83.74,
+          "blackouts": 0,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 232,
+            "parcel": 1286,
+            "dex": 3621,
+            "forest": 5074,
+            "pewter": 10159,
+            "gym": 10288,
+            "badge": 10929
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            15,
+            41
+          ],
+          "tail_maps": [
+            "8680:0x00:Pallet Town",
+            "8758:0x0C:Route 1",
+            "9113:0x01:Viridian City",
+            "9381:0x0D:Route 2",
+            "9430:0x32:Viridian Forest South Gate",
+            "9463:0x33:Viridian Forest",
+            "10088:0x2F:Viridian Forest North Gate",
+            "10138:0x0D:Route 2",
+            "10159:0x02:Pewter City",
+            "10197:0x34:Pewter Museum 1F",
+            "10254:0x02:Pewter City",
+            "10288:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 356,
+          "fp16": true,
+          "won": true,
+          "steps": 10763,
+          "wall_s": 82.77,
+          "blackouts": 1,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 241,
+            "parcel": 1630,
+            "dex": 3750,
+            "forest": 5079,
+            "pewter": 10000,
+            "gym": 10129,
+            "badge": 10763
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            17,
+            42
+          ],
+          "tail_maps": [
+            "8359:0x00:Pallet Town",
+            "8432:0x0C:Route 1",
+            "8862:0x01:Viridian City",
+            "9130:0x0D:Route 2",
+            "9179:0x32:Viridian Forest South Gate",
+            "9212:0x33:Viridian Forest",
+            "9876:0x2F:Viridian Forest North Gate",
+            "9926:0x0D:Route 2",
+            "10000:0x02:Pewter City",
+            "10038:0x34:Pewter Museum 1F",
+            "10095:0x02:Pewter City",
+            "10129:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 359,
+          "fp16": true,
+          "won": true,
+          "steps": 15161,
+          "wall_s": 119.98,
+          "blackouts": 2,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 340,
+            "parcel": 1249,
+            "dex": 3080,
+            "forest": 4527,
+            "pewter": 9586,
+            "gym": 9715,
+            "badge": 15161
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            7,
+            44
+          ],
+          "tail_maps": [
+            "12834:0x00:Pallet Town",
+            "12920:0x0C:Route 1",
+            "13344:0x01:Viridian City",
+            "13598:0x29:Viridian Pokecenter",
+            "13689:0x01:Viridian City",
+            "13969:0x0D:Route 2",
+            "14291:0x32:Viridian Forest South Gate",
+            "14324:0x33:Viridian Forest",
+            "14523:0x2F:Viridian Forest North Gate",
+            "14534:0x0D:Route 2",
+            "14661:0x02:Pewter City",
+            "14705:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 387,
+          "fp16": true,
+          "won": true,
+          "steps": 10528,
+          "wall_s": 80.89,
+          "blackouts": 2,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 340,
+            "parcel": 1156,
+            "dex": 3144,
+            "forest": 4677,
+            "pewter": 7138,
+            "gym": 7267,
+            "badge": 10528
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            19,
+            40
+          ],
+          "tail_maps": [
+            "8697:0x32:Viridian Forest South Gate",
+            "8749:0x0D:Route 2",
+            "8799:0x01:Viridian City",
+            "9078:0x2C:Viridian Nickname House",
+            "9137:0x01:Viridian City",
+            "9411:0x0D:Route 2",
+            "9685:0x32:Viridian Forest South Gate",
+            "9718:0x33:Viridian Forest",
+            "10024:0x2F:Viridian Forest North Gate",
+            "10035:0x0D:Route 2",
+            "10056:0x02:Pewter City",
+            "10100:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 406,
+          "fp16": true,
+          "won": true,
+          "steps": 15831,
+          "wall_s": 128.03,
+          "blackouts": 2,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 231,
+            "parcel": 1324,
+            "dex": 3348,
+            "forest": 5002,
+            "pewter": 9407,
+            "gym": 9536,
+            "badge": 15831
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            16,
+            43
+          ],
+          "tail_maps": [
+            "13944:0x2F:Viridian Forest North Gate",
+            "13955:0x0D:Route 2",
+            "13976:0x02:Pewter City",
+            "14020:0x36:Pewter Gym",
+            "14336:0x01:Viridian City",
+            "14610:0x0D:Route 2",
+            "14787:0x32:Viridian Forest South Gate",
+            "14818:0x33:Viridian Forest",
+            "15269:0x2F:Viridian Forest North Gate",
+            "15280:0x0D:Route 2",
+            "15301:0x02:Pewter City",
+            "15345:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 412,
+          "fp16": true,
+          "won": true,
+          "steps": 14101,
+          "wall_s": 118.41,
+          "blackouts": 2,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 240,
+            "parcel": 1558,
+            "dex": 3169,
+            "forest": 4585,
+            "pewter": 9486,
+            "gym": 9615,
+            "badge": 14101
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            17,
+            41
+          ],
+          "tail_maps": [
+            "12168:0x01:Viridian City",
+            "12423:0x29:Viridian Pokecenter",
+            "12513:0x01:Viridian City",
+            "12758:0x2A:Viridian Mart",
+            "12804:0x01:Viridian City",
+            "13082:0x0D:Route 2",
+            "13355:0x32:Viridian Forest South Gate",
+            "13388:0x33:Viridian Forest",
+            "13587:0x2F:Viridian Forest North Gate",
+            "13598:0x0D:Route 2",
+            "13619:0x02:Pewter City",
+            "13663:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 11,
+          "fp16": true,
+          "won": true,
+          "steps": 14569,
+          "wall_s": 188.68,
+          "blackouts": 1,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 238,
+            "parcel": 1250,
+            "dex": 3026,
+            "forest": 4700,
+            "pewter": 9629,
+            "gym": 9758,
+            "badge": 14569
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            24,
+            42
+          ],
+          "tail_maps": [
+            "12518:0x01:Viridian City",
+            "12771:0x29:Viridian Pokecenter",
+            "12859:0x01:Viridian City",
+            "13104:0x2A:Viridian Mart",
+            "13150:0x01:Viridian City",
+            "13428:0x0D:Route 2",
+            "13641:0x32:Viridian Forest South Gate",
+            "13674:0x33:Viridian Forest",
+            "13983:0x2F:Viridian Forest North Gate",
+            "13994:0x0D:Route 2",
+            "14067:0x02:Pewter City",
+            "14111:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 35,
+          "fp16": true,
+          "won": true,
+          "steps": 14230,
+          "wall_s": 181.2,
+          "blackouts": 0,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 238,
+            "parcel": 1192,
+            "dex": 2929,
+            "forest": 4651,
+            "pewter": 13419,
+            "gym": 13548,
+            "badge": 14230
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            2,
+            43
+          ],
+          "tail_maps": [
+            "12180:0x00:Pallet Town",
+            "12259:0x0C:Route 1",
+            "12565:0x01:Viridian City",
+            "12836:0x0D:Route 2",
+            "12885:0x32:Viridian Forest South Gate",
+            "12918:0x33:Viridian Forest",
+            "13295:0x2F:Viridian Forest North Gate",
+            "13345:0x0D:Route 2",
+            "13419:0x02:Pewter City",
+            "13457:0x34:Pewter Museum 1F",
+            "13514:0x02:Pewter City",
+            "13548:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 172,
+          "fp16": true,
+          "won": true,
+          "steps": 10403,
+          "wall_s": 129.92,
+          "blackouts": 0,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 230,
+            "parcel": 1208,
+            "dex": 3345,
+            "forest": 5067,
+            "pewter": 9541,
+            "gym": 9670,
+            "badge": 10403
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            26,
+            41
+          ],
+          "tail_maps": [
+            "8027:0x00:Pallet Town",
+            "8100:0x0C:Route 1",
+            "8404:0x01:Viridian City",
+            "8672:0x0D:Route 2",
+            "8721:0x32:Viridian Forest South Gate",
+            "8752:0x33:Viridian Forest",
+            "9470:0x2F:Viridian Forest North Gate",
+            "9520:0x0D:Route 2",
+            "9541:0x02:Pewter City",
+            "9579:0x34:Pewter Museum 1F",
+            "9636:0x02:Pewter City",
+            "9670:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 193,
+          "fp16": true,
+          "won": false,
+          "steps": 25000,
+          "wall_s": 284.8,
+          "blackouts": 0,
+          "maps_visited": 15,
+          "milestones": {
+            "starter": 238,
+            "parcel": 1271,
+            "dex": 2956,
+            "forest": 4339
+          },
+          "end_map": "Viridian Forest",
+          "end_pos": [
+            11,
+            11
+          ],
+          "end_hp": [
+            40,
+            40
+          ],
+          "tail_maps": [
+            "22907:0x01:Viridian City",
+            "23177:0x2A:Viridian Mart",
+            "23206:0x01:Viridian City",
+            "23476:0x2A:Viridian Mart",
+            "23504:0x01:Viridian City",
+            "23774:0x2A:Viridian Mart",
+            "23802:0x01:Viridian City",
+            "24116:0x2C:Viridian Nickname House",
+            "24157:0x01:Viridian City",
+            "24412:0x0D:Route 2",
+            "24514:0x32:Viridian Forest South Gate",
+            "24558:0x33:Viridian Forest"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 195,
+          "fp16": true,
+          "won": true,
+          "steps": 15339,
+          "wall_s": 191.23,
+          "blackouts": 2,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 338,
+            "parcel": 1688,
+            "dex": 4215,
+            "forest": 5597,
+            "pewter": 14573,
+            "gym": 14702,
+            "badge": 15339
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            18,
+            40
+          ],
+          "tail_maps": [
+            "13278:0x00:Pallet Town",
+            "13349:0x0C:Route 1",
+            "13771:0x01:Viridian City",
+            "14041:0x0D:Route 2",
+            "14090:0x32:Viridian Forest South Gate",
+            "14123:0x33:Viridian Forest",
+            "14449:0x2F:Viridian Forest North Gate",
+            "14499:0x0D:Route 2",
+            "14573:0x02:Pewter City",
+            "14611:0x34:Pewter Museum 1F",
+            "14668:0x02:Pewter City",
+            "14702:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 356,
+          "fp16": true,
+          "won": true,
+          "steps": 16165,
+          "wall_s": 201.63,
+          "blackouts": 1,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 230,
+            "parcel": 1013,
+            "dex": 2871,
+            "forest": 4185,
+            "pewter": 13147,
+            "gym": 13276,
+            "badge": 16165
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            10,
+            43
+          ],
+          "tail_maps": [
+            "14332:0x01:Viridian City",
+            "14402:0x0D:Route 2",
+            "14616:0x32:Viridian Forest South Gate",
+            "14642:0x0D:Route 2",
+            "14692:0x01:Viridian City",
+            "14986:0x0D:Route 2",
+            "15199:0x32:Viridian Forest South Gate",
+            "15232:0x33:Viridian Forest",
+            "15603:0x2F:Viridian Forest North Gate",
+            "15614:0x0D:Route 2",
+            "15688:0x02:Pewter City",
+            "15732:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 359,
+          "fp16": true,
+          "won": true,
+          "steps": 13447,
+          "wall_s": 170.47,
+          "blackouts": 1,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 229,
+            "parcel": 1153,
+            "dex": 3372,
+            "forest": 4811,
+            "pewter": 9867,
+            "gym": 9996,
+            "badge": 13447
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            19,
+            44
+          ],
+          "tail_maps": [
+            "11701:0x32:Viridian Forest South Gate",
+            "11749:0x0D:Route 2",
+            "11852:0x01:Viridian City",
+            "12136:0x2C:Viridian Nickname House",
+            "12192:0x01:Viridian City",
+            "12466:0x0D:Route 2",
+            "12683:0x32:Viridian Forest South Gate",
+            "12716:0x33:Viridian Forest",
+            "12910:0x2F:Viridian Forest North Gate",
+            "12921:0x0D:Route 2",
+            "12941:0x02:Pewter City",
+            "12985:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 387,
+          "fp16": true,
+          "won": true,
+          "steps": 12245,
+          "wall_s": 157.85,
+          "blackouts": 1,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 229,
+            "parcel": 1129,
+            "dex": 2992,
+            "forest": 4546,
+            "pewter": 9356,
+            "gym": 9485,
+            "badge": 12245
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            37,
+            40
+          ],
+          "tail_maps": [
+            "10441:0x32:Viridian Forest South Gate",
+            "10489:0x0D:Route 2",
+            "10539:0x01:Viridian City",
+            "10818:0x2C:Viridian Nickname House",
+            "10884:0x01:Viridian City",
+            "11158:0x0D:Route 2",
+            "11318:0x32:Viridian Forest South Gate",
+            "11351:0x33:Viridian Forest",
+            "11655:0x2F:Viridian Forest North Gate",
+            "11666:0x0D:Route 2",
+            "11740:0x02:Pewter City",
+            "11784:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 406,
+          "fp16": true,
+          "won": true,
+          "steps": 17161,
+          "wall_s": 165.04,
+          "blackouts": 2,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 238,
+            "parcel": 1204,
+            "dex": 3043,
+            "forest": 4775,
+            "pewter": 9150,
+            "gym": 9279,
+            "badge": 17161
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            11,
+            43
+          ],
+          "tail_maps": [
+            "15353:0x00:Pallet Town",
+            "15432:0x27:Rival's House",
+            "15462:0x00:Pallet Town",
+            "15535:0x0C:Route 1",
+            "15838:0x01:Viridian City",
+            "15908:0x0D:Route 2",
+            "16122:0x32:Viridian Forest South Gate",
+            "16155:0x33:Viridian Forest",
+            "16497:0x2F:Viridian Forest North Gate",
+            "16508:0x0D:Route 2",
+            "16637:0x02:Pewter City",
+            "16681:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 412,
+          "fp16": true,
+          "won": true,
+          "steps": 19651,
+          "wall_s": 161.66,
+          "blackouts": 5,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 338,
+            "parcel": 1245,
+            "dex": 4354,
+            "forest": 5902,
+            "pewter": 10498,
+            "gym": 10627,
+            "badge": 19651
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            32,
+            44
+          ],
+          "tail_maps": [
+            "17247:0x02:Pewter City",
+            "17291:0x36:Pewter Gym",
+            "17620:0x00:Pallet Town",
+            "17706:0x0C:Route 1",
+            "18150:0x01:Viridian City",
+            "18420:0x0D:Route 2",
+            "18739:0x32:Viridian Forest South Gate",
+            "18772:0x33:Viridian Forest",
+            "19073:0x2F:Viridian Forest North Gate",
+            "19084:0x0D:Route 2",
+            "19242:0x02:Pewter City",
+            "19286:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "wave_default_4_58kb",
+      "label": "WaveBrain (default, 4.58 KB < 8 KB 1989 GB WRAM)",
+      "params": 17,
+      "weight_bytes_fp16": 34,
+      "persistent_state_bytes": 4688,
+      "total_bytes": 4722,
+      "summary": {
+        "wins": 20,
+        "total": 20,
+        "win_rate": 1.0,
+        "wilson_95_ci": [
+          0.8389,
+          1.0
+        ],
+        "win_steps_mean": 12077.0,
+        "win_steps_median": 11615.5,
+        "win_steps_min": 9537,
+        "win_steps_max": 17453,
+        "mean_blackouts": 1.65
+      },
+      "milestones_reached": {
+        "starter": 20,
+        "parcel": 20,
+        "dex": 20,
+        "forest": 20,
+        "pewter": 20,
+        "gym": 20,
+        "badge": 20
+      },
+      "trials": [
+        {
+          "rom": "blue",
+          "delay": 11,
+          "fp16": true,
+          "won": true,
+          "steps": 9537,
+          "wall_s": 112.02,
+          "blackouts": 0,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 240,
+            "parcel": 967,
+            "dex": 2908,
+            "forest": 3967,
+            "pewter": 8636,
+            "gym": 8783,
+            "badge": 9537
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            10,
+            39
+          ],
+          "tail_maps": [
+            "7038:0x00:Pallet Town",
+            "7083:0x0C:Route 1",
+            "7427:0x01:Viridian City",
+            "7667:0x0D:Route 2",
+            "7771:0x32:Viridian Forest South Gate",
+            "7782:0x33:Viridian Forest",
+            "8565:0x2F:Viridian Forest North Gate",
+            "8615:0x0D:Route 2",
+            "8636:0x02:Pewter City",
+            "8674:0x34:Pewter Museum 1F",
+            "8731:0x02:Pewter City",
+            "8783:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 35,
+          "fp16": true,
+          "won": true,
+          "steps": 12026,
+          "wall_s": 140.01,
+          "blackouts": 2,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 241,
+            "parcel": 1414,
+            "dex": 3295,
+            "forest": 4550,
+            "pewter": 8802,
+            "gym": 8949,
+            "badge": 12026
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            20,
+            42
+          ],
+          "tail_maps": [
+            "10111:0x32:Viridian Forest South Gate",
+            "10151:0x0D:Route 2",
+            "10194:0x01:Viridian City",
+            "10416:0x2C:Viridian Nickname House",
+            "10473:0x01:Viridian City",
+            "10707:0x0D:Route 2",
+            "10860:0x32:Viridian Forest South Gate",
+            "10871:0x33:Viridian Forest",
+            "11417:0x2F:Viridian Forest North Gate",
+            "11428:0x0D:Route 2",
+            "11502:0x02:Pewter City",
+            "11546:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 172,
+          "fp16": true,
+          "won": true,
+          "steps": 11191,
+          "wall_s": 119.59,
+          "blackouts": 1,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 240,
+            "parcel": 1182,
+            "dex": 4554,
+            "forest": 5749,
+            "pewter": 10412,
+            "gym": 10559,
+            "badge": 11191
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            24,
+            44
+          ],
+          "tail_maps": [
+            "8808:0x00:Pallet Town",
+            "8872:0x0C:Route 1",
+            "9216:0x01:Viridian City",
+            "9456:0x0D:Route 2",
+            "9497:0x32:Viridian Forest South Gate",
+            "9508:0x33:Viridian Forest",
+            "10288:0x2F:Viridian Forest North Gate",
+            "10338:0x0D:Route 2",
+            "10412:0x02:Pewter City",
+            "10450:0x34:Pewter Museum 1F",
+            "10507:0x02:Pewter City",
+            "10559:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 193,
+          "fp16": true,
+          "won": true,
+          "steps": 13749,
+          "wall_s": 153.17,
+          "blackouts": 2,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 232,
+            "parcel": 1727,
+            "dex": 3820,
+            "forest": 4869,
+            "pewter": 9567,
+            "gym": 9714,
+            "badge": 13749
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            38,
+            44
+          ],
+          "tail_maps": [
+            "11535:0x01:Viridian City",
+            "11722:0x0C:Route 1",
+            "11866:0x00:Pallet Town",
+            "11919:0x0C:Route 1",
+            "12569:0x01:Viridian City",
+            "12684:0x0D:Route 2",
+            "12783:0x32:Viridian Forest South Gate",
+            "12794:0x33:Viridian Forest",
+            "13201:0x2F:Viridian Forest North Gate",
+            "13212:0x0D:Route 2",
+            "13289:0x02:Pewter City",
+            "13333:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 195,
+          "fp16": true,
+          "won": true,
+          "steps": 14931,
+          "wall_s": 174.19,
+          "blackouts": 3,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 232,
+            "parcel": 1370,
+            "dex": 3202,
+            "forest": 4062,
+            "pewter": 8213,
+            "gym": 8360,
+            "badge": 14931
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            34,
+            44
+          ],
+          "tail_maps": [
+            "13008:0x00:Pallet Town",
+            "13025:0x28:Oak's Lab",
+            "13109:0x00:Pallet Town",
+            "13154:0x0C:Route 1",
+            "13608:0x01:Viridian City",
+            "13723:0x0D:Route 2",
+            "13872:0x32:Viridian Forest South Gate",
+            "13883:0x33:Viridian Forest",
+            "14300:0x2F:Viridian Forest North Gate",
+            "14311:0x0D:Route 2",
+            "14473:0x02:Pewter City",
+            "14517:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 356,
+          "fp16": true,
+          "won": true,
+          "steps": 11805,
+          "wall_s": 132.64,
+          "blackouts": 2,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 241,
+            "parcel": 1266,
+            "dex": 3106,
+            "forest": 4086,
+            "pewter": 9906,
+            "gym": 10053,
+            "badge": 11805
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            39,
+            46
+          ],
+          "tail_maps": [
+            "9906:0x02:Pewter City",
+            "9944:0x34:Pewter Museum 1F",
+            "10001:0x02:Pewter City",
+            "10053:0x36:Pewter Gym",
+            "10678:0x01:Viridian City",
+            "10711:0x0D:Route 2",
+            "10805:0x32:Viridian Forest South Gate",
+            "10843:0x33:Viridian Forest",
+            "11245:0x2F:Viridian Forest North Gate",
+            "11256:0x0D:Route 2",
+            "11333:0x02:Pewter City",
+            "11377:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 359,
+          "fp16": true,
+          "won": true,
+          "steps": 17453,
+          "wall_s": 193.88,
+          "blackouts": 6,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 336,
+            "parcel": 1516,
+            "dex": 3933,
+            "forest": 4868,
+            "pewter": 9382,
+            "gym": 9529,
+            "badge": 17453
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            36,
+            42
+          ],
+          "tail_maps": [
+            "15534:0x00:Pallet Town",
+            "15551:0x25:Player's House 1F",
+            "15594:0x00:Pallet Town",
+            "15638:0x0C:Route 1",
+            "16144:0x01:Viridian City",
+            "16384:0x0D:Route 2",
+            "16478:0x32:Viridian Forest South Gate",
+            "16489:0x33:Viridian Forest",
+            "16806:0x2F:Viridian Forest North Gate",
+            "16817:0x0D:Route 2",
+            "16950:0x02:Pewter City",
+            "16994:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 387,
+          "fp16": true,
+          "won": true,
+          "steps": 11906,
+          "wall_s": 135.3,
+          "blackouts": 2,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 327,
+            "parcel": 1196,
+            "dex": 3240,
+            "forest": 4246,
+            "pewter": 8896,
+            "gym": 9043,
+            "badge": 11906
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            39,
+            42
+          ],
+          "tail_maps": [
+            "10156:0x32:Viridian Forest South Gate",
+            "10194:0x0D:Route 2",
+            "10290:0x01:Viridian City",
+            "10516:0x2C:Viridian Nickname House",
+            "10573:0x01:Viridian City",
+            "10807:0x0D:Route 2",
+            "10848:0x32:Viridian Forest South Gate",
+            "10859:0x33:Viridian Forest",
+            "11265:0x2F:Viridian Forest North Gate",
+            "11276:0x0D:Route 2",
+            "11411:0x02:Pewter City",
+            "11455:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 406,
+          "fp16": true,
+          "won": true,
+          "steps": 12519,
+          "wall_s": 132.3,
+          "blackouts": 1,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 231,
+            "parcel": 1294,
+            "dex": 3411,
+            "forest": 4657,
+            "pewter": 9206,
+            "gym": 9353,
+            "badge": 12519
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            27,
+            43
+          ],
+          "tail_maps": [
+            "10837:0x32:Viridian Forest South Gate",
+            "10877:0x0D:Route 2",
+            "10920:0x01:Viridian City",
+            "11142:0x2C:Viridian Nickname House",
+            "11201:0x01:Viridian City",
+            "11435:0x0D:Route 2",
+            "11562:0x32:Viridian Forest South Gate",
+            "11573:0x33:Viridian Forest",
+            "11935:0x2F:Viridian Forest North Gate",
+            "11946:0x0D:Route 2",
+            "12020:0x02:Pewter City",
+            "12064:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 412,
+          "fp16": true,
+          "won": true,
+          "steps": 9658,
+          "wall_s": 111.84,
+          "blackouts": 0,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 240,
+            "parcel": 1479,
+            "dex": 3225,
+            "forest": 4157,
+            "pewter": 8859,
+            "gym": 9006,
+            "badge": 9658
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            3,
+            39
+          ],
+          "tail_maps": [
+            "7465:0x01:Viridian City",
+            "7682:0x2C:Viridian Nickname House",
+            "7737:0x01:Viridian City",
+            "7971:0x0D:Route 2",
+            "8065:0x32:Viridian Forest South Gate",
+            "8076:0x33:Viridian Forest",
+            "8788:0x2F:Viridian Forest North Gate",
+            "8838:0x0D:Route 2",
+            "8859:0x02:Pewter City",
+            "8897:0x34:Pewter Museum 1F",
+            "8954:0x02:Pewter City",
+            "9006:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 11,
+          "fp16": true,
+          "won": true,
+          "steps": 11047,
+          "wall_s": 121.04,
+          "blackouts": 1,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 238,
+            "parcel": 1305,
+            "dex": 3524,
+            "forest": 4719,
+            "pewter": 9153,
+            "gym": 9300,
+            "badge": 11047
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            10,
+            42
+          ],
+          "tail_maps": [
+            "9153:0x02:Pewter City",
+            "9191:0x34:Pewter Museum 1F",
+            "9248:0x02:Pewter City",
+            "9300:0x36:Pewter Gym",
+            "9917:0x01:Viridian City",
+            "9950:0x0D:Route 2",
+            "9991:0x32:Viridian Forest South Gate",
+            "10031:0x33:Viridian Forest",
+            "10489:0x2F:Viridian Forest North Gate",
+            "10500:0x0D:Route 2",
+            "10521:0x02:Pewter City",
+            "10565:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 35,
+          "fp16": true,
+          "won": true,
+          "steps": 11122,
+          "wall_s": 116.46,
+          "blackouts": 1,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 238,
+            "parcel": 1371,
+            "dex": 3095,
+            "forest": 4216,
+            "pewter": 8825,
+            "gym": 8972,
+            "badge": 11122
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            16,
+            43
+          ],
+          "tail_maps": [
+            "8825:0x02:Pewter City",
+            "8863:0x34:Pewter Museum 1F",
+            "8920:0x02:Pewter City",
+            "8972:0x36:Pewter Gym",
+            "9717:0x01:Viridian City",
+            "9750:0x0D:Route 2",
+            "9918:0x32:Viridian Forest South Gate",
+            "9956:0x33:Viridian Forest",
+            "10468:0x2F:Viridian Forest North Gate",
+            "10479:0x0D:Route 2",
+            "10606:0x02:Pewter City",
+            "10650:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 172,
+          "fp16": true,
+          "won": true,
+          "steps": 12880,
+          "wall_s": 148.04,
+          "blackouts": 2,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 230,
+            "parcel": 1180,
+            "dex": 4482,
+            "forest": 5472,
+            "pewter": 9905,
+            "gym": 10052,
+            "badge": 12880
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            33,
+            43
+          ],
+          "tail_maps": [
+            "11303:0x32:Viridian Forest South Gate",
+            "11343:0x0D:Route 2",
+            "11386:0x01:Viridian City",
+            "11611:0x2C:Viridian Nickname House",
+            "11667:0x01:Viridian City",
+            "11901:0x0D:Route 2",
+            "11942:0x32:Viridian Forest South Gate",
+            "11953:0x33:Viridian Forest",
+            "12249:0x2F:Viridian Forest North Gate",
+            "12260:0x0D:Route 2",
+            "12419:0x02:Pewter City",
+            "12463:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 193,
+          "fp16": true,
+          "won": true,
+          "steps": 10664,
+          "wall_s": 122.32,
+          "blackouts": 1,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 238,
+            "parcel": 1101,
+            "dex": 3029,
+            "forest": 4445,
+            "pewter": 8996,
+            "gym": 9143,
+            "badge": 10664
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            7,
+            42
+          ],
+          "tail_maps": [
+            "8996:0x02:Pewter City",
+            "9034:0x34:Pewter Museum 1F",
+            "9091:0x02:Pewter City",
+            "9143:0x36:Pewter Gym",
+            "9561:0x01:Viridian City",
+            "9594:0x0D:Route 2",
+            "9635:0x32:Viridian Forest South Gate",
+            "9673:0x33:Viridian Forest",
+            "9964:0x2F:Viridian Forest North Gate",
+            "9975:0x0D:Route 2",
+            "10106:0x02:Pewter City",
+            "10150:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 195,
+          "fp16": true,
+          "won": true,
+          "steps": 11426,
+          "wall_s": 127.77,
+          "blackouts": 2,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 334,
+            "parcel": 1124,
+            "dex": 3200,
+            "forest": 5199,
+            "pewter": 9800,
+            "gym": 9947,
+            "badge": 11426
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            16,
+            43
+          ],
+          "tail_maps": [
+            "9800:0x02:Pewter City",
+            "9838:0x34:Pewter Museum 1F",
+            "9895:0x02:Pewter City",
+            "9947:0x36:Pewter Gym",
+            "10363:0x01:Viridian City",
+            "10396:0x0D:Route 2",
+            "10437:0x32:Viridian Forest South Gate",
+            "10475:0x33:Viridian Forest",
+            "10876:0x2F:Viridian Forest North Gate",
+            "10887:0x0D:Route 2",
+            "10908:0x02:Pewter City",
+            "10952:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 356,
+          "fp16": true,
+          "won": true,
+          "steps": 10710,
+          "wall_s": 124.39,
+          "blackouts": 1,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 230,
+            "parcel": 1550,
+            "dex": 3338,
+            "forest": 4497,
+            "pewter": 8940,
+            "gym": 9087,
+            "badge": 10710
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            16,
+            41
+          ],
+          "tail_maps": [
+            "8940:0x02:Pewter City",
+            "8978:0x34:Pewter Museum 1F",
+            "9035:0x02:Pewter City",
+            "9087:0x36:Pewter Gym",
+            "9503:0x01:Viridian City",
+            "9536:0x0D:Route 2",
+            "9630:0x32:Viridian Forest South Gate",
+            "9673:0x33:Viridian Forest",
+            "10193:0x2F:Viridian Forest North Gate",
+            "10204:0x0D:Route 2",
+            "10224:0x02:Pewter City",
+            "10268:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 359,
+          "fp16": true,
+          "won": true,
+          "steps": 15247,
+          "wall_s": 172.23,
+          "blackouts": 1,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 229,
+            "parcel": 1487,
+            "dex": 3477,
+            "forest": 4928,
+            "pewter": 9519,
+            "gym": 9666,
+            "badge": 15247
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            34,
+            46
+          ],
+          "tail_maps": [
+            "13237:0x00:Pallet Town",
+            "13254:0x28:Oak's Lab",
+            "13337:0x00:Pallet Town",
+            "13382:0x0C:Route 1",
+            "13843:0x01:Viridian City",
+            "14029:0x0D:Route 2",
+            "14123:0x32:Viridian Forest South Gate",
+            "14134:0x33:Viridian Forest",
+            "14621:0x2F:Viridian Forest North Gate",
+            "14632:0x0D:Route 2",
+            "14759:0x02:Pewter City",
+            "14803:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 387,
+          "fp16": true,
+          "won": true,
+          "steps": 12004,
+          "wall_s": 134.99,
+          "blackouts": 3,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 229,
+            "parcel": 1274,
+            "dex": 3136,
+            "forest": 4653,
+            "pewter": 10295,
+            "gym": 10442,
+            "badge": 12004
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            43,
+            43
+          ],
+          "tail_maps": [
+            "10295:0x02:Pewter City",
+            "10333:0x34:Pewter Museum 1F",
+            "10390:0x02:Pewter City",
+            "10442:0x36:Pewter Gym",
+            "10975:0x01:Viridian City",
+            "11008:0x0D:Route 2",
+            "11049:0x32:Viridian Forest South Gate",
+            "11089:0x33:Viridian Forest",
+            "11457:0x2F:Viridian Forest North Gate",
+            "11468:0x0D:Route 2",
+            "11542:0x02:Pewter City",
+            "11586:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 406,
+          "fp16": true,
+          "won": true,
+          "steps": 10496,
+          "wall_s": 119.58,
+          "blackouts": 1,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 238,
+            "parcel": 1180,
+            "dex": 3163,
+            "forest": 4209,
+            "pewter": 8576,
+            "gym": 8723,
+            "badge": 10496
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            16,
+            41
+          ],
+          "tail_maps": [
+            "8576:0x02:Pewter City",
+            "8614:0x34:Pewter Museum 1F",
+            "8671:0x02:Pewter City",
+            "8723:0x36:Pewter Gym",
+            "9280:0x01:Viridian City",
+            "9313:0x0D:Route 2",
+            "9407:0x32:Viridian Forest South Gate",
+            "9447:0x33:Viridian Forest",
+            "9794:0x2F:Viridian Forest North Gate",
+            "9805:0x0D:Route 2",
+            "9933:0x02:Pewter City",
+            "9977:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 412,
+          "fp16": true,
+          "won": true,
+          "steps": 11170,
+          "wall_s": 127.74,
+          "blackouts": 1,
+          "maps_visited": 19,
+          "milestones": {
+            "starter": 334,
+            "parcel": 1436,
+            "dex": 3441,
+            "forest": 4672,
+            "pewter": 9369,
+            "gym": 9516,
+            "badge": 11170
+          },
+          "end_map": "Pewter Gym",
+          "end_pos": [
+            4,
+            2
+          ],
+          "end_hp": [
+            21,
+            41
+          ],
+          "tail_maps": [
+            "9369:0x02:Pewter City",
+            "9407:0x34:Pewter Museum 1F",
+            "9464:0x02:Pewter City",
+            "9516:0x36:Pewter Gym",
+            "9753:0x01:Viridian City",
+            "9786:0x0D:Route 2",
+            "9880:0x32:Viridian Forest South Gate",
+            "9920:0x33:Viridian Forest",
+            "10376:0x2F:Viridian Forest North Gate",
+            "10387:0x0D:Route 2",
+            "10483:0x02:Pewter City",
+            "10527:0x36:Pewter Gym"
+          ],
+          "button_sha256": null,
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "wave_bump_only_walls",
+      "label": "WaveBrain (bump-only walls, hide_walkable=True, 35k cap)",
+      "params": 17,
+      "weight_bytes_fp16": 34,
+      "persistent_state_bytes": 4688,
+      "total_bytes": 4722,
+      "summary": {
+        "wins": 0,
+        "total": 20,
+        "win_rate": 0.0,
+        "wilson_95_ci": [
+          0.0,
+          0.1611
+        ],
+        "win_steps_mean": null,
+        "win_steps_median": null,
+        "win_steps_min": null,
+        "win_steps_max": null,
+        "mean_blackouts": 2.4
+      },
+      "milestones_reached": {
+        "starter": 20,
+        "parcel": 20,
+        "dex": 14,
+        "forest": 13,
+        "pewter": 13,
+        "gym": 12,
+        "badge": 0
+      },
+      "trials": [
+        {
+          "rom": "blue",
+          "delay": 11,
+          "fp16": true,
+          "won": false,
+          "steps": 35000,
+          "wall_s": 353.26,
+          "blackouts": 3,
+          "maps_visited": 24,
+          "milestones": {
+            "starter": 330,
+            "parcel": 2244,
+            "dex": 15445,
+            "forest": 16998,
+            "pewter": 20895,
+            "gym": 21823
+          },
+          "end_map": "Route 2",
+          "end_pos": [
+            8,
+            48
+          ],
+          "end_hp": [
+            46,
+            49
+          ],
+          "tail_maps": [
+            "33956:0x01:Viridian City",
+            "33959:0x0D:Route 2",
+            "34163:0x01:Viridian City",
+            "34166:0x0D:Route 2",
+            "34369:0x01:Viridian City",
+            "34372:0x0D:Route 2",
+            "34580:0x01:Viridian City",
+            "34583:0x0D:Route 2",
+            "34786:0x01:Viridian City",
+            "34789:0x0D:Route 2",
+            "34942:0x01:Viridian City",
+            "34945:0x0D:Route 2"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 35,
+          "fp16": true,
+          "won": false,
+          "steps": 35000,
+          "wall_s": 407.66,
+          "blackouts": 1,
+          "maps_visited": 13,
+          "milestones": {
+            "starter": 332,
+            "parcel": 2492
+          },
+          "end_map": "Viridian City",
+          "end_pos": [
+            19,
+            13
+          ],
+          "end_hp": [
+            37,
+            37
+          ],
+          "tail_maps": [
+            "32573:0x28:Oak's Lab",
+            "32621:0x00:Pallet Town",
+            "32654:0x0C:Route 1",
+            "32962:0x01:Viridian City",
+            "33122:0x21:Route 22",
+            "33142:0x01:Viridian City",
+            "33696:0x21:Route 22",
+            "33716:0x01:Viridian City",
+            "34315:0x0C:Route 1",
+            "34316:0x01:Viridian City",
+            "34476:0x21:Route 22",
+            "34496:0x01:Viridian City"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 172,
+          "fp16": true,
+          "won": false,
+          "steps": 35000,
+          "wall_s": 393.82,
+          "blackouts": 0,
+          "maps_visited": 13,
+          "milestones": {
+            "starter": 332,
+            "parcel": 2355
+          },
+          "end_map": "Viridian City",
+          "end_pos": [
+            20,
+            28
+          ],
+          "end_hp": [
+            35,
+            35
+          ],
+          "tail_maps": [
+            "33436:0x27:Rival's House",
+            "33477:0x00:Pallet Town",
+            "33514:0x25:Player's House 1F",
+            "33560:0x00:Pallet Town",
+            "33582:0x28:Oak's Lab",
+            "33586:0x00:Pallet Town",
+            "33677:0x0C:Route 1",
+            "33953:0x01:Viridian City",
+            "34113:0x21:Route 22",
+            "34133:0x01:Viridian City",
+            "34687:0x21:Route 22",
+            "34707:0x01:Viridian City"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 193,
+          "fp16": true,
+          "won": false,
+          "steps": 35000,
+          "wall_s": 335.29,
+          "blackouts": 3,
+          "maps_visited": 24,
+          "milestones": {
+            "starter": 378,
+            "parcel": 2511,
+            "dex": 8313,
+            "forest": 9810,
+            "pewter": 14349,
+            "gym": 15246
+          },
+          "end_map": "Viridian City",
+          "end_pos": [
+            19,
+            0
+          ],
+          "end_hp": [
+            52,
+            54
+          ],
+          "tail_maps": [
+            "33601:0x0D:Route 2",
+            "33836:0x01:Viridian City",
+            "33839:0x0D:Route 2",
+            "34045:0x01:Viridian City",
+            "34048:0x0D:Route 2",
+            "34254:0x01:Viridian City",
+            "34257:0x0D:Route 2",
+            "34463:0x01:Viridian City",
+            "34466:0x0D:Route 2",
+            "34739:0x01:Viridian City",
+            "34742:0x0D:Route 2",
+            "34997:0x01:Viridian City"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 195,
+          "fp16": true,
+          "won": false,
+          "steps": 35000,
+          "wall_s": 353.3,
+          "blackouts": 2,
+          "maps_visited": 24,
+          "milestones": {
+            "starter": 332,
+            "parcel": 1744,
+            "dex": 4207,
+            "forest": 5981,
+            "pewter": 11013,
+            "gym": 11908
+          },
+          "end_map": "Route 2",
+          "end_pos": [
+            4,
+            51
+          ],
+          "end_hp": [
+            54,
+            54
+          ],
+          "tail_maps": [
+            "33753:0x01:Viridian City",
+            "33756:0x0D:Route 2",
+            "34062:0x01:Viridian City",
+            "34065:0x0D:Route 2",
+            "34218:0x01:Viridian City",
+            "34221:0x0D:Route 2",
+            "34491:0x01:Viridian City",
+            "34494:0x0D:Route 2",
+            "34647:0x01:Viridian City",
+            "34650:0x0D:Route 2",
+            "34936:0x01:Viridian City",
+            "34939:0x0D:Route 2"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 356,
+          "fp16": true,
+          "won": false,
+          "steps": 35000,
+          "wall_s": 361.84,
+          "blackouts": 2,
+          "maps_visited": 24,
+          "milestones": {
+            "starter": 332,
+            "parcel": 1812,
+            "dex": 25752,
+            "forest": 27401,
+            "pewter": 29541,
+            "gym": 30509
+          },
+          "end_map": "Route 2",
+          "end_pos": [
+            1,
+            44
+          ],
+          "end_hp": [
+            43,
+            43
+          ],
+          "tail_maps": [
+            "33926:0x01:Viridian City",
+            "33929:0x0D:Route 2",
+            "34137:0x01:Viridian City",
+            "34140:0x0D:Route 2",
+            "34416:0x01:Viridian City",
+            "34419:0x0D:Route 2",
+            "34625:0x01:Viridian City",
+            "34628:0x0D:Route 2",
+            "34781:0x01:Viridian City",
+            "34784:0x0D:Route 2",
+            "34937:0x01:Viridian City",
+            "34940:0x0D:Route 2"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 359,
+          "fp16": true,
+          "won": false,
+          "steps": 35000,
+          "wall_s": 372.19,
+          "blackouts": 2,
+          "maps_visited": 24,
+          "milestones": {
+            "starter": 332,
+            "parcel": 2461,
+            "dex": 21914,
+            "forest": 23501,
+            "pewter": 27142,
+            "gym": 28052
+          },
+          "end_map": "Route 2",
+          "end_pos": [
+            5,
+            48
+          ],
+          "end_hp": [
+            42,
+            42
+          ],
+          "tail_maps": [
+            "33915:0x01:Viridian City",
+            "33918:0x0D:Route 2",
+            "34124:0x01:Viridian City",
+            "34127:0x0D:Route 2",
+            "34388:0x01:Viridian City",
+            "34391:0x0D:Route 2",
+            "34598:0x01:Viridian City",
+            "34601:0x0D:Route 2",
+            "34805:0x01:Viridian City",
+            "34808:0x0D:Route 2",
+            "34961:0x01:Viridian City",
+            "34964:0x0D:Route 2"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 387,
+          "fp16": true,
+          "won": false,
+          "steps": 35000,
+          "wall_s": 319.73,
+          "blackouts": 6,
+          "maps_visited": 25,
+          "milestones": {
+            "starter": 330,
+            "parcel": 2141,
+            "dex": 6614,
+            "forest": 10788,
+            "pewter": 13385,
+            "gym": 14512
+          },
+          "end_map": "Route 2",
+          "end_pos": [
+            4,
+            56
+          ],
+          "end_hp": [
+            52,
+            52
+          ],
+          "tail_maps": [
+            "33829:0x01:Viridian City",
+            "33832:0x0D:Route 2",
+            "34037:0x01:Viridian City",
+            "34040:0x0D:Route 2",
+            "34244:0x01:Viridian City",
+            "34247:0x0D:Route 2",
+            "34451:0x01:Viridian City",
+            "34454:0x0D:Route 2",
+            "34762:0x01:Viridian City",
+            "34765:0x0D:Route 2",
+            "34971:0x01:Viridian City",
+            "34974:0x0D:Route 2"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 406,
+          "fp16": true,
+          "won": false,
+          "steps": 35000,
+          "wall_s": 330.42,
+          "blackouts": 4,
+          "maps_visited": 24,
+          "milestones": {
+            "starter": 378,
+            "parcel": 2813,
+            "dex": 5979,
+            "forest": 7595,
+            "pewter": 9159,
+            "gym": 10076
+          },
+          "end_map": "Route 2",
+          "end_pos": [
+            8,
+            44
+          ],
+          "end_hp": [
+            51,
+            51
+          ],
+          "tail_maps": [
+            "33437:0x00:Pallet Town",
+            "33470:0x0C:Route 1",
+            "33778:0x01:Viridian City",
+            "33820:0x0D:Route 2",
+            "34024:0x01:Viridian City",
+            "34027:0x0D:Route 2",
+            "34358:0x01:Viridian City",
+            "34361:0x0D:Route 2",
+            "34566:0x01:Viridian City",
+            "34569:0x0D:Route 2",
+            "34777:0x01:Viridian City",
+            "34780:0x0D:Route 2"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "blue",
+          "delay": 412,
+          "fp16": true,
+          "won": false,
+          "steps": 35000,
+          "wall_s": 354.99,
+          "blackouts": 2,
+          "maps_visited": 13,
+          "milestones": {
+            "starter": 378,
+            "parcel": 2207
+          },
+          "end_map": "Viridian City",
+          "end_pos": [
+            17,
+            14
+          ],
+          "end_hp": [
+            44,
+            44
+          ],
+          "tail_maps": [
+            "30939:0x28:Oak's Lab",
+            "30993:0x00:Pallet Town",
+            "30997:0x28:Oak's Lab",
+            "31001:0x00:Pallet Town",
+            "31092:0x0C:Route 1",
+            "31562:0x01:Viridian City",
+            "31722:0x21:Route 22",
+            "32565:0x01:Viridian City",
+            "33119:0x21:Route 22",
+            "33549:0x01:Viridian City",
+            "34102:0x21:Route 22",
+            "34587:0x01:Viridian City"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 11,
+          "fp16": true,
+          "won": false,
+          "steps": 35000,
+          "wall_s": 398.05,
+          "blackouts": 2,
+          "maps_visited": 21,
+          "milestones": {
+            "starter": 376,
+            "parcel": 2727,
+            "dex": 27942,
+            "forest": 29603,
+            "pewter": 34477
+          },
+          "end_map": "Pewter City",
+          "end_pos": [
+            5,
+            6
+          ],
+          "end_hp": [
+            40,
+            40
+          ],
+          "tail_maps": [
+            "29277:0x0D:Route 2",
+            "29577:0x32:Viridian Forest South Gate",
+            "29603:0x33:Viridian Forest",
+            "34402:0x2F:Viridian Forest North Gate",
+            "34448:0x0D:Route 2",
+            "34477:0x02:Pewter City",
+            "34520:0x3A:Pewter Pokecenter",
+            "34674:0x02:Pewter City",
+            "34706:0x39:Pewter Speech House",
+            "34763:0x02:Pewter City",
+            "34848:0x34:Pewter Museum 1F",
+            "34924:0x02:Pewter City"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 35,
+          "fp16": true,
+          "won": false,
+          "steps": 35000,
+          "wall_s": 401.8,
+          "blackouts": 2,
+          "maps_visited": 24,
+          "milestones": {
+            "starter": 327,
+            "parcel": 3506,
+            "dex": 23176,
+            "forest": 24665,
+            "pewter": 26489,
+            "gym": 27383
+          },
+          "end_map": "Route 2",
+          "end_pos": [
+            4,
+            49
+          ],
+          "end_hp": [
+            39,
+            42
+          ],
+          "tail_maps": [
+            "33632:0x01:Viridian City",
+            "33635:0x0D:Route 2",
+            "33839:0x01:Viridian City",
+            "33842:0x0D:Route 2",
+            "34097:0x01:Viridian City",
+            "34100:0x0D:Route 2",
+            "34355:0x01:Viridian City",
+            "34358:0x0D:Route 2",
+            "34562:0x01:Viridian City",
+            "34565:0x0D:Route 2",
+            "34790:0x01:Viridian City",
+            "34793:0x0D:Route 2"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 172,
+          "fp16": true,
+          "won": false,
+          "steps": 35000,
+          "wall_s": 415.95,
+          "blackouts": 1,
+          "maps_visited": 13,
+          "milestones": {
+            "starter": 327,
+            "parcel": 1907
+          },
+          "end_map": "Viridian City",
+          "end_pos": [
+            23,
+            12
+          ],
+          "end_hp": [
+            30,
+            35
+          ],
+          "tail_maps": [
+            "32283:0x21:Route 22",
+            "32303:0x01:Viridian City",
+            "32856:0x21:Route 22",
+            "32876:0x01:Viridian City",
+            "33477:0x0C:Route 1",
+            "33478:0x01:Viridian City",
+            "33638:0x21:Route 22",
+            "33658:0x01:Viridian City",
+            "34212:0x21:Route 22",
+            "34232:0x01:Viridian City",
+            "34785:0x21:Route 22",
+            "34805:0x01:Viridian City"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 193,
+          "fp16": true,
+          "won": false,
+          "steps": 35000,
+          "wall_s": 331.07,
+          "blackouts": 5,
+          "maps_visited": 24,
+          "milestones": {
+            "starter": 376,
+            "parcel": 2414,
+            "dex": 5138,
+            "forest": 6794,
+            "pewter": 8792,
+            "gym": 9728
+          },
+          "end_map": "Route 2",
+          "end_pos": [
+            5,
+            44
+          ],
+          "end_hp": [
+            51,
+            51
+          ],
+          "tail_maps": [
+            "33821:0x01:Viridian City",
+            "33824:0x0D:Route 2",
+            "34089:0x01:Viridian City",
+            "34092:0x0D:Route 2",
+            "34301:0x01:Viridian City",
+            "34304:0x0D:Route 2",
+            "34457:0x01:Viridian City",
+            "34460:0x0D:Route 2",
+            "34613:0x01:Viridian City",
+            "34616:0x0D:Route 2",
+            "34825:0x01:Viridian City",
+            "34828:0x0D:Route 2"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 195,
+          "fp16": true,
+          "won": false,
+          "steps": 35000,
+          "wall_s": 384.06,
+          "blackouts": 2,
+          "maps_visited": 24,
+          "milestones": {
+            "starter": 327,
+            "parcel": 1753,
+            "dex": 24448,
+            "forest": 25883,
+            "pewter": 27351,
+            "gym": 28268
+          },
+          "end_map": "Route 2",
+          "end_pos": [
+            4,
+            54
+          ],
+          "end_hp": [
+            40,
+            40
+          ],
+          "tail_maps": [
+            "33865:0x01:Viridian City",
+            "33868:0x0D:Route 2",
+            "34140:0x01:Viridian City",
+            "34143:0x0D:Route 2",
+            "34348:0x01:Viridian City",
+            "34351:0x0D:Route 2",
+            "34555:0x01:Viridian City",
+            "34558:0x0D:Route 2",
+            "34711:0x01:Viridian City",
+            "34714:0x0D:Route 2",
+            "34969:0x01:Viridian City",
+            "34972:0x0D:Route 2"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 356,
+          "fp16": true,
+          "won": false,
+          "steps": 35000,
+          "wall_s": 411.38,
+          "blackouts": 1,
+          "maps_visited": 13,
+          "milestones": {
+            "starter": 330,
+            "parcel": 1882
+          },
+          "end_map": "Viridian City",
+          "end_pos": [
+            4,
+            14
+          ],
+          "end_hp": [
+            35,
+            35
+          ],
+          "tail_maps": [
+            "33495:0x21:Route 22",
+            "33515:0x01:Viridian City",
+            "34116:0x0C:Route 1",
+            "34240:0x00:Pallet Town",
+            "34329:0x28:Oak's Lab",
+            "34333:0x00:Pallet Town",
+            "34337:0x28:Oak's Lab",
+            "34341:0x00:Pallet Town",
+            "34432:0x0C:Route 1",
+            "34810:0x01:Viridian City",
+            "34970:0x21:Route 22",
+            "34990:0x01:Viridian City"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 359,
+          "fp16": true,
+          "won": false,
+          "steps": 35000,
+          "wall_s": 353.49,
+          "blackouts": 2,
+          "maps_visited": 13,
+          "milestones": {
+            "starter": 331,
+            "parcel": 2168,
+            "dex": 34585
+          },
+          "end_map": "Pallet Town",
+          "end_pos": [
+            8,
+            3
+          ],
+          "end_hp": [
+            40,
+            43
+          ],
+          "tail_maps": [
+            "34240:0x0C:Route 1",
+            "34311:0x00:Pallet Town",
+            "34400:0x28:Oak's Lab",
+            "34404:0x00:Pallet Town",
+            "34408:0x28:Oak's Lab",
+            "34653:0x00:Pallet Town",
+            "34720:0x25:Player's House 1F",
+            "34766:0x00:Pallet Town",
+            "34805:0x27:Rival's House",
+            "34841:0x00:Pallet Town",
+            "34913:0x28:Oak's Lab",
+            "34967:0x00:Pallet Town"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 387,
+          "fp16": true,
+          "won": false,
+          "steps": 35000,
+          "wall_s": 375.57,
+          "blackouts": 3,
+          "maps_visited": 24,
+          "milestones": {
+            "starter": 376,
+            "parcel": 2872,
+            "dex": 25257,
+            "forest": 26645,
+            "pewter": 29254,
+            "gym": 30161
+          },
+          "end_map": "Route 2",
+          "end_pos": [
+            4,
+            48
+          ],
+          "end_hp": [
+            40,
+            40
+          ],
+          "tail_maps": [
+            "33634:0x01:Viridian City",
+            "33637:0x0D:Route 2",
+            "33843:0x01:Viridian City",
+            "33846:0x0D:Route 2",
+            "34109:0x01:Viridian City",
+            "34112:0x0D:Route 2",
+            "34390:0x01:Viridian City",
+            "34393:0x0D:Route 2",
+            "34653:0x01:Viridian City",
+            "34656:0x0D:Route 2",
+            "34913:0x01:Viridian City",
+            "34916:0x0D:Route 2"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 406,
+          "fp16": true,
+          "won": false,
+          "steps": 35000,
+          "wall_s": 356.24,
+          "blackouts": 2,
+          "maps_visited": 13,
+          "milestones": {
+            "starter": 333,
+            "parcel": 2353
+          },
+          "end_map": "Viridian City",
+          "end_pos": [
+            7,
+            4
+          ],
+          "end_hp": [
+            46,
+            46
+          ],
+          "tail_maps": [
+            "32200:0x28:Oak's Lab",
+            "32204:0x00:Pallet Town",
+            "32311:0x27:Rival's House",
+            "32352:0x00:Pallet Town",
+            "32367:0x0C:Route 1",
+            "32590:0x01:Viridian City",
+            "32750:0x21:Route 22",
+            "33322:0x01:Viridian City",
+            "33875:0x21:Route 22",
+            "34306:0x01:Viridian City",
+            "34909:0x0C:Route 1",
+            "34910:0x01:Viridian City"
+          ],
+          "button_sha256": null,
+          "error": null
+        },
+        {
+          "rom": "red",
+          "delay": 412,
+          "fp16": true,
+          "won": false,
+          "steps": 35000,
+          "wall_s": 343.51,
+          "blackouts": 3,
+          "maps_visited": 24,
+          "milestones": {
+            "starter": 330,
+            "parcel": 1650,
+            "dex": 4496,
+            "forest": 6183,
+            "pewter": 8184,
+            "gym": 9085
+          },
+          "end_map": "Route 2",
+          "end_pos": [
+            6,
+            48
+          ],
+          "end_hp": [
+            52,
+            52
+          ],
+          "tail_maps": [
+            "33906:0x01:Viridian City",
+            "33909:0x0D:Route 2",
+            "34119:0x01:Viridian City",
+            "34122:0x0D:Route 2",
+            "34275:0x01:Viridian City",
+            "34278:0x0D:Route 2",
+            "34486:0x01:Viridian City",
+            "34489:0x0D:Route 2",
+            "34694:0x01:Viridian City",
+            "34697:0x0D:Route 2",
+            "34907:0x01:Viridian City",
+            "34910:0x0D:Route 2"
+          ],
+          "button_sha256": null,
+          "error": null
+        }
+      ]
+    }
+  ]
+}

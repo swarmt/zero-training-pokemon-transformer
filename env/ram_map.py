@@ -67,6 +67,10 @@ SPRITE_STATE_DATA2_ADDR = 0xC200  # wSpriteStateData2 (16 slots x 0x10 bytes)
 SPRITE_SLOT_STRIDE = 0x10
 SPRITE_COUNT = 16
 PLAYER_DIRECTION_ADDR = 0xC109  # Player sprite facing direction (0=D, 4=U, 8=L, 12=R)
+PLAYER_FACING_DOWN = 0x00
+PLAYER_FACING_UP = 0x04
+PLAYER_FACING_LEFT = 0x08
+PLAYER_FACING_RIGHT = 0x0C
 
 TEXT_BOX_ID_ADDR = 0xD125  # wTextBoxID (retains last drawn ID; not cleared on close)
 JOY_DISABLED_ADDR = 0xD730  # wd730 (bit 0=NPC move, bit 5=joy lock, bit 6=fast text, bit 7=sim joy)
@@ -74,9 +78,10 @@ JOY_IGNORE_ADDR = 0xCD6B  # wJoyIgnore (nonzero when joypad input is ignored dur
 FONT_LOADED_ADDR = 0xCFC4  # wFontLoaded (bit 0 = text font loaded over overworld tiles)
 
 TOP_MENU_ITEM_Y_ADDR = 0xCC24  # wTopMenuItemY
-TOP_MENU_ITEM_X_ADDR = 0xCC25  # wTopMenuItemX
-CUR_MENU_ITEM_ADDR = 0xCC26  # wCurrentMenuItem
+TOP_MENU_ITEM_X_ADDR = 0xCC25  # wTopMenuItemX (9=left col, 15=right col in main battle menu)
+CUR_MENU_ITEM_ADDR = 0xCC26  # wCurrentMenuItem (0/1 in main battle menu; 1..4 in move select)
 PLAYER_MON_NUMBER_ADDR = 0xCC2F  # wPlayerMonNumber (active party index in battle, 0..5)
+LIST_SCROLL_OFFSET_ADDR = 0xCC36  # wListScrollOffset (top visible item index in bag/list menus)
 
 PLAYER_STARTER_ADDR = 0xD717  # wPlayerStarter
 EVENT_FLAGS_ADDR = 0xD747  # wEventFlags bitfield
@@ -115,13 +120,14 @@ ROM_MOVE_NAMES_OFFSET = 0xB0000  # MoveNames (165 x 0x50-terminated Gen 1 charma
 ROM_MOVE_COUNT = 165
 ROM_MOVE_ENTRY_STRIDE = 6
 
-# Gen 1 UI text box border tile IDs in wTileMap (0xC3A0)
+# Gen 1 UI text box border and cursor tile IDs in wTileMap (0xC3A0)
 _TEXTBOX_TL = 0x79
 _TEXTBOX_TR = 0x7B
 _TEXTBOX_BL = 0x7D
 _TEXTBOX_BR = 0x7E
+_MENU_CURSOR_TILE = 0xED  # ▶ cursor drawn at active menu slot in wTileMap
 
-# Gen 1 internal RAM type IDs -> canonical name and compact 0..14 index (matches BattleMLP)
+# Gen 1 internal RAM type IDs -> canonical name and compact 0..14 index
 GEN1_RAM_TYPE_TO_NAME: dict[int, str] = {
     0x00: "NORMAL",
     0x01: "FIGHTING",
@@ -288,6 +294,92 @@ class WarpEntry:
     y: int
     dest_warp: int
     dest_map: int
+
+
+@dataclass(frozen=True)
+class BattleMenuState:
+    """Read-only Gen 1 battle menu state decoded from ``0xCC24..0xCC36`` + ``wTileMap``."""
+
+    main_menu: bool
+    move_menu: bool
+    bag_menu: bool
+    party_menu: bool
+    menu_row: int  # 0 = top row (FIGHT/PKMN), 1 = bottom row (ITEM/RUN)
+    menu_col: int  # 0 = left col (FIGHT/ITEM), 1 = right col (PKMN/RUN)
+    move_cursor: int  # 0..3 when move_menu is True, else 0
+    bag_cursor: int  # 0..19 when bag_menu is True, else 0
+    potion_slot: int  # 0..19 first ITEM_POTION index in bag, or -1 if none
+
+
+@dataclass
+class EnvObservation:
+    """Pure read-only WRAM + ROM observation snapshot for the recurrent neural agent.
+
+    Contains ZERO policy or decision logic — strictly observable game state and
+    strictly local ``9x10`` perception around the player.
+    """
+
+    # Map and player pose
+    map_id: int
+    map_name: str
+    map_dims: tuple[int, int]
+    is_indoor: bool
+    player_x: int
+    player_y: int
+    facing_onehot: np.ndarray  # (4,) float32: [UP, DOWN, LEFT, RIGHT]
+
+    # Strictly local 9x10 perception
+    local_walkable: np.ndarray  # (9, 10) bool
+    local_player_xy: tuple[int, int]
+    visible_npcs: list[tuple[int, int, int]]  # active (x, y, slot) inside 9x10 viewport
+
+    # Portals from read-only WRAM
+    warps: list[WarpEntry]
+    connections: dict[str, int]
+
+    # Mode and battle-menu flags
+    battle_mode: BattleMode
+    in_battle: bool
+    dialogue_active: bool
+    battle_main_menu: bool
+    battle_move_menu: bool
+    battle_bag_menu: bool
+    battle_party_menu: bool
+    battle_menu_row: int
+    battle_menu_col: int
+    battle_move_cursor: int
+    battle_bag_cursor: int
+    battle_potion_slot: int
+
+    # Party, bag, and badge progress
+    party_count: int
+    party: list[PartyPokemon]
+    party_fainted: bool
+    party_hp_ratio: float
+    bag_items: list[tuple[int, int]]
+    bag_presence_mask: np.ndarray  # (256,) bool
+    bag_hash: int
+    badges_mask: int
+    badge_count: int
+
+    # Battle combat tensors (WRAM + ROM 0x38000 / 0xB0000)
+    player_hp: int
+    player_max_hp: int
+    enemy_hp: int
+    enemy_max_hp: int
+    player_types: tuple[int, int]
+    enemy_types: tuple[int, int]
+    move_ids: tuple[int, int, int, int]
+    move_types: tuple[int, int, int, int]
+    move_powers: tuple[int, int, int, int]
+    move_pps: tuple[int, int, int, int]
+    move_names: tuple[str, str, str, str]
+    has_potion: bool
+    potion_count: int
+    battle_state: BattleState
+
+    # Strictly local 9x10 doorway coords (no dest_map) for WaveBrain
+    visible_warp_coords: list[tuple[int, int]] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -672,13 +764,119 @@ def is_dialogue_active(mem: Any) -> bool:
 
 
 def is_battle_main_menu(mem: Any) -> bool:
-    """Return True when the ``FIGHT / PKMN / ITEM / RUN`` battle action menu is awaiting input."""
+    """Return True when the ``FIGHT / PKMN / ITEM / RUN`` battle action menu is awaiting input.
+
+    Verified on both Pokémon Red and Blue (US):
+    ``wTopMenuItemY (0xCC24) == 14``, ``wTopMenuItemX (0xCC25) in (9, 15)``
+    (``9`` = left column FIGHT/ITEM, ``15`` = right column PKMN/RUN), and
+    ``wTileMap[12, 8] == 0x79`` (top-left corner of the action box).
+    """
     if read_battle_mode(mem) == BattleMode.OVERWORLD:
         return False
     top_y = int(mem[TOP_MENU_ITEM_Y_ADDR]) & 0xFF
     top_x = int(mem[TOP_MENU_ITEM_X_ADDR]) & 0xFF
     box_tl = int(mem[TILEMAP_ADDR + 12 * TILEMAP_COLS + 8]) & 0xFF
-    return top_y == 14 and top_x == 9 and box_tl == _TEXTBOX_TL
+    return top_y == 14 and top_x in (9, 15) and box_tl == _TEXTBOX_TL
+
+
+def is_battle_move_menu(mem: Any) -> bool:
+    """Return True when the 4-move ``FIGHT`` submenu is actively awaiting cursor input.
+
+    Verified on both Pokémon Red and Blue (US): ``wTopMenuItemY (0xCC24) == 12``,
+    ``wTopMenuItemX (0xCC25) == 5``, ``1 <= wCurrentMenuItem (0xCC26) <= 4``, AND
+    the ``▶`` cursor tile (``0xED``) is visibly drawn at ``wTileMap[12 + cur, 5]``.
+    Checking ``0xED`` cleanly distinguishes live move selection from mid-attack
+    animations where ``wTopMenuItemY/X/cur`` retain stale values.
+    """
+    if read_battle_mode(mem) == BattleMode.OVERWORLD:
+        return False
+    top_y = int(mem[TOP_MENU_ITEM_Y_ADDR]) & 0xFF
+    top_x = int(mem[TOP_MENU_ITEM_X_ADDR]) & 0xFF
+    cur = int(mem[CUR_MENU_ITEM_ADDR]) & 0xFF
+    if top_y != 12 or top_x != 5 or not (1 <= cur <= 4):
+        return False
+    cursor_tile = int(mem[TILEMAP_ADDR + (12 + cur) * TILEMAP_COLS + 5]) & 0xFF
+    return cursor_tile == _MENU_CURSOR_TILE
+
+
+def read_battle_menu_state(mem: Any) -> BattleMenuState:
+    """Decode read-only battle menu flags and cursor positions from WRAM + ``wTileMap``."""
+    bag = read_bag_items(mem)
+    potion_slot = next(
+        (idx for idx, (iid, qty) in enumerate(bag) if iid == ITEM_POTION and qty > 0),
+        -1,
+    )
+    if read_battle_mode(mem) == BattleMode.OVERWORLD:
+        return BattleMenuState(
+            main_menu=False,
+            move_menu=False,
+            bag_menu=False,
+            party_menu=False,
+            menu_row=0,
+            menu_col=0,
+            move_cursor=0,
+            bag_cursor=0,
+            potion_slot=potion_slot,
+        )
+
+    top_y = int(mem[TOP_MENU_ITEM_Y_ADDR]) & 0xFF
+    top_x = int(mem[TOP_MENU_ITEM_X_ADDR]) & 0xFF
+    cur = int(mem[CUR_MENU_ITEM_ADDR]) & 0xFF
+
+    main_menu = is_battle_main_menu(mem)
+    move_menu = is_battle_move_menu(mem)
+
+    bag_menu = False
+    bag_cursor = 0
+    if top_y == 4 and top_x == 5 and cur < 4:
+        bag_cursor_row = 4 + 2 * cur
+        if (int(mem[TILEMAP_ADDR + bag_cursor_row * TILEMAP_COLS + 5]) & 0xFF) == _MENU_CURSOR_TILE:
+            bag_menu = True
+            scroll = int(mem[LIST_SCROLL_OFFSET_ADDR]) & 0xFF
+            bag_cursor = scroll + cur
+
+    party_menu = False
+    if top_y == 1 and top_x == 0 and cur < 6:
+        party_cursor_row = 1 + 2 * cur
+        if (
+            int(mem[TILEMAP_ADDR + party_cursor_row * TILEMAP_COLS + 0]) & 0xFF
+        ) == _MENU_CURSOR_TILE:
+            party_menu = True
+
+    menu_row = 1 if (main_menu and cur == 1) else 0
+    menu_col = 1 if (main_menu and top_x == 15) else 0
+    move_cursor = (cur - 1) if move_menu else 0
+
+    return BattleMenuState(
+        main_menu=main_menu,
+        move_menu=move_menu,
+        bag_menu=bag_menu,
+        party_menu=party_menu,
+        menu_row=menu_row,
+        menu_col=menu_col,
+        move_cursor=move_cursor,
+        bag_cursor=bag_cursor,
+        potion_slot=potion_slot,
+    )
+
+
+def read_player_facing_onehot(mem: Any) -> np.ndarray:
+    """Decode ``wSpritePlayerStateData1FacingDirection`` (``0xC109``) to ``[UP, DOWN, LEFT, RIGHT]``.
+
+    Verified on both Pokémon Red and Blue (US):
+    ``0x04 -> UP (0)``, ``0x00 -> DOWN (1)``, ``0x08 -> LEFT (2)``, ``0x0C -> RIGHT (3)``.
+    """
+    raw = int(mem[PLAYER_DIRECTION_ADDR]) & 0xFF
+    onehot = np.zeros(4, dtype=np.float32)
+    if raw == PLAYER_FACING_UP:
+        onehot[0] = 1.0
+    elif raw == PLAYER_FACING_DOWN:
+        onehot[1] = 1.0
+    elif raw == PLAYER_FACING_LEFT:
+        onehot[2] = 1.0
+    elif raw == PLAYER_FACING_RIGHT:
+        onehot[3] = 1.0
+    return onehot
 
 
 def _read_banked_byte(mem: Any, bank: int, addr: int) -> int:

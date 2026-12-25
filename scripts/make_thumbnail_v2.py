@@ -1,8 +1,8 @@
-"""Generate a crisp, mobile-legible YouTube thumbnail (1280x720 + 1920x1080) for the 422-param model.
+"""Generate a crisp, mobile-legible YouTube thumbnail (1280x720 + 1920x1080) for the 17-weight WaveBrain.
 
-Uses 100% authentic Game Boy frames from PyBoy + the real 66-parameter LoopedConvBFS
-multi-source frontier wavefront over a genuine 9x10 Fog-of-War Viridian Forest map,
-styled in the Antigravity UI obsidian-black (#09090B) / cyan / gold / emerald visual language.
+Uses real Game Boy frames from PyBoy + the parameter-free Tropical Value Iteration ``wave()``
+front over a 9x10 Fog-of-War Viridian Forest map, styled in the Antigravity UI obsidian-black
+(#09090B) / cyan / gold / emerald visual language.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ import torch
 from PIL import Image, ImageDraw, ImageFilter
 
 from env import PokemonRedEnv
-from models import ACTION_DELTAS, LoopedConvBFS
+from models.wave_brain import ACTION_DELTAS, WaveBrain
 from viz.visualizer import (
     _MONO_BOLD_CANDIDATES,
     _SANS_BOLD_CANDIDATES,
@@ -33,6 +33,7 @@ from viz.visualizer import (
     WAVE_CMAP_LUT,
     _find_font_path,
     _load_font,
+    compute_wave_diagnostics,
 )
 
 FOG_DARK = (6, 6, 8)
@@ -52,20 +53,50 @@ def _compute_frontier_mask(walkable: np.ndarray, seen_mask: np.ndarray) -> np.nd
     return seen & walk & adj_unseen
 
 
-def _stamp_viewport(seen: np.ndarray, px: int, py: int) -> None:
-    """Reveal the authentic 9x10 Game Boy viewport around (px, py) in-place."""
-    gh, gw = seen.shape
-    x0 = max(0, px - 4)
-    x1 = min(gw, px + 6)
-    y0 = max(0, py - 4)
-    y1 = min(gh, py + 5)
-    seen[y0:y1, x0:x1] = True
+def _trace_greedy_uphill_wave_path(
+    scent: np.ndarray,
+    walkable: np.ndarray,
+    seen_mask: np.ndarray,
+    start_xy: tuple[int, int],
+    max_len: int = 160,
+) -> list[tuple[int, int]]:
+    """Trace WaveBrain's exact greedy uphill ascent on its live Tropical Scent Wave."""
+    gh, gw = scent.shape
+    cx, cy = start_xy
+    if not (0 <= cx < gw and 0 <= cy < gh):
+        return []
+    path: list[tuple[int, int]] = [(cx, cy)]
+    visited = {(cx, cy)}
+    for _ in range(max_len):
+        cur_val = float(scent[cy, cx])
+        best_val = cur_val + 1e-5
+        best_next: tuple[int, int] | None = None
+        for dx, dy in ACTION_DELTAS:
+            nx, ny = cx + dx, cy + dy
+            if (
+                0 <= nx < gw
+                and 0 <= ny < gh
+                and (nx, ny) not in visited
+                and seen_mask[ny, nx]
+                and walkable[ny, nx] > 0.5
+            ):
+                nv = float(scent[ny, nx])
+                if nv > best_val:
+                    best_val = nv
+                    best_next = (nx, ny)
+        if best_next is None:
+            break
+        visited.add(best_next)
+        path.append(best_next)
+        cx, cy = best_next
+    return path
 
 
 def _capture_viridian_fog_assets(
     rom_path: Path,
-    forest_state: Path,
-    walk_steps: int = 115,
+    start_state: Path,
+    max_steps: int = 10500,
+    target_fog_pct: float = 58.0,
 ) -> tuple[
     np.ndarray,
     np.ndarray,
@@ -76,118 +107,78 @@ def _capture_viridian_fog_assets(
     list[tuple[int, int]],
     list[tuple[int, int]],
 ]:
-    """Load real Viridian Forest ROM state, stamp authentic 9x10 Fog-of-War exploration, and solve via LoopedConvBFS."""
-    conv_bfs = LoopedConvBFS()
+    """Run real fp16 WaveBrain (hide_warp_dest=True) from start_state and capture a live Viridian Forest wave."""
+    torch.set_num_threads(1)
+    brain = WaveBrain().half().eval()
+    mem = brain.init_memory()
 
-    with PokemonRedEnv(rom_path, window="null") as env:
-        state = env.load_checkpoint(forest_state)
-        for _ in range(120):
-            if state.full_map_walkable is not None and state.full_map_walkable.shape == (48, 34):
-                env.tick(20, render=True)
-                state = env.get_state()
-                if env.get_screen().mean() > 60.0:
-                    break
-            env.tick(5, render=True)
-            state = env.get_state()
+    best_snapshot: (
+        tuple[
+            float,
+            np.ndarray,
+            np.ndarray,
+            np.ndarray,
+            np.ndarray,
+            np.ndarray,
+            tuple[int, int],
+            list[tuple[int, int]],
+            list[tuple[int, int]],
+        ]
+        | None
+    ) = None
 
-        walkable = state.full_map_walkable
-        assert walkable is not None and walkable.shape == (48, 34)
-        gh, gw = walkable.shape
+    with PokemonRedEnv(rom_path, window="null", hide_warp_dest=True) as env:
+        env.load_checkpoint(start_state)
 
-        start_xy = (int(state.player_x), int(state.player_y))
-        warp_positions: list[tuple[int, int]] = [(start_xy[0], min(gh - 1, start_xy[1] + 1))]
-
-        # Walk ~14 steps into Viridian Forest on the real emulator for a crisp, lush, zero-void pixel-art frame
-        full_out = conv_bfs(
-            torch.from_numpy(walkable.astype(np.float32)),
-            player_xy=start_xy,
-            goal_xy=(1, 0),
-            stop_when_reached=True,
-        )
-        guide_logits = full_out.all_logits.cpu().numpy()
-
-        best_screen = env.get_screen()
-        for _ in range(16):
-            cx, cy = int(state.player_x), int(state.player_y)
-            act = int(np.argmax(guide_logits[cy, cx]))
-            env.step_action(act)
-            state = env.get_state()
-            if state.battle_mode != 0:
+        for _ in range(max_steps):
+            obs = env.read_observation()
+            if obs.badges_mask & 1:
                 break
-            cur_screen = env.get_screen()
-            if cur_screen.mean() > 75.0:
-                best_screen = cur_screen
-        gb_screen = best_screen
 
-    # Trace the authentic LoopedConvBFS exploration path across Viridian Forest and stamp
-    # the real 9x10 Game Boy viewport along the first `walk_steps` tiles (~65% revealed, ~35% Fog of War).
-    seen_mask = np.zeros((gh, gw), dtype=bool)
-    trace: list[tuple[int, int]] = [start_xy]
-    cx, cy = start_xy
-    seen_set = {start_xy}
-    for _ in range(max(20, walk_steps)):
-        _stamp_viewport(seen_mask, cx, cy)
-        if (cx, cy) == (1, 0):
-            break
-        act = int(np.argmax(guide_logits[cy, cx]))
-        dx, dy = ACTION_DELTAS[act]
-        nx, ny = cx + dx, cy + dy
-        if not (0 <= nx < gw and 0 <= ny < gh) or (nx, ny) in seen_set:
-            break
-        seen_set.add((nx, ny))
-        trace.append((nx, ny))
-        cx, cy = nx, ny
-    _stamp_viewport(seen_mask, cx, cy)
+            out, mem = brain(obs, mem)
+            if obs.map_id == 0x33 and not obs.in_battle and not obs.dialogue_active:
+                diag = compute_wave_diagnostics(brain, obs, mem)
+                gb = env.get_screen()
+                if (
+                    gb.mean() > 55.0
+                    and gb[:, :24].mean() > 45.0
+                    and gb[:, -24:].mean() > 45.0
+                    and diag.fog_pct >= 42.0
+                ):
+                    cur_grid = diag.cur_grid
+                    seen_mask = cur_grid > 0
+                    walkable = (cur_grid >= 2).astype(np.float32)
+                    frontier_mask = _compute_frontier_mask(walkable, seen_mask)
+                    pxy = (int(obs.player_x), int(obs.player_y))
+                    path = _trace_greedy_uphill_wave_path(diag.scent, walkable, seen_mask, pxy)
+                    warps = [(int(dx), int(dy)) for dx, dy, _ in diag.door_coords]
+                    # Prefer rich mid-exploration frames (~50-70% revealed) with a long real uphill scent path
+                    fog_score = 1.0 - abs(diag.fog_pct - target_fog_pct) / 30.0
+                    path_score = min(len(path), 40) / 40.0
+                    score = fog_score * 2.0 + path_score * 2.0
+                    if best_snapshot is None or score > best_snapshot[0]:
+                        best_snapshot = (
+                            score,
+                            gb.copy(),
+                            walkable.copy(),
+                            seen_mask.copy(),
+                            frontier_mask.copy(),
+                            diag.scent.copy(),
+                            pxy,
+                            path,
+                            warps,
+                        )
+                    if diag.fog_pct >= target_fog_pct and len(path) >= 16:
+                        break
 
-    # Place P near the southern corridor (~14% in) while targeting the leading western frontier tip
-    # so the full indigo -> cyan -> gold wavefront and glowing optimal path snake across the revealed forest!
-    p_idx = min(len(trace) - 1, max(0, int(round(len(trace) * 0.14))))
-    pxy = trace[p_idx]
+            env.press_raw_button(int(out.button))
 
-    frontier_mask = _compute_frontier_mask(walkable, seen_mask)
-    if not np.any(frontier_mask):
-        frontier_mask[0, 1] = True
-
-    # Focus wave source on the leading western frontier (the tip of the explored path!)
-    # so the gold -> cyan -> indigo wavefront + glowing optimal path span the entire revealed maze!
-    tip_x, tip_y = trace[-1]
-    f_ys, f_xs = np.where(frontier_mask)
-    dists = np.abs(f_xs - tip_x) + np.abs(f_ys - tip_y)
-    d_cut = int(np.min(dists)) + 4
-    tip_frontier = np.zeros_like(frontier_mask, dtype=bool)
-    for fy, fx, dd in zip(f_ys.tolist(), f_xs.tolist(), dists.tolist(), strict=False):
-        if dd <= d_cut:
-            tip_frontier[fy, fx] = True
-    wave_sources = tip_frontier if np.any(tip_frontier) else frontier_mask
-
-    seen_walkable = (walkable > 0.5) & seen_mask
-    out = conv_bfs(
-        torch.from_numpy(seen_walkable.astype(np.float32)),
-        player_xy=pxy,
-        goal_mask=torch.from_numpy(wave_sources.astype(np.float32)),
-        num_steps=135,
-        stop_when_reached=False,
-    )
-    wave = out.wave_history[-1].cpu().numpy()
-    all_logits = out.all_logits.cpu().numpy()
-
-    # Trace exact optimal path from P to the leading frontier using LoopedConvBFS logits
-    path: list[tuple[int, int]] = [pxy]
-    cx, cy = pxy
-    visited = {pxy}
-    for _ in range(gh * gw):
-        if wave_sources[cy, cx]:
-            break
-        act = int(np.argmax(all_logits[cy, cx]))
-        dx, dy = ACTION_DELTAS[act]
-        nx, ny = cx + dx, cy + dy
-        if not (0 <= nx < gw and 0 <= ny < gh) or (nx, ny) in visited or not seen_walkable[ny, nx]:
-            break
-        visited.add((nx, ny))
-        path.append((nx, ny))
-        cx, cy = nx, ny
-
-    return gb_screen, walkable, seen_mask, frontier_mask, wave, pxy, path, warp_positions
+    if best_snapshot is None:
+        raise RuntimeError(
+            f"WaveBrain did not capture a bright Viridian Forest (0x33) frame within {max_steps} steps"
+        )
+    _, gb_screen, walkable, seen_mask, frontier_mask, wave_field, pxy, path, warps = best_snapshot
+    return gb_screen, walkable, seen_mask, frontier_mask, wave_field, pxy, path, warps
 
 
 def _render_fog_of_war_wave_panel(
@@ -215,8 +206,15 @@ def _render_fog_of_war_wave_panel(
     if np.any(reached):
         w_vals = wave[reached]
         w_max = float(np.max(w_vals))
-        norm = np.clip(w_vals / max(w_max, 1e-12), 0.0, 1.0)
-        curved = 0.10 + 0.90 * np.power(norm, 0.55)
+        w_p05 = float(np.percentile(w_vals, 5))
+        span = (
+            max(3.0, min(14.0, w_max - w_p05))
+            if (w_max - w_p05) > 0.25
+            else max(3.0, w_max - float(np.min(w_vals)))
+        )
+        lo = w_max - span
+        norm = np.clip((w_vals - lo) / max(w_max - lo, 1e-6), 0.0, 1.0)
+        curved = 0.06 + 0.94 * np.power(norm, 0.85)
         lut_idx = np.clip(np.round(curved * 255.0), 0, 255).astype(np.int32)
         cell_rgb[reached] = WAVE_CMAP_LUT[lut_idx]
 
@@ -325,7 +323,7 @@ def compose_thumbnail_v2(
     width: int = 1280,
     height: int = 720,
 ) -> np.ndarray:
-    """Compose the flagship 16:9 YouTube thumbnail for the 422-param Fog-of-War Red & Blue video."""
+    """Compose the flagship 16:9 YouTube thumbnail for the 17-weight Tropical Value Iteration video."""
     W, H = 1920, 1080
 
     # 1. Antigravity obsidian-black #09090B base with subtle neutral charcoal micro-dot grid
@@ -440,10 +438,10 @@ def compose_thumbnail_v2(
         anchor="mm",
     )
 
-    # Massive Headline: 422 PARAMS (gold + crisp white contrast)
+    # Massive Headline: 17 WEIGHTS (gold + crisp white contrast)
     hero_y = 830
-    h_p1 = "422"
-    h_p2 = " PARAMS"
+    h_p1 = "17"
+    h_p2 = " WEIGHTS"
     w_p1 = draw.textlength(h_p1, font=f_hero)
 
     for ox, oy, a_sh in ((8, 10, 225), (0, 6, 185)):
@@ -469,8 +467,8 @@ def compose_thumbnail_v2(
         stroke_fill=(8, 8, 10, 255),
     )
 
-    # Bottom sub-pill: 844 BYTES  •  RED & BLUE (warm gold/amber)
-    sub_txt = "844 BYTES  •  RED & BLUE"
+    # Bottom sub-pill: 34 BYTES  •  4.58 KB RAM (warm gold/amber)
+    sub_txt = "34 BYTES  •  4.58 KB RAM"
     sub_w = int(round(draw.textlength(sub_txt, font=f_sub) + 60))
     sub_h = 74
     sub_y0 = 948
@@ -489,15 +487,15 @@ def compose_thumbnail_v2(
         anchor="mm",
     )
 
-    # Small clean Fog-of-War map tag anchored over the dark unseen southwest fog quadrant
+    # Small clean Fog-of-War map tag anchored over the dark unseen northwest fog quadrant
     # (zero overlap with revealed trails AND completely clear of YouTube's bottom-right timestamp badge!)
     f_tag = _load_font(mono_bold, 24)
-    tag_txt = "FOG-OF-WAR  •  66P CONVNET"
+    tag_txt = "TROPICAL WAVE  •  99/100 RED & BLUE"
     tag_w = int(round(draw.textlength(tag_txt, font=f_tag) + 32))
     tag_h = 44
-    tx0 = wx0 + 18
+    tx0 = wx0 + 24
     tx1 = tx0 + tag_w
-    ty0 = wy0 + 620
+    ty0 = wy0 + 28
     draw.rounded_rectangle(
         (tx0, ty0, tx1, ty0 + tag_h),
         radius=9,
@@ -522,24 +520,24 @@ def compose_thumbnail_v2(
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Generate crisp 1280x720 + 1920x1080 422-param YouTube thumbnails."
+        description="Generate crisp 1280x720 + 1920x1080 17-weight WaveBrain YouTube thumbnails."
     )
     parser.add_argument("--rom", type=Path, default=Path("roms/pokemon_red.gb"))
+    parser.add_argument("--start-state", type=Path, default=Path("states/reds_house_2f.state"))
+    parser.add_argument("--max-steps", type=int, default=10500)
+    parser.add_argument("--target-fog-pct", type=float, default=58.0)
+    parser.add_argument("--output", type=Path, default=Path("outputs/youtube_thumbnail_v2.png"))
     parser.add_argument(
-        "--forest-state", type=Path, default=Path("states/06_viridian_forest.state")
-    )
-    parser.add_argument("--walk-steps", type=int, default=115)
-    parser.add_argument("--output", type=Path, default=Path("outputs/youtube_thumbnail_384.png"))
-    parser.add_argument(
-        "--output-1080p", type=Path, default=Path("outputs/youtube_thumbnail_384_1080p.png")
+        "--output-1080p", type=Path, default=Path("outputs/youtube_thumbnail_v2_1080p.png")
     )
     args = parser.parse_args()
 
     gb_screen, walkable, seen_mask, frontier_mask, wave, pxy, path, warps = (
         _capture_viridian_fog_assets(
             args.rom,
-            args.forest_state,
-            walk_steps=args.walk_steps,
+            args.start_state,
+            max_steps=args.max_steps,
+            target_fog_pct=args.target_fog_pct,
         )
     )
 
