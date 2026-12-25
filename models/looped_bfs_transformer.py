@@ -88,6 +88,9 @@ class BFSForwardOutput:
     reached_history: torch.Tensor
     is_reachable: bool
     num_iterations: int
+    player_residual: torch.Tensor | None = None
+    player_ffn_hidden: torch.Tensor | None = None
+    player_head_oob_weights: torch.Tensor | None = None
 
 
 class LoopedBFSTransformerBlock(nn.Module):
@@ -365,8 +368,10 @@ class LoopedBFSTransformer(nn.Module):
 
         post_reach_steps = 0
         player_reached = False
+        h_last_in = h
 
         for _ in range(max_steps):
+            h_last_in = h
             prev_r = h[:num_cells, CH_R]
             h = self.block(h, attn_weights=attn_weights)
             curr_r = h[:num_cells, CH_R]
@@ -406,6 +411,15 @@ class LoopedBFSTransformer(nn.Module):
         action = int(torch.argmax(logits).item())
         is_reachable = bool(float((is_player_mask @ h[:num_cells, CH_R]).item()) >= 0.5)
 
+        # Capture live player-token internal activations from the final iteration
+        player_idx = py * width + px
+        player_residual = h[player_idx].clone()
+        player_head_oob_weights = attn_weights[:, player_idx, -1].clone()
+        v_last_in = self.block.W_V(h_last_in)  # (N, 1)
+        ctx_player_last = torch.matmul(attn_weights[:, player_idx, :], v_last_in).squeeze(-1)  # (4,)
+        h1_player_last = h_last_in[player_idx] + self.block.W_O(ctx_player_last)
+        player_ffn_hidden = torch.relu(self.block.fc1(h1_player_last))
+
         wave_history = torch.stack(wave_frames, dim=0)
         reached_history = torch.stack(reached_frames, dim=0)
 
@@ -417,4 +431,7 @@ class LoopedBFSTransformer(nn.Module):
             reached_history=reached_history,
             is_reachable=is_reachable,
             num_iterations=len(wave_frames),
+            player_residual=player_residual,
+            player_ffn_hidden=player_ffn_hidden,
+            player_head_oob_weights=player_head_oob_weights,
         )

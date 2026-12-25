@@ -420,6 +420,95 @@ def test_render_full_maps_and_performance(visualizer: SplitScreenVisualizer) -> 
     assert avg_ms < 40.0, f"Expected fast 48x34 1080p rendering, got {avg_ms:.2f} ms/frame"
 
 
+def test_render_overworld_and_battle_live_activations(visualizer: SplitScreenVisualizer) -> None:
+    """Verify both 394-param overworld activation strip and 265-param battle neural canvas."""
+    # 1. Overworld 48x34 full map + live 394-param activations
+    ow_data = _make_frame_data(grid_shape=(48, 34), mode="OVERWORLD_TRANSFORMER", with_path=True, with_logits=True)
+    ow_data.param_count = 659
+    ow_data.quest_label = "Viridian Forest — Exit North (1, 0)"
+    ow_plain = visualizer.render_frame(ow_data)
+
+    ow_data.activations = {
+        "player_residual": np.array([0.0, 23.0, 529.0, 1.0, 0.0, 1.0, 0.0, 1.0, 2.0, 0.0], dtype=np.float32),
+        "player_ffn_hidden": np.array([2.0, 1.0, 1.0, 2.0], dtype=np.float32),
+        "player_head_oob_weights": np.array([0.0, 1.0, 0.0, 0.0], dtype=np.float32),
+    }
+    ow_act = visualizer.render_frame(ow_data)
+    assert ow_act.shape == (1080, 1920, 3)
+    assert ow_act.dtype == np.uint8
+    assert not np.array_equal(ow_plain, ow_act)
+
+    # 2. Battle 265-param neural activation view (15x15 type chart + 4x4 move ReLU + 2 heal ReLU)
+    tc = np.zeros((15, 15), dtype=np.float32)
+    tc[9, 5] = 1.0   # WAT vs RCK = 2x
+    tc[9, 4] = 1.0   # WAT vs GND = 2x
+    tc[0, 5] = -1.0  # NOR vs RCK = 0.5x
+    tc[0, 7] = -50.0 # NOR vs GHO = 0x
+
+    enemy_vec = np.zeros(15, dtype=np.float32)
+    enemy_vec[4] = 1.0  # GND
+    enemy_vec[5] = 1.0  # RCK
+
+    move_oh = np.zeros((4, 15), dtype=np.float32)
+    move_oh[0, 9] = 1.0  # BUBBLE (WAT)
+    move_oh[1, 0] = 1.0  # TACKLE (NOR)
+    move_oh[2, 0] = 1.0  # TAIL WHIP (NOR)
+
+    battle_data = _make_frame_data(grid_shape=(14, 10), mode="BATTLE_MLP", with_path=False, with_logits=False)
+    battle_data.param_count = 659
+    battle_data.logits = np.array([16.9, 14.1, 1.0, -1000.0, 0.0], dtype=np.float32)
+    battle_data.chosen_action = 0
+    battle_data.action_labels = ("BUBBLE", "TACKLE", "TAIL WHIP", "---", "HEAL/SW")
+    battle_data.quest_label = "Pewter Gym — Defeat Brock"
+
+    battle_plain = visualizer.render_frame(battle_data)
+    battle_data.activations = {
+        "type_chart_weights": tc,
+        "enemy_type_vec": enemy_vec,
+        "move_type_onehot": move_oh,
+        "enemy_type_eff": tc @ enemy_vec,
+        "move_hidden": np.array(
+            [
+                [16.91, 0.0, 0.0, 0.0],
+                [14.13, 0.0, 0.0, 0.0],
+                [0.0, 1.0, 0.0, 0.0],
+                [0.0, 0.0, 1.0, 0.0],
+            ],
+            dtype=np.float32,
+        ),
+        "heal_hidden": np.array([0.0, 0.0], dtype=np.float32),
+        "hp_ratio": 0.86,
+        "has_potion": True,
+        "heal_threshold": 0.35,
+    }
+    battle_act = visualizer.render_frame(battle_data)
+    assert battle_act.shape == (1080, 1920, 3)
+    assert battle_act.dtype == np.uint8
+    assert not np.array_equal(battle_plain, battle_act)
+
+    # Also test triggered heal gate (<35% HP + potion)
+    battle_data.activations = dict(
+        battle_data.activations,
+        heal_hidden=np.array([150.0, 149.0], dtype=np.float32),
+        hp_ratio=0.20,
+        has_potion=True,
+    )
+    battle_data.logits = np.array([16.9, 14.1, 1.0, -1000.0, 30.0], dtype=np.float32)
+    battle_data.chosen_action = 4
+    battle_heal = visualizer.render_frame(battle_data)
+    assert not np.array_equal(battle_act, battle_heal)
+
+    # Verify fast rendering (<15ms target, generous 40ms CI guard)
+    for sample in (ow_act_data := ow_data, battle_data):
+        visualizer.render_frame(sample)
+        n = 15
+        t0 = time.perf_counter()
+        for _ in range(n):
+            visualizer.render_frame(sample)
+        avg_ms = (time.perf_counter() - t0) * 1000.0 / n
+        assert avg_ms < 40.0, f"Activation render too slow: {avg_ms:.2f} ms/frame"
+
+
 def test_render_frame_performance(visualizer: SplitScreenVisualizer) -> None:
     data = _make_frame_data(grid_shape=(20, 20))
     data.quest_label = "Viridian Forest — Head North"

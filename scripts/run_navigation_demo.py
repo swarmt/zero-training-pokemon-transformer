@@ -251,6 +251,21 @@ class SyntheticOverworldEnv:
         return None
 
 
+def _build_overworld_activations(output: BFSForwardOutput) -> dict[str, Any] | None:
+    """Extract numpy activation arrays from ``BFSForwardOutput`` for 1080p visualization."""
+    if (
+        output.player_residual is None
+        or output.player_ffn_hidden is None
+        or output.player_head_oob_weights is None
+    ):
+        return None
+    return {
+        "player_residual": output.player_residual.detach().cpu().numpy(),
+        "player_ffn_hidden": output.player_ffn_hidden.detach().cpu().numpy(),
+        "player_head_oob_weights": output.player_head_oob_weights.detach().cpu().numpy(),
+    }
+
+
 def _install_sigterm_handler() -> Any | None:
     """Convert SIGTERM to KeyboardInterrupt on the main thread so MP4 writers finalize cleanly."""
     if threading.current_thread() is not threading.main_thread():
@@ -439,6 +454,7 @@ def run_navigation_demo(
                 with env_lock:
                     game_screen = env.get_screen()
 
+                ow_activations = _build_overworld_activations(output)
                 base_data = VizFrameData(
                     game_screen=game_screen,
                     walkable=walkable,
@@ -457,6 +473,7 @@ def run_navigation_demo(
                     world_goal_xy=target_world,
                     badges=state.badge_count,
                     step_index=steps_taken,
+                    activations=ow_activations,
                 )
 
                 telemetry = {
@@ -541,6 +558,7 @@ def run_navigation_demo(
                         world_goal_xy=target_world,
                         badges=after_state.badge_count,
                         step_index=steps_taken,
+                        activations=ow_activations,
                     )
                     fr = (
                         visualizer.render_and_record(final_data)

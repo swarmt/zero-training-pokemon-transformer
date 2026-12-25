@@ -301,6 +301,78 @@ def test_gen1_ram_type_id_conversion_and_batched_forward(mlp: BattleMLP) -> None
     assert int(torch.argmax(logits_batch[1]).item()) == int(BattleAction.HEAL_OR_SWITCH)
 
 
+def test_live_battle_activation_tensors(mlp: BattleMLP) -> None:
+    """Verify live internal activation shapes/values on BattleForwardOutput (265 params)."""
+    assert mlp.parameter_count() == 265
+
+    # Squirtle vs Brock's Onix (ROCK/GROUND) at low HP with Potion
+    out = mlp.select_action(
+        player_types=(Gen1Type.WATER, Gen1Type.WATER),
+        enemy_types=(Gen1Type.ROCK, Gen1Type.GROUND),
+        move_ids=(145, 33, 39, 0),  # Bubble, Tackle, Tail Whip, empty
+        move_pps=(30, 35, 30, 0),
+        hp_ratio=0.20,
+        has_potion=True,
+    )
+    assert out.type_chart_weights is not None
+    assert out.type_chart_weights.shape == (15, 15)
+    assert float(out.type_chart_weights[int(Gen1Type.WATER), int(Gen1Type.ROCK)].item()) == 1.0
+    assert float(out.type_chart_weights[int(Gen1Type.WATER), int(Gen1Type.GROUND)].item()) == 1.0
+    assert float(out.type_chart_weights[int(Gen1Type.NORMAL), int(Gen1Type.GHOST)].item()) == -50.0
+
+    assert out.enemy_type_vec is not None
+    assert out.enemy_type_vec.shape == (15,)
+    assert float(out.enemy_type_vec[int(Gen1Type.ROCK)].item()) == 1.0
+    assert float(out.enemy_type_vec[int(Gen1Type.GROUND)].item()) == 1.0
+    assert float(out.enemy_type_vec.sum().item()) == 2.0
+
+    assert out.move_type_onehot is not None
+    assert out.move_type_onehot.shape == (4, 15)
+    assert float(out.move_type_onehot[0, int(Gen1Type.WATER)].item()) == 1.0
+    assert float(out.move_type_onehot[1, int(Gen1Type.NORMAL)].item()) == 1.0
+    assert float(out.move_type_onehot[2].sum().item()) == 0.0  # status move
+    assert float(out.move_type_onehot[3].sum().item()) == 0.0  # empty slot
+
+    assert out.enemy_type_eff is not None
+    assert out.enemy_type_eff.shape == (15,)
+    assert float(out.enemy_type_eff[int(Gen1Type.WATER)].item()) == 2.0   # 4x
+    assert float(out.enemy_type_eff[int(Gen1Type.GRASS)].item()) == 2.0   # 4x
+    assert float(out.enemy_type_eff[int(Gen1Type.NORMAL)].item()) == -1.0 # 0.5x
+    assert float(out.enemy_type_eff[int(Gen1Type.ELECTRIC)].item()) == -50.0  # 0x
+
+    assert out.move_hidden is not None
+    assert out.move_hidden.shape == (4, 4)
+    # Slot 0 (Bubble): DMG > 16, STAT=0, INV=0, IMM=0
+    assert float(out.move_hidden[0, 0].item()) > 16.0
+    assert float(out.move_hidden[0, 1:].abs().sum().item()) == 0.0
+    # Slot 2 (Tail Whip): STAT == 1.0
+    assert float(out.move_hidden[2, 1].item()) == 1.0
+    # Slot 3 (empty): INV == 1.0
+    assert float(out.move_hidden[3, 2].item()) == 1.0
+
+    assert out.heal_hidden is not None
+    assert out.heal_hidden.shape == (2,)
+    # Low HP (0.20 < 0.35) + Potion -> both heal neurons fire with diff == 1.0
+    assert float((out.heal_hidden[0] - out.heal_hidden[1]).item()) == pytest.approx(1.0)
+    assert out.hp_ratio == pytest.approx(0.20)
+    assert out.has_potion is True
+
+    # Immunity check: ThunderShock vs Onix fires move_hidden[0, 3] (IMM) == 40.0
+    out_imm = mlp.select_action(
+        player_types=(Gen1Type.ELECTRIC, Gen1Type.ELECTRIC),
+        enemy_types=(Gen1Type.ROCK, Gen1Type.GROUND),
+        move_ids=(84, 98, 0, 0),
+        move_pps=(30, 30, 0, 0),
+        hp_ratio=0.90,
+        has_potion=False,
+    )
+    assert out_imm.move_hidden is not None
+    assert float(out_imm.move_hidden[0, 3].item()) == pytest.approx(40.0)
+    assert out_imm.heal_hidden is not None
+    assert torch.equal(out_imm.heal_hidden, torch.zeros(2))
+    assert out_imm.has_potion is False
+
+
 def test_zero_training_weights_and_static_checks(mlp: BattleMLP) -> None:
     """Confirm requires_grad=False on all parameters and zero training code."""
     params = list(mlp.parameters())

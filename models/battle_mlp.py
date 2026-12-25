@@ -349,6 +349,14 @@ class BattleForwardOutput:
     move_scores: torch.Tensor
     heal_score: float
     action_labels: tuple[str, ...]
+    type_chart_weights: torch.Tensor | None = None
+    enemy_type_vec: torch.Tensor | None = None
+    move_type_onehot: torch.Tensor | None = None
+    enemy_type_eff: torch.Tensor | None = None
+    move_hidden: torch.Tensor | None = None
+    heal_hidden: torch.Tensor | None = None
+    hp_ratio: float = 1.0
+    has_potion: bool = False
 
 
 class BattleMLP(nn.Module):
@@ -498,8 +506,11 @@ class BattleMLP(nn.Module):
         return feats
 
     @torch.no_grad()
-    def forward(self, features: torch.Tensor) -> torch.Tensor:
-        """Compute ``(5,)`` (or ``(B, 5)``) action logits strictly via hand-written layers."""
+    def _forward_with_activations(
+        self,
+        features: torch.Tensor,
+    ) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
+        """Run all hand-written layers and return ``(logits, internal_activations)``."""
         x = features.to(dtype=self.type_chart.weight.dtype, device=self.type_chart.weight.device)
         prefix = x.shape[:-1]
 
@@ -524,12 +535,29 @@ class BattleMLP(nn.Module):
             [type_eff, stab, log2_power, is_damaging, is_valid, is_status],
             dim=-1,
         )
-        move_logits = self.move_fc2(torch.relu(self.move_fc1(move_in))).squeeze(-1)
+        move_hidden = torch.relu(self.move_fc1(move_in))
+        move_logits = self.move_fc2(move_hidden).squeeze(-1)
 
         # Low-HP + Potion ReLU threshold head
-        heal_logit = self.heal_fc2(torch.relu(self.heal_fc1(hp_and_pot)))
+        heal_hidden = torch.relu(self.heal_fc1(hp_and_pot))
+        heal_logit = self.heal_fc2(heal_hidden)
 
-        return torch.cat([move_logits, heal_logit], dim=-1)
+        logits = torch.cat([move_logits, heal_logit], dim=-1)
+        activations = {
+            "type_chart_weights": self.type_chart.weight.detach(),
+            "enemy_type_vec": enemy_types,
+            "move_type_onehot": move_types,
+            "enemy_type_eff": enemy_eff_by_type,
+            "move_hidden": move_hidden,
+            "heal_hidden": heal_hidden,
+        }
+        return logits, activations
+
+    @torch.no_grad()
+    def forward(self, features: torch.Tensor) -> torch.Tensor:
+        """Compute ``(5,)`` (or ``(B, 5)``) action logits strictly via hand-written layers."""
+        logits, _ = self._forward_with_activations(features)
+        return logits
 
     @torch.no_grad()
     def select_action(
@@ -553,7 +581,7 @@ class BattleMLP(nn.Module):
             has_potion=has_potion,
             types_are_ram_ids=types_are_ram_ids,
         )
-        logits = self.forward(features)
+        logits, acts = self._forward_with_activations(features)
         action = BattleAction(int(torch.argmax(logits).item()))
 
         labels: list[str] = []
@@ -563,10 +591,19 @@ class BattleMLP(nn.Module):
             labels.append(info.name if info is not None else "---")
         labels.append("HEAL/SW")
 
+        clamped_hp = min(1.0, max(0.0, float(hp_ratio)))
         return BattleForwardOutput(
             logits=logits,
             action=action,
             move_scores=logits[:NUM_MOVES],
             heal_score=float(logits[int(BattleAction.HEAL_OR_SWITCH)].item()),
             action_labels=tuple(labels),
+            type_chart_weights=acts["type_chart_weights"],
+            enemy_type_vec=acts["enemy_type_vec"],
+            move_type_onehot=acts["move_type_onehot"],
+            enemy_type_eff=acts["enemy_type_eff"],
+            move_hidden=acts["move_hidden"],
+            heal_hidden=acts["heal_hidden"],
+            hp_ratio=clamped_hp,
+            has_potion=bool(has_potion),
         )

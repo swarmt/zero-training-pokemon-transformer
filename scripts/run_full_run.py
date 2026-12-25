@@ -162,6 +162,48 @@ def solve_full_map_with_bfs_transformer(
     return out, viz_wave, viz_path, clamped_player, clamped_goal
 
 
+def _build_overworld_activations(output: BFSForwardOutput) -> dict[str, Any] | None:
+    """Extract numpy activation arrays from ``BFSForwardOutput`` for 1080p visualization."""
+    if (
+        output.player_residual is None
+        or output.player_ffn_hidden is None
+        or output.player_head_oob_weights is None
+    ):
+        return None
+    return {
+        "player_residual": output.player_residual.detach().cpu().numpy(),
+        "player_ffn_hidden": output.player_ffn_hidden.detach().cpu().numpy(),
+        "player_head_oob_weights": output.player_head_oob_weights.detach().cpu().numpy(),
+    }
+
+
+def _build_battle_activations(
+    output: BattleForwardOutput,
+    heal_threshold: float,
+) -> dict[str, Any] | None:
+    """Extract numpy activation arrays from ``BattleForwardOutput`` for 1080p visualization."""
+    if (
+        output.type_chart_weights is None
+        or output.enemy_type_vec is None
+        or output.move_type_onehot is None
+        or output.enemy_type_eff is None
+        or output.move_hidden is None
+        or output.heal_hidden is None
+    ):
+        return None
+    return {
+        "type_chart_weights": output.type_chart_weights.detach().cpu().numpy(),
+        "enemy_type_vec": output.enemy_type_vec.detach().cpu().numpy(),
+        "move_type_onehot": output.move_type_onehot.detach().cpu().numpy(),
+        "enemy_type_eff": output.enemy_type_eff.detach().cpu().numpy(),
+        "move_hidden": output.move_hidden.detach().cpu().numpy(),
+        "heal_hidden": output.heal_hidden.detach().cpu().numpy(),
+        "hp_ratio": float(output.hp_ratio),
+        "has_potion": bool(output.has_potion),
+        "heal_threshold": float(heal_threshold),
+    }
+
+
 def evaluate_battle_mlp(
     battle_model: BattleMLP,
     battle_state: BattleState,
@@ -345,7 +387,9 @@ def run_full_progression(
     last_iter = 0
     last_quest_label = "INITIALIZING..."
     last_world_goal: tuple[int, int] | None = None
+    last_activations: dict[str, Any] | None = None
     tick_counter = 0
+    _UNSET = object()
 
     def _emit_frame(
         state: GameState,
@@ -362,14 +406,17 @@ def run_full_progression(
         iteration: int | None = None,
         quest_label: str | None = None,
         world_goal: tuple[int, int] | None = None,
+        activations: Any = _UNSET,
         force: bool = False,
     ) -> None:
         nonlocal last_push_ts, frames_rendered, screenshot_saved
         nonlocal last_walkable, last_wave, last_player_xy, last_goal_xy
         nonlocal last_opt_path, last_logits, last_chosen_action, last_action_labels
-        nonlocal last_mode, last_iter, last_quest_label, last_world_goal
+        nonlocal last_mode, last_iter, last_quest_label, last_world_goal, last_activations
 
         if mode is not None:
+            if mode != last_mode and activations is _UNSET:
+                last_activations = None
             last_mode = mode
         if walkable is not None:
             last_walkable = walkable
@@ -393,6 +440,8 @@ def run_full_progression(
             last_quest_label = quest_label
         if world_goal is not None:
             last_world_goal = world_goal
+        if activations is not _UNSET:
+            last_activations = activations
 
         if visualizer is None:
             return
@@ -424,6 +473,7 @@ def run_full_progression(
             badges=state.badge_count,
             step_index=steps_taken,
             quest_label=last_quest_label,
+            activations=last_activations,
         )
         frame = (
             visualizer.render_and_record(data)
@@ -610,6 +660,7 @@ def run_full_progression(
                         action_labels=battle_out.action_labels,
                         optimal_path=[],
                         quest_label=battle_label,
+                        activations=_build_battle_activations(battle_out, battle_model.heal_threshold),
                         force=True,
                     )
                     with env_lock:
@@ -637,6 +688,7 @@ def run_full_progression(
                             action_labels=battle_out.action_labels,
                             optimal_path=[],
                             quest_label=battle_label,
+                            activations=_build_battle_activations(battle_out, battle_model.heal_threshold),
                             force=True,
                         )
                         with env_lock:
@@ -760,6 +812,7 @@ def run_full_progression(
                 iteration=bfs_out.num_iterations,
                 quest_label=directive.quest_label,
                 world_goal=world_goal,
+                activations=_build_overworld_activations(bfs_out),
                 force=True,
             )
 

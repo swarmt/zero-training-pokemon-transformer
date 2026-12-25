@@ -506,6 +506,46 @@ def test_full_map_viridian_forest_and_route2_shortest_path(
     assert dist[start_xy[1] + dy][start_xy[0] + dx] == opt_len - 1
 
 
+def test_live_player_activation_tensors(model: LoopedBFSTransformer) -> None:
+    """Verify exact shapes and values of live player activation fields (394 params intact)."""
+    assert model.parameter_count() == 394
+    walkable = torch.ones((6, 7), dtype=torch.bool)
+    # Corner player (0, 0) has UP and LEFT routed to OOB sink, DOWN and RIGHT to grid neighbors
+    out_corner = model(walkable, (0, 0), (4, 3), num_steps=10, stop_when_reached=False)
+
+    assert out_corner.player_residual is not None
+    assert out_corner.player_residual.shape == (10,)
+    assert float(out_corner.player_residual[3].item()) == 1.0  # is_grid
+    assert float(out_corner.player_residual[4].item()) == 0.0  # is_oob
+    assert float(out_corner.player_residual[5].item()) == 1.0  # is_walkable
+    assert float(out_corner.player_residual[6].item()) == 0.0  # is_goal
+    assert float(out_corner.player_residual[7].item()) == 1.0  # r == 1
+    assert float(out_corner.player_residual[8].item()) == float(10 + 1 - 7)  # v == T+1-dist
+    assert float(out_corner.player_residual[9].item()) == 0.0  # scratch_r_sum cleared
+
+    assert out_corner.player_head_oob_weights is not None
+    assert out_corner.player_head_oob_weights.shape == (4,)
+    assert torch.equal(
+        out_corner.player_head_oob_weights,
+        torch.tensor([1.0, 0.0, 1.0, 0.0]),  # UP=OOB, DOWN=grid, LEFT=OOB, RIGHT=grid
+    )
+
+    assert out_corner.player_ffn_hidden is not None
+    assert out_corner.player_ffn_hidden.shape == (4,)
+    # At corner (0, 0), 2 interior neighbors (DOWN, RIGHT) + self r=1 => z=3 => 4z-2=10, 4z-3=9
+    assert torch.allclose(
+        out_corner.player_ffn_hidden,
+        torch.tensor([10.0, 9.0, 1.0, 2.0]),
+    )
+
+    # Interior player (3, 3) has all 4 heads routed to grid neighbors (0.0 OOB weight)
+    out_interior = model(walkable, (3, 3), (4, 3), stop_when_reached=True)
+    assert out_interior.player_head_oob_weights is not None
+    assert torch.equal(out_interior.player_head_oob_weights, torch.zeros(4))
+    assert not out_interior.player_residual.requires_grad
+    assert not out_interior.player_ffn_hidden.requires_grad
+
+
 def test_zero_training_static_and_introspection(model: LoopedBFSTransformer) -> None:
     """Verify requires_grad=False everywhere and zero training/search code in models/."""
     params = list(model.parameters())

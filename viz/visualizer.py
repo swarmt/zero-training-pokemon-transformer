@@ -48,6 +48,19 @@ UNREACHED_GRID = (27, 37, 56)    # #1B2538
 ACTION_NAMES = ("UP", "DOWN", "LEFT", "RIGHT")
 ACTION_ARROWS = ("▲", "▼", "◄", "►")
 
+# Exact 0..14 Gen1Type order matching models/battle_mlp.py type_chart.weight
+GEN1_TYPE_ABBR: tuple[str, ...] = (
+    "NOR", "FGT", "FLY", "PSN", "GND", "RCK", "BUG", "GHO",
+    "FIR", "WAT", "GRS", "ELC", "PSY", "ICE", "DRG",
+)
+OVERWORLD_RESIDUAL_LABELS: tuple[str, ...] = (
+    "x", "y", "r²", "grd", "oob", "wlk", "gol", "r", "v", "Σr",
+)
+OVERWORLD_FFN_LABELS: tuple[str, ...] = ("z+", "z-", "r", "Σr")
+OVERWORLD_HEAD_LABELS: tuple[str, ...] = ("U", "D", "L", "R")
+BATTLE_NEURON_LABELS: tuple[str, ...] = ("DMG", "STAT", "INV", "IMM")
+BATTLE_NEURON_FC2: tuple[str, ...] = ("×+1", "×+1", "×-1k", "×-1")
+
 
 def _build_wave_colormap() -> np.ndarray:
     """Build a vivid 256-entry RGB scientific colormap (deep indigo -> azure -> cyan -> solar gold)."""
@@ -160,6 +173,7 @@ class VizFrameData:
     step_index: int = 0
     action_labels: tuple[str, ...] | None = None
     quest_label: str = ""
+    activations: dict[str, Any] | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -221,6 +235,11 @@ class SplitScreenVisualizer:
             "bar_slot": _load_font(mono_bold, int(11 * self._s)),
             "quest_badge": _load_font(sans_bold, int(11 * self._s)),
             "quest_text": _load_font(sans_bold, int(14 * self._s)),
+            "act_head": _load_font(sans_bold, int(11 * self._s)),
+            "act_micro": _load_font(sans_bold, int(10 * self._s)),
+            "act_mono": _load_font(mono_bold, int(11 * self._s)),
+            "act_mono_sm": _load_font(mono_bold, int(10 * self._s)),
+            "act_mono_lg": _load_font(mono_bold, int(13 * self._s)),
             "marker": _load_font(sans_bold, int(15 * self._s)),
         }
         self._marker_font_path = sans_bold
@@ -264,10 +283,18 @@ class SplitScreenVisualizer:
         # Left telemetry footer (bottom aligned with right readout card at y=1044)
         self._footer_rect = (self._rx(52), self._ry(906), self._rx(924), self._ry(1044))
 
-        # Right BFS wave area + vertical colorbar + legend
+        # Right BFS wave area + vertical colorbar + legend (default, when activations is None)
         self._grid_area = (self._rx(996), self._ry(166), self._rx(1808), self._ry(818))
         self._cbar_rect = (self._rx(1826), self._ry(194), self._rx(1844), self._ry(790))
         self._legend_y = self._ry(828)
+
+        # Compact right-pane areas when live neural activations are supplied
+        self._right_inner_clear = (self._rx(980), self._ry(162), self._rx(1884), self._ry(852))
+        self._grid_area_compact = (self._rx(996), self._ry(164), self._rx(1808), self._ry(714))
+        self._cbar_rect_compact = (self._rx(1826), self._ry(188), self._rx(1844), self._ry(690))
+        self._legend_y_compact = self._ry(722)
+        self._ow_act_rect = (self._rx(996), self._ry(748), self._rx(1868), self._ry(846))
+        self._battle_act_rect = (self._rx(996), self._ry(166), self._rx(1868), self._ry(846))
 
         # Right Readout Head panel (188px tall to cleanly fit 4 or 5+ bars)
         self._readout_rect = (self._rx(996), self._ry(856), self._rx(1868), self._ry(1044))
@@ -761,26 +788,36 @@ class SplitScreenVisualizer:
         cy = (ry1 - ry0) // 2
 
         is_battle = "BATTLE" in data.mode.upper()
+        has_battle_act = is_battle and self._has_battle_activations(data.activations)
         dot_col = ACCENT_AMBER if is_battle else ACCENT_CYAN
         dot_r = max(3, self._rs(4.5))
         dot_cx = self._rs(14)
 
-        title = (
-            "BATTLE MLP ACTIVE  •  OVERWORLD GRID SNAPSHOT"
-            if is_battle
-            else "TRANSFORMER INTERNAL STATE  •  BFS WAVEFRONT"
-        )
-        draw.text((dot_cx + self._rs(14), cy), title, font=self._fonts["subhead"], fill=TEXT_SECONDARY, anchor="lm")
+        if has_battle_act:
+            title = "BATTLE MLP INTERNAL ACTIVATIONS  •  265 PARAMS"
+            meta = "225 TYPE CHART  +  32 MOVE  +  8 HEAL"
+        elif is_battle:
+            title = "BATTLE MLP ACTIVE  •  OVERWORLD GRID SNAPSHOT"
+            gh, gw = data.walkable.shape[:2]
+            meta = f"{gh} × {gw} MAP  •  {gh * gw:,} TOKENS"
+        else:
+            title = "TRANSFORMER INTERNAL STATE  •  BFS WAVEFRONT"
+            gh, gw = data.walkable.shape[:2]
+            meta = f"{gh} × {gw} MAP  •  {gh * gw:,} TOKENS"
 
-        gh, gw = data.walkable.shape[:2]
-        meta = f"{gh} × {gw} MAP  •  {gh * gw:,} TOKENS"
+        draw.text((dot_cx + self._rs(14), cy), title, font=self._fonts["subhead"], fill=TEXT_SECONDARY, anchor="lm")
         draw.text((w - self._rs(12), cy), meta, font=self._fonts["subhead_mono"], fill=TEXT_MUTED, anchor="rm")
 
         roi_arr = np.array(roi, dtype=np.uint8)
         cv2.circle(roi_arr, (dot_cx, cy), dot_r, dot_col, -1, cv2.LINE_AA)
         canvas[ry0:ry1, rx0:rx1] = roi_arr
 
-    def _render_bfs_grid(self, canvas: np.ndarray, data: VizFrameData) -> None:
+    def _render_bfs_grid(
+        self,
+        canvas: np.ndarray,
+        data: VizFrameData,
+        grid_area: tuple[int, int, int, int] | None = None,
+    ) -> None:
         walkable = np.asarray(data.walkable, dtype=np.float32) > 0.5
         wave = np.asarray(data.wave, dtype=np.float32)
         if walkable.ndim != 2:
@@ -789,7 +826,7 @@ class SplitScreenVisualizer:
         if wave.shape != (gh, gw):
             wave = np.zeros((gh, gw), dtype=np.float32)
 
-        ax0, ay0, ax1, ay1 = self._grid_area
+        ax0, ay0, ax1, ay1 = grid_area if grid_area is not None else self._grid_area
         avail_w = ax1 - ax0
         avail_h = ay1 - ay0
 
@@ -1234,6 +1271,701 @@ class SplitScreenVisualizer:
         canvas[ry0:ry1, rx0:rx1] = np.asarray(roi)
 
     # -----------------------------------------------------------------------
+    # Live Neural Activation Panels (394-param Overworld & 265-param Battle)
+    # -----------------------------------------------------------------------
+    @staticmethod
+    def _has_overworld_activations(activations: dict[str, Any] | None) -> bool:
+        if not activations:
+            return False
+        return any(
+            activations.get(k) is not None
+            for k in ("player_residual", "player_ffn_hidden", "player_head_oob_weights")
+        )
+
+    @staticmethod
+    def _has_battle_activations(activations: dict[str, Any] | None) -> bool:
+        if not activations:
+            return False
+        return any(
+            activations.get(k) is not None
+            for k in ("type_chart_weights", "move_hidden", "heal_hidden")
+        )
+
+    @staticmethod
+    def _fmt_compact(val: float) -> str:
+        if not np.isfinite(val):
+            return "—"
+        av = abs(val)
+        if av < 0.005:
+            return "0"
+        if av >= 1000.0:
+            return f"{val / 1000.0:.1f}k"
+        if av >= 100.0 or abs(val - round(val)) < 0.02:
+            return f"{int(round(val))}"
+        if av >= 10.0:
+            return f"{val:.1f}"
+        return f"{val:.1f}"
+
+    def _draw_colorbar_and_legend_dynamic(self, canvas: np.ndarray) -> None:
+        """Render the compact vertical colorbar and legend when overworld activations are shown."""
+        # Colorbar ROI
+        cx0, cy0, cx1, cy1 = self._cbar_rect_compact
+        pad_y = self._rs(24)
+        pad_x = self._rs(18)
+        bx0 = max(0, cx0 - pad_x)
+        by0 = max(0, cy0 - pad_y)
+        bx1 = min(self.width, cx1 + pad_x)
+        by1 = min(self.height, cy1 + pad_y)
+        cbar_roi = Image.fromarray(canvas[by0:by1, bx0:bx1])
+        cdraw = ImageDraw.Draw(cbar_roi)
+        lcx0, lcy0, lcx1, lcy1 = cx0 - bx0, cy0 - by0, cx1 - bx0, cy1 - by0
+        cdraw.rounded_rectangle(
+            (lcx0 - 2, lcy0 - 2, lcx1 + 2, lcy1 + 2),
+            radius=self._rs(4),
+            fill=CARD_INNER,
+            outline=BORDER_SUBTLE,
+            width=1,
+        )
+        cbar_h = max(2, lcy1 - lcy0)
+        for dy in range(cbar_h):
+            lut_idx = int(round((1.0 - dy / max(1, cbar_h - 1)) * 255))
+            col = tuple(int(v) for v in WAVE_CMAP_LUT[lut_idx])
+            cdraw.line((lcx0, lcy0 + dy, lcx1, lcy0 + dy), fill=col)
+        cbar_mid = (lcx0 + lcx1) // 2
+        cdraw.text((cbar_mid, lcy0 - self._rs(13)), "PEAK", font=self._fonts["cbar"], fill=ACCENT_GOLD, anchor="mm")
+        cdraw.text((cbar_mid, lcy1 + self._rs(13)), "WAVE", font=self._fonts["cbar"], fill=ACCENT_CYAN_SOFT, anchor="mm")
+        canvas[by0:by1, bx0:bx1] = np.asarray(cbar_roi)
+
+        # Compact legend strip ROI
+        gx0, _, gx1, _ = self._grid_area_compact
+        ly0 = self._legend_y_compact - self._rs(4)
+        ly1 = self._legend_y_compact + self._rs(22)
+        lroi = Image.fromarray(canvas[ly0:ly1, gx0:gx1])
+        ldraw = ImageDraw.Draw(lroi)
+        saved_ly = self._legend_y
+        saved_ga = self._grid_area
+        try:
+            self._legend_y = self._rs(4)
+            self._grid_area = (0, 0, gx1 - gx0, ly1 - ly0)
+            self._draw_static_legend(ldraw)
+        finally:
+            self._legend_y = saved_ly
+            self._grid_area = saved_ga
+        canvas[ly0:ly1, gx0:gx1] = np.asarray(lroi)
+
+    def _render_overworld_activations(self, canvas: np.ndarray, activations: dict[str, Any]) -> None:
+        rx0, ry0, rx1, ry1 = self._ow_act_rect
+        w = rx1 - rx0
+        h = ry1 - ry0
+        roi = Image.fromarray(canvas[ry0:ry1, rx0:rx1])
+        draw = ImageDraw.Draw(roi)
+
+        draw.rounded_rectangle(
+            (0, 0, w - 1, h - 1),
+            radius=self._rs(10),
+            fill=CARD_INNER,
+            outline=BORDER_DIM,
+            width=max(1, self._rs(1.5)),
+        )
+
+        # Top micro-headers for the 3 zones
+        hdr_y = self._rs(15)
+        draw.text(
+            (self._rs(14), hdr_y),
+            "LIVE ACTIVATIONS  •  394 PARAMS   |   RESIDUAL h[P] (d=10)",
+            font=self._fonts["act_head"],
+            fill=ACCENT_CYAN,
+            anchor="lm",
+        )
+        z2_x0 = self._rs(494)
+        z3_x0 = self._rs(696)
+        draw.line((z2_x0 - self._rs(9), self._rs(10), z2_x0 - self._rs(9), h - self._rs(10)), fill=BORDER_DIM, width=1)
+        draw.line((z3_x0 - self._rs(9), self._rs(10), z3_x0 - self._rs(9), h - self._rs(10)), fill=BORDER_DIM, width=1)
+
+        draw.text((z2_x0, hdr_y), "FFN ReLU (d=4)", font=self._fonts["act_head"], fill=ACCENT_EMERALD, anchor="lm")
+        draw.text((z3_x0, hdr_y), "MQA HEADS (4×)", font=self._fonts["act_head"], fill=ACCENT_CYAN_SOFT, anchor="lm")
+
+        # 1. Residual h[P] (d=10)
+        res_raw = activations.get("player_residual")
+        res = np.asarray(res_raw, dtype=np.float32).reshape(-1) if res_raw is not None else np.zeros(10, dtype=np.float32)
+        cell_w = self._rs(43)
+        cell_gap = self._rs(3)
+        cell_y0 = self._rs(30)
+        cell_y1 = h - self._rs(10)
+        base_x = self._rs(14)
+        for i in range(10):
+            v = float(res[i]) if i < res.size else 0.0
+            cx0 = base_x + i * (cell_w + cell_gap)
+            cx1 = cx0 + cell_w
+            cxm = (cx0 + cx1) // 2
+            av = abs(v)
+            if av < 1e-4:
+                fill_c = (20, 25, 33)
+                out_c = (38, 46, 58)
+                val_c = TEXT_MUTED
+            elif i == 6 and v > 0.5:  # is_goal
+                fill_c = (56, 46, 14)
+                out_c = ACCENT_GOLD
+                val_c = ACCENT_GOLD
+            elif i in (5, 7) and v > 0.5:  # is_walkable / r
+                fill_c = (12, 46, 42)
+                out_c = ACCENT_EMERALD
+                val_c = ACCENT_EMERALD
+            elif i == 8 and v > 0.0:  # wave accumulator v
+                fill_c = (12, 45, 62)
+                out_c = ACCENT_CYAN
+                val_c = ACCENT_CYAN
+            elif v > 0.0:
+                fill_c = (18, 36, 54)
+                out_c = (56, 130, 180)
+                val_c = TEXT_PRIMARY
+            else:
+                fill_c = (34, 24, 58)
+                out_c = (112, 82, 200)
+                val_c = (196, 181, 253)
+
+            draw.rounded_rectangle((cx0, cell_y0, cx1, cell_y1), radius=self._rs(5), fill=fill_c, outline=out_c, width=1)
+            draw.text((cxm, cell_y0 + self._rs(13)), OVERWORLD_RESIDUAL_LABELS[i], font=self._fonts["act_micro"], fill=TEXT_SECONDARY, anchor="mm")
+            draw.text((cxm, cell_y1 - self._rs(15)), self._fmt_compact(v), font=self._fonts["act_mono"], fill=val_c, anchor="mm")
+
+        # 2. FFN ReLU Hidden (d=4)
+        ffn_raw = activations.get("player_ffn_hidden")
+        ffn = np.asarray(ffn_raw, dtype=np.float32).reshape(-1) if ffn_raw is not None else np.zeros(4, dtype=np.float32)
+        fmax = max(1.0, float(np.max(np.abs(ffn[:4])))) if ffn.size >= 4 else 1.0
+        fw = self._rs(39)
+        fgap = self._rs(7)
+        track_top = self._rs(42)
+        track_bot = h - self._rs(24)
+        track_h = max(8, track_bot - track_top)
+        for i in range(4):
+            v = float(ffn[i]) if i < ffn.size else 0.0
+            fx0 = z2_x0 + i * (fw + fgap)
+            fx1 = fx0 + fw
+            fxm = (fx0 + fx1) // 2
+            active = v > 1e-4
+            draw.text(
+                (fxm, self._rs(33)),
+                self._fmt_compact(v),
+                font=self._fonts["act_mono_sm"],
+                fill=ACCENT_EMERALD if active else TEXT_MUTED,
+                anchor="mm",
+            )
+            draw.rounded_rectangle(
+                (fx0 + self._rs(6), track_top, fx1 - self._rs(6), track_bot),
+                radius=self._rs(4),
+                fill=(22, 27, 34),
+                outline=ACCENT_EMERALD if active else (40, 48, 60),
+                width=1,
+            )
+            if active:
+                ratio = min(1.0, max(0.18, v / fmax))
+                bh = max(self._rs(4), int(round(track_h * ratio)))
+                draw.rounded_rectangle(
+                    (fx0 + self._rs(7), track_bot - bh + 1, fx1 - self._rs(7), track_bot - 1),
+                    radius=self._rs(3),
+                    fill=ACCENT_EMERALD,
+                )
+            draw.text((fxm, h - self._rs(12)), OVERWORLD_FFN_LABELS[i], font=self._fonts["act_micro"], fill=TEXT_SECONDARY, anchor="mm")
+
+        # 3. MQA Heads (4x OOB vs Neighbor)
+        oob_raw = activations.get("player_head_oob_weights")
+        oob = np.asarray(oob_raw, dtype=np.float32).reshape(-1) if oob_raw is not None else np.zeros(4, dtype=np.float32)
+        hw = self._rs(36)
+        hgap = self._rs(5)
+        for i in range(4):
+            w_oob = float(oob[i]) if i < oob.size else 0.0
+            is_oob = w_oob >= 0.5
+            hx0 = z3_x0 + i * (hw + hgap)
+            hx1 = hx0 + hw
+            hxm = (hx0 + hx1) // 2
+            if is_oob:
+                fill_c = (56, 26, 26)
+                out_c = (248, 113, 113)
+                txt_c = (252, 165, 165)
+                sub_t = "OOB"
+            else:
+                fill_c = ACCENT_CYAN_BG
+                out_c = ACCENT_CYAN
+                txt_c = ACCENT_CYAN
+                sub_t = "NBR"
+            draw.rounded_rectangle((hx0, cell_y0, hx1, cell_y1), radius=self._rs(6), fill=fill_c, outline=out_c, width=1)
+            draw.text((hxm, cell_y0 + self._rs(16)), OVERWORLD_HEAD_LABELS[i], font=self._fonts["act_mono_lg"], fill=TEXT_PRIMARY if not is_oob else txt_c, anchor="mm")
+            draw.text((hxm, cell_y1 - self._rs(14)), sub_t, font=self._fonts["act_micro"], fill=txt_c, anchor="mm")
+
+        canvas[ry0:ry1, rx0:rx1] = np.asarray(roi)
+
+    def _render_battle_activations(
+        self,
+        canvas: np.ndarray,
+        data: VizFrameData,
+        activations: dict[str, Any],
+    ) -> None:
+        bx0, by0, bx1, by1 = self._battle_act_rect
+        total_w = bx1 - bx0
+        total_h = by1 - by0
+        roi = Image.fromarray(canvas[by0:by1, bx0:bx1])
+        draw = ImageDraw.Draw(roi)
+
+        gutter = self._rs(14)
+        left_w = self._rs(510)
+        right_x0 = left_w + gutter
+        right_w = total_w - right_x0
+        rad = self._rs(10)
+        bw = max(1, self._rs(1.5))
+
+        # -------------------------------------------------------------------
+        # LEFT PANEL: 15x15 Gen 1 Type-Chart Weight Matrix (225 params)
+        # -------------------------------------------------------------------
+        draw.rounded_rectangle((0, 0, left_w - 1, total_h - 1), radius=rad, fill=CARD_INNER, outline=BORDER_DIM, width=bw)
+
+        tc_raw = activations.get("type_chart_weights")
+        tc = np.asarray(tc_raw, dtype=np.float32) if tc_raw is not None else np.zeros((15, 15), dtype=np.float32)
+        if tc.shape != (15, 15):
+            tc = np.zeros((15, 15), dtype=np.float32)
+
+        enemy_raw = activations.get("enemy_type_vec")
+        enemy_vec = np.asarray(enemy_raw, dtype=np.float32).reshape(-1) if enemy_raw is not None else np.zeros(15, dtype=np.float32)
+        enemy_cols = {i for i in range(min(15, enemy_vec.size)) if float(enemy_vec[i]) > 0.5}
+
+        mv_raw = activations.get("move_type_onehot")
+        mv_oh = np.asarray(mv_raw, dtype=np.float32) if mv_raw is not None else np.zeros((4, 15), dtype=np.float32)
+        if mv_oh.shape != (4, 15):
+            mv_oh = np.zeros((4, 15), dtype=np.float32)
+        move_rows = {i for i in range(15) if float(np.max(mv_oh[:, i])) > 0.5}
+
+        eff_raw = activations.get("enemy_type_eff")
+        if eff_raw is not None:
+            enemy_eff = np.asarray(eff_raw, dtype=np.float32).reshape(-1)
+        else:
+            enemy_eff = (tc @ enemy_vec[:15]) if enemy_vec.size >= 15 else np.zeros(15, dtype=np.float32)
+
+        # Panel header + active enemy type pill
+        draw.text(
+            (self._rs(14), self._rs(20)),
+            "TYPE_CHART.WEIGHT  (15 × 15 = 225 PARAMS)",
+            font=self._fonts["act_head"],
+            fill=ACCENT_AMBER,
+            anchor="lm",
+        )
+        if enemy_cols:
+            vs_txt = "VS " + " / ".join(GEN1_TYPE_ABBR[c] for c in sorted(enemy_cols))
+        else:
+            vs_txt = "DEFENDER: —"
+        vsw = int(round(draw.textlength(vs_txt, font=self._fonts["act_head"]) + self._rs(16)))
+        vsh = self._rs(20)
+        vsx1 = left_w - self._rs(12)
+        vsx0 = vsx1 - vsw
+        draw.rounded_rectangle(
+            (vsx0, self._rs(20) - vsh // 2, vsx1, self._rs(20) + vsh // 2),
+            radius=self._rs(5),
+            fill=ACCENT_AMBER_BG,
+            outline=ACCENT_AMBER,
+            width=1,
+        )
+        draw.text(((vsx0 + vsx1) // 2, self._rs(20)), vs_txt, font=self._fonts["act_head"], fill=ACCENT_AMBER, anchor="mm")
+
+        # Axis subtitle
+        cell = self._rs(29)
+        mat_w = 15 * cell
+        mat_x0 = self._rs(50)
+        mat_y0 = self._rs(70)
+        draw.text(
+            (mat_x0 + mat_w // 2, self._rs(42)),
+            "DEFENDING ENEMY TYPE  (COLUMNS)  →",
+            font=self._fonts["act_micro"],
+            fill=TEXT_MUTED,
+            anchor="mm",
+        )
+
+        # Column headers (0..14)
+        for c in range(15):
+            cxm = mat_x0 + c * cell + cell // 2
+            is_ec = c in enemy_cols
+            draw.text(
+                (cxm, mat_y0 - self._rs(11)),
+                GEN1_TYPE_ABBR[c],
+                font=self._fonts["act_mono_sm"],
+                fill=ACCENT_AMBER if is_ec else TEXT_MUTED,
+                anchor="mm",
+            )
+
+        # Draw 15x15 matrix cells
+        for r in range(15):
+            ry_top = mat_y0 + r * cell
+            rym = ry_top + cell // 2
+            is_mr = r in move_rows
+            draw.text(
+                (mat_x0 - self._rs(8), rym),
+                GEN1_TYPE_ABBR[r],
+                font=self._fonts["act_mono_sm"],
+                fill=ACCENT_CYAN if is_mr else TEXT_MUTED,
+                anchor="rm",
+            )
+            for c in range(15):
+                rx_left = mat_x0 + c * cell
+                wval = float(tc[r, c])
+                is_ec = c in enemy_cols
+                if wval > 0.5:
+                    cfill = (16, 185, 129) if (is_mr or is_ec) else (15, 118, 96)
+                elif wval < -10.0:
+                    cfill = (128, 28, 52) if (is_mr or is_ec) else (62, 20, 32)
+                elif wval < -0.5:
+                    cfill = (168, 72, 48) if (is_mr or is_ec) else (98, 46, 36)
+                else:
+                    if is_mr and is_ec:
+                        cfill = (44, 56, 74)
+                    elif is_mr:
+                        cfill = (20, 42, 56)
+                    elif is_ec:
+                        cfill = (42, 34, 22)
+                    else:
+                        cfill = (22, 27, 34)
+
+                draw.rectangle((rx_left + 1, ry_top + 1, rx_left + cell - 2, ry_top + cell - 2), fill=cfill)
+
+        # Cyan row outlines for active move types
+        for r in sorted(move_rows):
+            ry_top = mat_y0 + r * cell
+            draw.rectangle((mat_x0, ry_top, mat_x0 + mat_w - 1, ry_top + cell - 1), outline=(34, 211, 238), width=1)
+
+        # Glowing amber column outlines for active enemy types
+        for c in sorted(enemy_cols):
+            rx_left = mat_x0 + c * cell
+            draw.rectangle((rx_left, mat_y0, rx_left + cell - 1, mat_y0 + mat_w - 1), outline=ACCENT_AMBER, width=2)
+
+        # Radiant gold/white highlight + multiplier text on active (move_type, enemy_type) intersections
+        for r in sorted(move_rows):
+            for c in sorted(enemy_cols):
+                rx_left = mat_x0 + c * cell
+                ry_top = mat_y0 + r * cell
+                wval = float(tc[r, c])
+                draw.rectangle(
+                    (rx_left, ry_top, rx_left + cell - 1, ry_top + cell - 1),
+                    outline=ACCENT_GOLD,
+                    width=2,
+                )
+                draw.rectangle(
+                    (rx_left + 2, ry_top + 2, rx_left + cell - 3, ry_top + cell - 3),
+                    outline=(255, 255, 255),
+                    width=1,
+                )
+                if wval > 0.5:
+                    itxt = "+1"
+                elif wval < -10.0:
+                    itxt = "0×"
+                elif wval < -0.5:
+                    itxt = "-1"
+                else:
+                    itxt = "0"
+                draw.text(
+                    (rx_left + cell // 2, ry_top + cell // 2),
+                    itxt,
+                    font=self._fonts["act_mono_sm"],
+                    fill=(255, 255, 255),
+                    anchor="mm",
+                )
+
+        # Compact matrix legend strip below matrix
+        leg_y = mat_y0 + mat_w + self._rs(18)
+        legend_entries = [
+            ((16, 185, 129), "2× (+1)"),
+            ((22, 27, 34), "1× (0)"),
+            ((150, 64, 44), "0.5× (-1)"),
+            ((108, 24, 44), "0× (-50)"),
+            (ACCENT_GOLD, "Active Hit"),
+        ]
+        lx = self._rs(18)
+        sw = self._rs(11)
+        for col, lbl in legend_entries:
+            draw.rounded_rectangle(
+                (lx, leg_y - sw // 2, lx + sw, leg_y + sw // 2),
+                radius=self._rs(2),
+                fill=col if lbl != "Active Hit" else (24, 34, 48),
+                outline=ACCENT_GOLD if lbl == "Active Hit" else BORDER_SUBTLE,
+                width=2 if lbl == "Active Hit" else 1,
+            )
+            draw.text((lx + sw + self._rs(5), leg_y), lbl, font=self._fonts["act_micro"], fill=TEXT_SECONDARY, anchor="lm")
+            lx += int(round(sw + self._rs(5) + draw.textlength(lbl, font=self._fonts["act_micro"]) + self._rs(14)))
+
+        # Live stacked matchup summary box (shows e.g. WAT -> 4x SUPER EFFECTIVE!)
+        sum_y0 = leg_y + self._rs(16)
+        sum_y1 = total_h - self._rs(12)
+        draw.rounded_rectangle(
+            (self._rs(14), sum_y0, left_w - self._rs(14), sum_y1),
+            radius=self._rs(7),
+            fill=(16, 22, 30),
+            outline=BORDER_DIM,
+            width=1,
+        )
+        draw.text(
+            (self._rs(24), sum_y0 + self._rs(16)),
+            "STACKED LOG2 MULTIPLIER  (type_chart @ enemy_types)",
+            font=self._fonts["act_micro"],
+            fill=TEXT_MUTED,
+            anchor="lm",
+        )
+        if move_rows and enemy_cols:
+            row_summaries: list[tuple[str, float]] = []
+            for r in sorted(move_rows):
+                val = float(enemy_eff[r]) if r < enemy_eff.size else 0.0
+                row_summaries.append((GEN1_TYPE_ABBR[r], val))
+            row_summaries.sort(key=lambda kv: kv[1], reverse=True)
+            pill_x = self._rs(24)
+            pill_y = sum_y0 + self._rs(48)
+            for tname, eval_v in row_summaries[:4]:
+                if eval_v <= -10.0:
+                    mult_s, pcol, pbg = "0× IMMUNE", (248, 113, 113), (58, 20, 30)
+                else:
+                    mult = 2.0 ** eval_v
+                    if mult >= 3.5:
+                        mult_s, pcol, pbg = f"{mult:.0f}× SUPER", ACCENT_GOLD, (56, 44, 14)
+                    elif mult >= 1.5:
+                        mult_s, pcol, pbg = f"{mult:.0f}× SUPER", ACCENT_EMERALD, (14, 48, 40)
+                    elif mult <= 0.6:
+                        mult_s, pcol, pbg = f"{mult:.2g}× RESIST", ACCENT_CORAL, (54, 28, 18)
+                    else:
+                        mult_s, pcol, pbg = "1× NEUTRAL", TEXT_SECONDARY, (24, 30, 40)
+                ptxt = f"{tname}: {eval_v:+.0f} ({mult_s})"
+                pw = int(round(draw.textlength(ptxt, font=self._fonts["act_mono_sm"]) + self._rs(16)))
+                ph = self._rs(24)
+                if pill_x + pw > left_w - self._rs(20):
+                    break
+                draw.rounded_rectangle(
+                    (pill_x, pill_y - ph // 2, pill_x + pw, pill_y + ph // 2),
+                    radius=self._rs(5),
+                    fill=pbg,
+                    outline=pcol,
+                    width=1,
+                )
+                draw.text((pill_x + pw // 2, pill_y), ptxt, font=self._fonts["act_mono_sm"], fill=pcol, anchor="mm")
+                pill_x += pw + self._rs(8)
+        else:
+            draw.text(
+                (self._rs(24), sum_y0 + self._rs(48)),
+                "Awaiting active move & enemy types...",
+                font=self._fonts["act_mono_sm"],
+                fill=TEXT_MUTED,
+                anchor="lm",
+            )
+
+        # -------------------------------------------------------------------
+        # RIGHT TOP PANEL: move_fc1 ReLU Neurons (4 moves x 4 neurons, 32 params)
+        # -------------------------------------------------------------------
+        top_h = self._rs(424)
+        draw.rounded_rectangle(
+            (right_x0, 0, total_w - 1, top_h - 1),
+            radius=rad,
+            fill=CARD_INNER,
+            outline=BORDER_DIM,
+            width=bw,
+        )
+        draw.text(
+            (right_x0 + self._rs(14), self._rs(20)),
+            "MOVE_FC1 ReLU NEURONS  (4 × 4 • 32 PARAMS)",
+            font=self._fonts["act_head"],
+            fill=ACCENT_AMBER,
+            anchor="lm",
+        )
+
+        mh_raw = activations.get("move_hidden")
+        mh = np.asarray(mh_raw, dtype=np.float32) if mh_raw is not None else np.zeros((4, 4), dtype=np.float32)
+        if mh.shape != (4, 4):
+            mh = np.zeros((4, 4), dtype=np.float32)
+
+        move_names = [
+            (data.action_labels[i] if (data.action_labels and i < len(data.action_labels)) else f"MOVE {i + 1}").upper()
+            for i in range(4)
+        ]
+        chosen_act = data.chosen_action
+        if chosen_act is None and data.logits is not None and np.asarray(data.logits).size > 0:
+            chosen_act = int(np.argmax(np.asarray(data.logits)))
+
+        col_x0 = right_x0 + self._rs(104)
+        nw = self._rs(52)
+        ngap = self._rs(7)
+        for j in range(4):
+            nxm = col_x0 + j * (nw + ngap) + nw // 2
+            draw.text((nxm, self._rs(46)), BATTLE_NEURON_LABELS[j], font=self._fonts["act_head"], fill=TEXT_SECONDARY, anchor="mm")
+            draw.text((nxm, self._rs(60)), BATTLE_NEURON_FC2[j], font=self._fonts["act_micro"], fill=TEXT_MUTED, anchor="mm")
+
+        row_start_y = self._rs(76)
+        row_step = self._rs(84)
+        nh = self._rs(62)
+        dmg_max = max(20.0, float(np.max(mh[:, 0])))
+
+        for i in range(4):
+            ry = row_start_y + i * row_step
+            rcy = ry + nh // 2
+            is_win = chosen_act == i
+            if is_win:
+                draw.rounded_rectangle(
+                    (right_x0 + self._rs(8), ry - self._rs(5), total_w - self._rs(8), ry + nh + self._rs(5)),
+                    radius=self._rs(7),
+                    fill=(38, 28, 16),
+                    outline=(120, 84, 24),
+                    width=1,
+                )
+
+            mtxt = move_names[i]
+            max_mw = self._rs(84)
+            while len(mtxt) > 3 and draw.textlength(mtxt, font=self._fonts["act_mono"]) > max_mw:
+                mtxt = mtxt[:-2] + "…"
+            draw.text(
+                (right_x0 + self._rs(14), rcy - self._rs(7)),
+                mtxt,
+                font=self._fonts["act_mono"],
+                fill=ACCENT_AMBER if is_win else (TEXT_MUTED if mtxt == "---" else TEXT_PRIMARY),
+                anchor="lm",
+            )
+            sub_tag = "SELECTED" if is_win else f"SLOT {i + 1}"
+            draw.text(
+                (right_x0 + self._rs(14), rcy + self._rs(10)),
+                sub_tag,
+                font=self._fonts["act_micro"],
+                fill=ACCENT_AMBER if is_win else TEXT_MUTED,
+                anchor="lm",
+            )
+
+            for j in range(4):
+                v = float(mh[i, j])
+                nx0 = col_x0 + j * (nw + ngap)
+                nx1 = nx0 + nw
+                active = v > 1e-4
+                if not active:
+                    nfill = (20, 25, 33)
+                    nout = (38, 46, 58)
+                    ntxt = TEXT_MUTED
+                elif j == 0:  # DMG
+                    t = min(1.0, max(0.2, v / dmg_max))
+                    if is_win:
+                        nfill = (int(40 + 48 * t), int(34 + 34 * t), int(12 + 8 * t))
+                        nout = ACCENT_AMBER
+                        ntxt = ACCENT_GOLD
+                    else:
+                        nfill = (int(14 + 12 * t), int(38 + 44 * t), int(38 + 32 * t))
+                        nout = ACCENT_EMERALD
+                        ntxt = ACCENT_EMERALD
+                elif j == 1:  # STAT
+                    nfill = ACCENT_CYAN_BG
+                    nout = ACCENT_CYAN
+                    ntxt = ACCENT_CYAN
+                elif j == 2:  # INV (0-PP mask)
+                    nfill = (64, 22, 28)
+                    nout = (248, 113, 113)
+                    ntxt = (252, 165, 165)
+                else:  # IMM (0x immunity)
+                    nfill = (68, 20, 56)
+                    nout = (232, 121, 249)
+                    ntxt = (240, 171, 252)
+
+                draw.rounded_rectangle((nx0, ry, nx1, ry + nh), radius=self._rs(7), fill=nfill, outline=nout, width=max(1, self._rs(1.5)) if active else 1)
+                draw.text(
+                    ((nx0 + nx1) // 2, rcy),
+                    self._fmt_compact(v),
+                    font=self._fonts["act_mono_lg"],
+                    fill=ntxt,
+                    anchor="mm",
+                )
+
+        # -------------------------------------------------------------------
+        # RIGHT BOTTOM PANEL: heal_fc1 ReLU Gate (2 neurons, 8 params)
+        # -------------------------------------------------------------------
+        bot_y0 = top_h + gutter
+        draw.rounded_rectangle(
+            (right_x0, bot_y0, total_w - 1, total_h - 1),
+            radius=rad,
+            fill=CARD_INNER,
+            outline=BORDER_DIM,
+            width=bw,
+        )
+        draw.text(
+            (right_x0 + self._rs(14), bot_y0 + self._rs(20)),
+            "HEAL_FC1 ReLU GATE  (8 PARAMS)",
+            font=self._fonts["act_head"],
+            fill=ACCENT_AMBER,
+            anchor="lm",
+        )
+
+        hp_ratio = float(np.clip(activations.get("hp_ratio", 1.0), 0.0, 1.0))
+        has_potion = bool(activations.get("has_potion", False))
+        heal_thresh = float(np.clip(activations.get("heal_threshold", 0.35), 0.05, 0.95))
+        hh_raw = activations.get("heal_hidden")
+        hh = np.asarray(hh_raw, dtype=np.float32).reshape(-1) if hh_raw is not None else np.zeros(2, dtype=np.float32)
+        h0 = float(hh[0]) if hh.size > 0 else 0.0
+        h1 = float(hh[1]) if hh.size > 1 else 0.0
+        gate_fired = (h0 - h1) > 1e-4
+
+        # Potion badge
+        pot_txt = "POTION: YES" if has_potion else "POTION: NONE"
+        pot_col = ACCENT_EMERALD if has_potion else TEXT_MUTED
+        pot_bg = (14, 46, 38) if has_potion else (24, 28, 36)
+        pw = int(round(draw.textlength(pot_txt, font=self._fonts["act_micro"]) + self._rs(14)))
+        ph = self._rs(20)
+        px1 = total_w - self._rs(12)
+        px0 = px1 - pw
+        draw.rounded_rectangle(
+            (px0, bot_y0 + self._rs(20) - ph // 2, px1, bot_y0 + self._rs(20) + ph // 2),
+            radius=self._rs(5),
+            fill=pot_bg,
+            outline=pot_col,
+            width=1,
+        )
+        draw.text(((px0 + px1) // 2, bot_y0 + self._rs(20)), pot_txt, font=self._fonts["act_micro"], fill=pot_col, anchor="mm")
+
+        # HP Bar + 35% threshold tick
+        hp_lbl_y = bot_y0 + self._rs(48)
+        hp_col = (248, 113, 113) if hp_ratio < heal_thresh else (ACCENT_AMBER if hp_ratio < 0.55 else ACCENT_EMERALD)
+        draw.text((right_x0 + self._rs(14), hp_lbl_y), "ACTIVE MON HP", font=self._fonts["act_micro"], fill=TEXT_SECONDARY, anchor="lm")
+        draw.text((total_w - self._rs(14), hp_lbl_y), f"{hp_ratio * 100.0:.0f}%", font=self._fonts["act_mono_lg"], fill=hp_col, anchor="rm")
+
+        bar_x0 = right_x0 + self._rs(14)
+        bar_x1 = total_w - self._rs(14)
+        bar_w = bar_x1 - bar_x0
+        bar_y0 = bot_y0 + self._rs(62)
+        bar_y1 = bar_y0 + self._rs(22)
+        draw.rounded_rectangle((bar_x0, bar_y0, bar_x1, bar_y1), radius=self._rs(6), fill=(22, 27, 34), outline=BORDER_SUBTLE, width=1)
+        if hp_ratio > 0.0:
+            fw_hp = max(self._rs(8), int(round(bar_w * hp_ratio)))
+            draw.rounded_rectangle((bar_x0 + 1, bar_y0 + 1, min(bar_x1 - 1, bar_x0 + fw_hp), bar_y1 - 1), radius=self._rs(5), fill=hp_col)
+
+        # Threshold marker tick at 35%
+        tx = bar_x0 + int(round(bar_w * heal_thresh))
+        draw.line((tx, bar_y0 - self._rs(3), tx, bar_y1 + self._rs(3)), fill=ACCENT_AMBER, width=2)
+        draw.text((tx, bar_y1 + self._rs(12)), f"{int(round(heal_thresh * 100))}% THRESH", font=self._fonts["act_micro"], fill=ACCENT_AMBER, anchor="mm")
+
+        # 2 ReLU Neuron Cards: LOW_HP and SAT
+        ncard_y0 = bot_y0 + self._rs(112)
+        ncard_y1 = total_h - self._rs(38)
+        ncard_gap = self._rs(12)
+        ncard_w = (right_w - self._rs(28) - ncard_gap) // 2
+        for k, (nname, nval, fc2w) in enumerate((("LOW_HP", h0, "+30"), ("SAT", h1, "-30"))):
+            nx0 = right_x0 + self._rs(14) + k * (ncard_w + ncard_gap)
+            nx1 = nx0 + ncard_w
+            nxm = (nx0 + nx1) // 2
+            active = nval > 1e-4
+            draw.rounded_rectangle(
+                (nx0, ncard_y0, nx1, ncard_y1),
+                radius=self._rs(7),
+                fill=ACCENT_AMBER_BG if active else (20, 25, 33),
+                outline=ACCENT_AMBER if active else (40, 48, 60),
+                width=max(1, self._rs(1.5)) if active else 1,
+            )
+            draw.text((nxm, ncard_y0 + self._rs(18)), f"{nname}  (×{fc2w})", font=self._fonts["act_micro"], fill=ACCENT_AMBER if active else TEXT_SECONDARY, anchor="mm")
+            draw.text((nxm, ncard_y1 - self._rs(24)), self._fmt_compact(nval), font=self._fonts["footer_val"], fill=ACCENT_GOLD if active else TEXT_MUTED, anchor="mm")
+
+        # Gate Output Status Strip
+        gate_txt = "GATE: TRIGGERED (+30.0 HEAL)" if gate_fired else "GATE: STANDBY (0.0)"
+        draw.text(
+            (right_x0 + right_w // 2, total_h - self._rs(18)),
+            gate_txt,
+            font=self._fonts["act_head"],
+            fill=ACCENT_AMBER if gate_fired else TEXT_MUTED,
+            anchor="mm",
+        )
+
+        canvas[by0:by1, bx0:bx1] = np.asarray(roi)
+
+    # -----------------------------------------------------------------------
     # Public API
     # -----------------------------------------------------------------------
     def render_frame(self, data: VizFrameData) -> np.ndarray:
@@ -1243,7 +1975,21 @@ class SplitScreenVisualizer:
         self._render_game_screen(canvas, data.game_screen)
         self._render_left_footer(canvas, data)
         self._render_right_subhead(canvas, data)
-        self._render_bfs_grid(canvas, data)
+
+        is_battle = "BATTLE" in data.mode.upper()
+        if is_battle and self._has_battle_activations(data.activations):
+            cx0, cy0, cx1, cy1 = self._right_inner_clear
+            canvas[cy0:cy1, cx0:cx1] = CARD_BG
+            self._render_battle_activations(canvas, data, data.activations or {})
+        elif (not is_battle) and self._has_overworld_activations(data.activations):
+            cx0, cy0, cx1, cy1 = self._right_inner_clear
+            canvas[cy0:cy1, cx0:cx1] = CARD_BG
+            self._draw_colorbar_and_legend_dynamic(canvas)
+            self._render_bfs_grid(canvas, data, grid_area=self._grid_area_compact)
+            self._render_overworld_activations(canvas, data.activations or {})
+        else:
+            self._render_bfs_grid(canvas, data)
+
         self._render_readout_head(canvas, data)
 
         if self.show_window and not self._window_failed:
