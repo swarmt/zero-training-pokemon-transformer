@@ -52,7 +52,7 @@ def test_api_constants_and_param_count(mlp: BattleMLP) -> None:
     assert GEN1_MOVES[88] == MoveInfo(88, "ROCK THROW", Gen1Type.ROCK, 50)
 
     assert mlp.parameter_count() == sum(p.numel() for p in mlp.parameters())
-    assert mlp.parameter_count() > 0
+    assert mlp.parameter_count() == 265
 
 
 def test_squirtle_vs_brock_onix_picks_bubble_and_water_gun(mlp: BattleMLP) -> None:
@@ -117,9 +117,28 @@ def test_charmander_vs_caterpie_picks_ember(mlp: BattleMLP) -> None:
     )
     assert out.action == BattleAction.MOVE_3
     assert out.action_labels == ("SCRATCH", "GROWL", "EMBER", "---", "HEAL/SW")
-    # Ember (40 * 1.5 * 2 = 120) vs Scratch (40 * 1 = 40) => ratio 3 => log2(3)
+    # Charmander (FIRE) vs Caterpie (BUG): Ember (2x + STAB) beats Scratch
     diff = float(out.move_scores[2] - out.move_scores[0])
     assert diff == pytest.approx(math.log2(3.0), abs=1e-4)
+
+
+def test_quadruple_resistance_025x_vs_neutral(mlp: BattleMLP) -> None:
+    """Dual-type 0.25x resistance stacks cleanly (-2.0 in log2 space)."""
+    # Bulbasaur (GRASS/POISON) vs Charizard-like (FIRE/FLYING) or Bug/Fire:
+    # Grass vs FIRE (0.5x) + FLYING (0.5x) = 0.25x (-2.0), even with STAB (+log2(1.5))
+    # Vine Whip (35 * 1.5 * 0.25 = 13.125) < Tackle (35 * 1.0 = 35.0)
+    out = mlp.select_action(
+        player_types=(Gen1Type.GRASS, Gen1Type.POISON),
+        enemy_types=(Gen1Type.FIRE, Gen1Type.FLYING),
+        move_ids=(22, 33, 45, 0),  # Vine Whip (0.25x + STAB), Tackle (1x), Growl
+        move_pps=(10, 35, 40, 0),
+        hp_ratio=1.0,
+        has_potion=False,
+    )
+    assert out.action == BattleAction.MOVE_2
+    # Exact log2 ratio: Tackle (35) vs Vine Whip (35 * 1.5 * 0.25) -> log2(8/3)
+    diff = float(out.move_scores[1] - out.move_scores[0])
+    assert diff == pytest.approx(math.log2(8.0 / 3.0), abs=1e-4)
 
 
 def test_zero_pp_move_never_picked(mlp: BattleMLP) -> None:

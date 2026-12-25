@@ -384,7 +384,7 @@ def test_real_rom_pallet_town_to_starter_progression(tmp_path: Path) -> None:
         quiet=True,
     )
 
-    assert result["param_count"] == 25_506
+    assert result["param_count"] == 659
     assert MAP_PALLET_TOWN in result["maps_visited"]
     assert MAP_OAKS_LAB in result["maps_visited"]
     assert result["has_starter"] is True
@@ -423,7 +423,7 @@ def test_real_rom_live_1080p_stream_record_and_screenshot(tmp_path: Path) -> Non
         render_frames=True,
         quiet=True,
     )
-    assert result["param_count"] == 25_506
+    assert result["param_count"] == 659
     assert result["frames_rendered"] >= 10
     assert result["stream_port"] is not None and result["stream_port"] > 0
     assert result["video_backend"] == "ffmpeg"

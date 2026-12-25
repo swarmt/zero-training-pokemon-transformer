@@ -119,7 +119,7 @@ def test_constants_and_api_contract(model: LoopedBFSTransformer) -> None:
     assert ACTION_DELTAS == ((0, -1), (0, 1), (-1, 0), (1, 0))
     assert isinstance(model.block, LoopedBFSTransformerBlock)
     assert model.parameter_count() == sum(p.numel() for p in model.parameters())
-    assert model.parameter_count() == 2017
+    assert model.parameter_count() == 394
 
 
 def test_50_random_20x20_mazes_100_percent_shortest_path(
@@ -398,7 +398,13 @@ def test_static_attention_reuse_bitwise_identical_to_standalone_block(
     assert torch.equal(h_standalone, h_reused)
 
     out = model(walkable, player_xy, goal_xy, num_steps=fixed_t, stop_when_reached=False)
-    expected_all_logits = model.readout(h_standalone[:400]).reshape(20, 20, 4)
+    v_standalone = model.readout_v(h_standalone)
+    expected_all_logits = (
+        torch.matmul(attn_weights, v_standalone.unsqueeze(0))
+        .squeeze(-1)
+        .transpose(0, 1)[:400]
+        .reshape(20, 20, 4)
+    )
     assert torch.equal(out.all_logits, expected_all_logits)
     assert torch.equal(out.logits, expected_all_logits[player_xy[1], player_xy[0]])
 

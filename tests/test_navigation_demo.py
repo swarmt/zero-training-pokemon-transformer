@@ -64,7 +64,7 @@ def test_synthetic_navigation_demo_reaches_goal_and_exports_media(tmp_path: Path
 
     assert result["reached_goal"] is True
     assert result["steps"] > 0
-    assert result["param_count"] == 2017
+    assert result["param_count"] == 394
     assert result["frames_rendered"] > result["steps"]
     assert result["interrupted"] is False
     assert result["video_backend"] == "ffmpeg"

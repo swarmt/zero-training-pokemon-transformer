@@ -4,12 +4,12 @@
 Drives Pokémon Red (US) end-to-end strictly from two hand-written, zero-training
 PyTorch neural networks (0 gradient steps, 0 optimizers, 0 fallback pathfinders,
 0 intermediate breadcrumbs):
-- Overworld movement: ``LoopedBFSTransformer.forward(...)`` (2,017 params) solving
+- Overworld movement: ``LoopedBFSTransformer.forward(...)`` (394 params, 1.54 KB) solving
   the ENTIRE current WRAM map in one forward pass (up to 48×34 = 1,632 tokens in
   Viridian Forest and 72×20 = 1,440 tokens on Route 2) toward a single map goal.
 - Battle decisions:   ``BattleMLP.select_action(...)`` / ``BattleMLP.forward(...)``
-  (23,489 params), strictly gated on ``is_battle_main_menu(mem)`` and live enemy HP.
-- Combined network:   25,506 analytically programmed parameters, 0 gradient steps.
+  (265 params, 1.04 KB), strictly gated on ``is_battle_main_menu(mem)`` and live enemy HP.
+- Combined network:   659 analytically programmed parameters (2.57 KB), 0 gradient steps.
 """
 
 from __future__ import annotations
@@ -231,6 +231,8 @@ def run_full_progression(
     window: str = "null",
     headless: bool = False,
     show_window: bool = False,
+    loop_forever: bool = False,
+    victory_hold_seconds: float = 5.0,
     device: str = "auto",
     quiet: bool = False,
     env_override: Any | None = None,
@@ -326,6 +328,7 @@ def run_full_progression(
     dialogue_taps = 0
     milestones_reached: list[str] = []
     battle_log: list[dict[str, Any]] = []
+    restarts = 0
     screenshot_saved = False
     interrupted = False
 
@@ -541,7 +544,44 @@ def run_full_progression(
                     quest_label=directive.quest_label,
                     force=True,
                 )
-                break
+                if not loop_forever or state_path is None:
+                    break
+
+                # Hold victory screen cleanly for ~5s while keeping LAN stream alive, then restart
+                hold_end = time.monotonic() + max(0.0, float(victory_hold_seconds))
+                quit_during_hold = False
+                while time.monotonic() < hold_end:
+                    if visualizer is not None:
+                        hold_key = visualizer.poll_key()
+                        if hold_key == "s":
+                            _trigger_manual_checkpoint()
+                        elif hold_key == "q":
+                            quit_during_hold = True
+                            break
+                    _emit_frame(
+                        state,
+                        mode="OVERWORLD_TRANSFORMER",
+                        quest_label=f"{directive.quest_label} — RESTARTING...",
+                        force=True,
+                    )
+                    if server is None:
+                        time.sleep(min(frame_interval, 0.05))
+                if quit_during_hold:
+                    break
+
+                if not quiet:
+                    print(f"[loop] Victory hold complete — restarting from '{state_path}'", flush=True)
+                restarts += 1
+                if max_steps > 0 and steps_taken == 0:
+                    break
+                with env_lock:
+                    env.load_checkpoint(state_path)
+                router.reset()
+                auto_checkpointer.reset()
+                last_map_id = None
+                last_pos = None
+                stall_count = 0
+                continue
 
             # -----------------------------------------------------------------
             # 1. BATTLE MODE -> Strictly BattleMLP.select_action(...)
@@ -808,6 +848,7 @@ def run_full_progression(
         "manual_checkpoints": [str(p) for p in manual_checkpoints],
         "maps_visited": recent_maps,
         "battle_log": battle_log,
+        "restarts": restarts,
         "interrupted": interrupted,
         "stream_port": server.port if server is not None else None,
         "video_backend": getattr(visualizer, "video_backend", None),
@@ -883,6 +924,11 @@ def _parse_args() -> argparse.Namespace:
         choices=("auto", "cpu", "cuda"),
         help="Torch device for LoopedBFSTransformer (default: auto)",
     )
+    parser.add_argument(
+        "--loop",
+        action="store_true",
+        help="After defeating Brock, hold the victory screen for ~5s and restart from --state continuously",
+    )
     parser.add_argument("--window", type=str, default="null", help="PyBoy window backend (null or SDL2)")
     parser.add_argument("--quiet", action="store_true", help="Reduce console logging")
     return parser.parse_args()
@@ -912,6 +958,7 @@ def main() -> None:
         window=args.window,
         headless=args.headless or args.headless_fast,
         show_window=args.show_window,
+        loop_forever=args.loop,
         device=args.device,
         quiet=args.quiet,
         render_frames=not args.headless_fast,

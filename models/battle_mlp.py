@@ -1,27 +1,25 @@
-"""Zero-training, weight-space-programmed Gen 1 Battle MLP.
+"""Zero-training, weight-space-programmed Gen 1 Battle MLP (265 parameters).
 
 Every weight in this module is analytically constructed by hand with
 ``requires_grad=False``. No optimizers, gradients, or learned parameters are
 used anywhere.
 
-Architecture (2-layer ReLU MLP: ``fc1 -> ReLU -> fc2``):
-- Input vector (108 dims): raw observable battle features only —
-  multi-hot player types (15), multi-hot enemy types (15), per-move features
-  for 4 slots (15-dim attacking type one-hot + ``log2(power)`` + ``is_damaging``
-  + ``is_status`` + ``is_zero_pp`` = 19 dims x 4 = 76), ``hp_ratio`` (1), and
-  ``has_potion`` (1).
-- Hidden layer (206 ReLU units):
-  - For each of the 4 move slots, ReLU-gated lookup neurons explicitly encoding
-    the entire Gen 1 15x15 type effectiveness matrix (``2x`` = ``+1``, ``0.5x``
-    = ``-1``, ``0x`` immunity = ``-50`` in log2-power space, so dual-type
-    interactions stack naturally to ``4x`` = ``+2`` and ``0.25x`` = ``-2``).
-  - For each move slot and type, ReLU AND-gate neurons computing Gen 1 STAB
-    (``1.5x`` -> ``+log2(1.5)`` when attacking type matches either player type).
-  - Pass-through neurons for ``log2(base_power)``, damaging-vs-status offset,
-    and ``0-PP`` / empty-slot masking (``-1000`` penalty).
-  - Two saturated ReLU threshold neurons firing when ``hp_ratio < heal_threshold``
-    AND ``has_potion == 1``, boosting ``HEAL_OR_SWITCH`` above all attacking moves.
-- Output layer (5 logits): ``[MOVE_1, MOVE_2, MOVE_3, MOVE_4, HEAL_OR_SWITCH]``.
+Compact weight-shared architecture (**265 dense parameters**):
+- ``type_chart = nn.Linear(15, 15, bias=False)`` (225 params): exact Gen 1
+  ``log2(multiplier)`` matrix (``2.0 -> +1.0``, ``1.0 -> 0.0``, ``0.5 -> -1.0``,
+  ``0.0 -> -50.0``), so multi-hot dual-type defenders naturally stack to ``4x``
+  (``+2.0``), ``0.25x`` (``-2.0``), and ``0x`` immunity (``<= -49.0``).
+- Shared per-move 2-layer ReLU scorer applied in parallel across all 4 slots:
+  - ``move_fc1 = nn.Linear(6, 4, bias=True)`` (28 params) on
+    ``[type_eff, stab, log2_power, is_damaging, is_valid, is_status]``.
+  - ``move_fc2 = nn.Linear(4, 1, bias=False)`` (4 params) combining damaging
+    log2-power score, status fallback, ``0-PP`` ``-1000`` mask, and ``0x``
+    immunity penalty.
+- Heal 2-layer ReLU head on ``[hp_ratio, has_potion]``:
+  - ``heal_fc1 = nn.Linear(2, 2, bias=True)`` (6 params): saturated ReLU
+    threshold firing when ``hp_ratio < heal_threshold`` AND ``has_potion == 1``.
+  - ``heal_fc2 = nn.Linear(2, 1, bias=False)`` (2 params): outputs ``+30.0``
+    when triggered (above all possible attacking moves) and ``0.0`` otherwise.
 """
 
 from __future__ import annotations
@@ -313,7 +311,7 @@ def get_move_info(move_id: int) -> MoveInfo | None:
 
 
 # ---------------------------------------------------------------------------
-# Input feature layout constants (d_in = 108)
+# Flat encoded input feature layout (d_in = 108)
 # ---------------------------------------------------------------------------
 
 PLAYER_TYPE_OFFSET = 0                                   # [0..14]
@@ -328,36 +326,18 @@ HP_RATIO_IDX = MOVES_OFFSET + NUM_MOVES * MOVE_STRIDE    # 106
 HAS_POTION_IDX = HP_RATIO_IDX + 1                        # 107
 INPUT_DIM = HAS_POTION_IDX + 1                           # 108
 
-# Analytical scoring weights programmed into fc2
+# Analytical scoring weights programmed into type_chart, move_fc1/2, heal_fc1/2
 DAMAGING_BASE_BONUS = 10.0
+DAMAGING_GATE_PENALTY = 100.0
 STATUS_BASE_BONUS = 1.0
 STAB_LOG2_BONUS = math.log2(1.5)  # +0.5849625007211562
-SUPER_EFFECTIVE_BONUS = 1.0       # +1.0 per 2x type (+2.0 for 4x)
-NOT_VERY_EFFECTIVE_PENALTY = -1.0 # -1.0 per 0.5x type (-2.0 for 0.25x)
-IMMUNITY_PENALTY = -50.0          # suppresses 0x moves below status moves
+SUPER_EFFECTIVE_LOG2 = 1.0        # +1.0 per 2x type (+2.0 for 4x)
+NOT_VERY_EFFECTIVE_LOG2 = -1.0    # -1.0 per 0.5x type (-2.0 for 0.25x)
+IMMUNITY_LOG2 = -50.0             # 0x immunity marker in type_chart
+IMMUNITY_THRESHOLD = 10.0         # triggers ReLU(-type_eff - 10) for 0x immunity
 ZERO_PP_PENALTY = -1000.0         # masks 0-PP and empty move slots
 HEAL_ACTIVE_SCORE = 30.0          # exceeds max possible move logit (~21)
 HEAL_RAMP_SLOPE = 1000.0          # sharp ReLU threshold at heal_threshold
-GATE_MARGIN = 4.0                 # > max possible sum of multi-hot enemy types (2)
-
-_TYPES_WITH_2X: tuple[int, ...] = tuple(
-    int(t) for t in Gen1Type if len(_SUPER_EFFECTIVE[t]) > 0
-)
-_TYPES_WITH_HALF: tuple[int, ...] = tuple(
-    int(t) for t in Gen1Type if len(_NOT_VERY_EFFECTIVE[t]) > 0
-)
-_TYPES_WITH_ZERO: tuple[int, ...] = tuple(
-    int(t) for t in Gen1Type if len(_NO_EFFECT[t]) > 0
-)
-
-NEURONS_PER_MOVE = (
-    len(_TYPES_WITH_2X)
-    + len(_TYPES_WITH_HALF)
-    + len(_TYPES_WITH_ZERO)
-    + NUM_TYPES  # STAB AND-gates
-    + 4          # log_power, is_damaging, is_status, is_zero_pp
-)
-HIDDEN_DIM = NUM_MOVES * NEURONS_PER_MOVE + 2  # 4 * 51 + 2 = 206
 
 
 @dataclass(frozen=True)
@@ -372,102 +352,97 @@ class BattleForwardOutput:
 
 
 class BattleMLP(nn.Module):
-    """Hand-written, zero-training 2-layer ReLU MLP for Gen 1 Pokémon battles."""
+    """Hand-written, weight-shared zero-training Battle MLP (265 exact dense params)."""
 
     def __init__(self, heal_threshold: float = 0.35) -> None:
         super().__init__()
         self.heal_threshold = float(heal_threshold)
         self.input_dim = INPUT_DIM
-        self.hidden_dim = HIDDEN_DIM
         self.output_dim = NUM_ACTIONS
 
-        self.fc1 = nn.Linear(INPUT_DIM, HIDDEN_DIM, bias=True)
-        self.fc2 = nn.Linear(HIDDEN_DIM, NUM_ACTIONS, bias=True)
+        # Exact Gen 1 15x15 log2 type effectiveness matrix (225 params)
+        self.type_chart = nn.Linear(NUM_TYPES, NUM_TYPES, bias=False)
+
+        # Shared per-move 2-layer ReLU scorer applied across all 4 slots (28 + 4 = 32 params)
+        # Input per move: [type_eff, stab, log2_power, is_damaging, is_valid, is_status]
+        self.move_fc1 = nn.Linear(6, 4, bias=True)
+        self.move_fc2 = nn.Linear(4, 1, bias=False)
+
+        # Low-HP + Potion 2-layer ReLU threshold head (6 + 2 = 8 params)
+        # Input: [hp_ratio, has_potion]
+        self.heal_fc1 = nn.Linear(2, 2, bias=True)
+        self.heal_fc2 = nn.Linear(2, 1, bias=False)
 
         self._init_analytical_weights()
         self.requires_grad_(False)
 
     @torch.no_grad()
     def _init_analytical_weights(self) -> None:
-        """Analytically program Gen 1 type chart, STAB, power, PP, and HP threshold."""
-        self.fc1.weight.zero_()
-        self.fc1.bias.zero_()
-        self.fc2.weight.zero_()
-        self.fc2.bias.zero_()
+        """Analytically program Gen 1 type chart, move scorer, and HP heal threshold."""
+        self.type_chart.weight.zero_()
+        self.move_fc1.weight.zero_()
+        self.move_fc1.bias.zero_()
+        self.move_fc2.weight.zero_()
+        self.heal_fc1.weight.zero_()
+        self.heal_fc1.bias.zero_()
+        self.heal_fc2.weight.zero_()
 
-        cursor = 0
-        for slot in range(NUM_MOVES):
-            slot_base = MOVES_OFFSET + slot * MOVE_STRIDE
+        # 1. Exact Gen 1 15x15 log2(multiplier) matrix
+        for atk_type, defs in _SUPER_EFFECTIVE.items():
+            for def_type in defs:
+                self.type_chart.weight[int(atk_type), int(def_type)] = SUPER_EFFECTIVE_LOG2
+        for atk_type, defs in _NOT_VERY_EFFECTIVE.items():
+            for def_type in defs:
+                self.type_chart.weight[int(atk_type), int(def_type)] = NOT_VERY_EFFECTIVE_LOG2
+        for atk_type, defs in _NO_EFFECT.items():
+            for def_type in defs:
+                self.type_chart.weight[int(atk_type), int(def_type)] = IMMUNITY_LOG2
 
-            # 1. Super-effective (2x) gated neurons: ReLU(sum_e L2x[t, e]*e_e + 4*g[s,t] - 4)
-            for atk_t in _TYPES_WITH_2X:
-                self.fc1.weight[cursor, slot_base + atk_t] = GATE_MARGIN
-                for def_t in _SUPER_EFFECTIVE[Gen1Type(atk_t)]:
-                    self.fc1.weight[cursor, ENEMY_TYPE_OFFSET + int(def_t)] = 1.0
-                self.fc1.bias[cursor] = -GATE_MARGIN
-                self.fc2.weight[slot, cursor] = SUPER_EFFECTIVE_BONUS
-                cursor += 1
+        # 2. Shared per-move 2-layer ReLU scorer on:
+        #    [0: type_eff, 1: stab, 2: log2_power, 3: is_damaging, 4: is_valid, 5: is_status]
+        # Neuron 0: ReLU(10 + type_eff + log2(1.5)*stab + log2_power - 100*(1 - is_damaging))
+        self.move_fc1.weight[0, 0] = 1.0
+        self.move_fc1.weight[0, 1] = STAB_LOG2_BONUS
+        self.move_fc1.weight[0, 2] = 1.0
+        self.move_fc1.weight[0, 3] = DAMAGING_GATE_PENALTY
+        self.move_fc1.bias[0] = DAMAGING_BASE_BONUS - DAMAGING_GATE_PENALTY
 
-            # 2. Not-very-effective (0.5x) gated neurons
-            for atk_t in _TYPES_WITH_HALF:
-                self.fc1.weight[cursor, slot_base + atk_t] = GATE_MARGIN
-                for def_t in _NOT_VERY_EFFECTIVE[Gen1Type(atk_t)]:
-                    self.fc1.weight[cursor, ENEMY_TYPE_OFFSET + int(def_t)] = 1.0
-                self.fc1.bias[cursor] = -GATE_MARGIN
-                self.fc2.weight[slot, cursor] = NOT_VERY_EFFECTIVE_PENALTY
-                cursor += 1
+        # Neuron 1: ReLU(is_status)
+        self.move_fc1.weight[1, 5] = 1.0
+        self.move_fc1.bias[1] = 0.0
 
-            # 3. Immunity (0x) gated neurons
-            for atk_t in _TYPES_WITH_ZERO:
-                self.fc1.weight[cursor, slot_base + atk_t] = GATE_MARGIN
-                for def_t in _NO_EFFECT[Gen1Type(atk_t)]:
-                    self.fc1.weight[cursor, ENEMY_TYPE_OFFSET + int(def_t)] = 1.0
-                self.fc1.bias[cursor] = -GATE_MARGIN
-                self.fc2.weight[slot, cursor] = IMMUNITY_PENALTY
-                cursor += 1
+        # Neuron 2: ReLU(1 - is_valid) -> fires (1.0) on 0-PP or empty move slots
+        self.move_fc1.weight[2, 4] = -1.0
+        self.move_fc1.bias[2] = 1.0
 
-            # 4. STAB AND-gate neurons: ReLU(player_type[t] + g[s,t] - 1)
-            for atk_t in range(NUM_TYPES):
-                self.fc1.weight[cursor, PLAYER_TYPE_OFFSET + atk_t] = 1.0
-                self.fc1.weight[cursor, slot_base + atk_t] = 1.0
-                self.fc1.bias[cursor] = -1.0
-                self.fc2.weight[slot, cursor] = STAB_LOG2_BONUS
-                cursor += 1
+        # Neuron 3: ReLU(-type_eff - 10 - 100*(1 - is_damaging)) -> penalizes 0x immunity
+        self.move_fc1.weight[3, 0] = -1.0
+        self.move_fc1.weight[3, 3] = DAMAGING_GATE_PENALTY
+        self.move_fc1.bias[3] = -IMMUNITY_THRESHOLD - DAMAGING_GATE_PENALTY
 
-            # 5. Move power (log2), damaging base bonus, status bonus, and 0-PP mask
-            self.fc1.weight[cursor, slot_base + MOVE_LOG_POWER_REL] = 1.0
-            self.fc2.weight[slot, cursor] = 1.0
-            cursor += 1
+        # move_fc2 combines [damaging, status, 0-PP mask, 0x immunity penalty]
+        self.move_fc2.weight[0, 0] = 1.0
+        self.move_fc2.weight[0, 1] = STATUS_BASE_BONUS
+        self.move_fc2.weight[0, 2] = ZERO_PP_PENALTY
+        self.move_fc2.weight[0, 3] = -1.0
 
-            self.fc1.weight[cursor, slot_base + MOVE_IS_DAMAGING_REL] = 1.0
-            self.fc2.weight[slot, cursor] = DAMAGING_BASE_BONUS
-            cursor += 1
-
-            self.fc1.weight[cursor, slot_base + MOVE_IS_STATUS_REL] = 1.0
-            self.fc2.weight[slot, cursor] = STATUS_BASE_BONUS
-            cursor += 1
-
-            self.fc1.weight[cursor, slot_base + MOVE_ZERO_PP_REL] = 1.0
-            self.fc2.weight[slot, cursor] = ZERO_PP_PENALTY
-            cursor += 1
-
-        # 6. Low-HP + potion saturated ReLU threshold for HEAL_OR_SWITCH (output 4):
+        # 3. Saturated ReLU threshold for HEAL_OR_SWITCH on [hp_ratio, has_potion]:
         #    margin = heal_threshold - hp_ratio + has_potion - 1.0
-        #    heal_logit = HEAL_ACTIVE_SCORE * (ReLU(slope*margin) - ReLU(slope*margin - 1))
+        #    heal_logit = 30 * (ReLU(1000*margin) - ReLU(1000*margin - 1))
         base_bias = HEAL_RAMP_SLOPE * (self.heal_threshold - 1.0)
-        for offset, fc2_sign in ((0.0, 1.0), (-1.0, -1.0)):
-            self.fc1.weight[cursor, HP_RATIO_IDX] = -HEAL_RAMP_SLOPE
-            self.fc1.weight[cursor, HAS_POTION_IDX] = HEAL_RAMP_SLOPE
-            self.fc1.bias[cursor] = base_bias + offset
-            self.fc2.weight[int(BattleAction.HEAL_OR_SWITCH), cursor] = (
-                fc2_sign * HEAL_ACTIVE_SCORE
-            )
-            cursor += 1
+        self.heal_fc1.weight[0, 0] = -HEAL_RAMP_SLOPE
+        self.heal_fc1.weight[0, 1] = HEAL_RAMP_SLOPE
+        self.heal_fc1.bias[0] = base_bias
 
-        assert cursor == HIDDEN_DIM
+        self.heal_fc1.weight[1, 0] = -HEAL_RAMP_SLOPE
+        self.heal_fc1.weight[1, 1] = HEAL_RAMP_SLOPE
+        self.heal_fc1.bias[1] = base_bias - 1.0
+
+        self.heal_fc2.weight[0, 0] = HEAL_ACTIVE_SCORE
+        self.heal_fc2.weight[0, 1] = -HEAL_ACTIVE_SCORE
 
     def parameter_count(self) -> int:
-        """Return total number of scalar parameters in the model."""
+        """Return total number of scalar parameters in the model (exact 265)."""
         return sum(p.numel() for p in self.parameters())
 
     @torch.no_grad()
@@ -482,9 +457,9 @@ class BattleMLP(nn.Module):
         *,
         types_are_ram_ids: bool = False,
     ) -> torch.Tensor:
-        """Encode raw Gen 1 battle state into the ``(108,)`` MLP input vector."""
-        dtype = self.fc1.weight.dtype
-        device = self.fc1.weight.device
+        """Encode raw Gen 1 battle state into the flat ``(108,)`` feature tensor."""
+        dtype = self.type_chart.weight.dtype
+        device = self.type_chart.weight.device
         feats = torch.zeros((INPUT_DIM,), dtype=dtype, device=device)
 
         # Deduplicate dual types into multi-hot vectors (Gen 1 stores single-type
@@ -524,9 +499,37 @@ class BattleMLP(nn.Module):
 
     @torch.no_grad()
     def forward(self, features: torch.Tensor) -> torch.Tensor:
-        """Compute ``(5,)`` (or ``(B, 5)``) action logits strictly via ``fc1 -> ReLU -> fc2``."""
-        x = features.to(dtype=self.fc1.weight.dtype, device=self.fc1.weight.device)
-        return self.fc2(torch.relu(self.fc1(x)))
+        """Compute ``(5,)`` (or ``(B, 5)``) action logits strictly via hand-written layers."""
+        x = features.to(dtype=self.type_chart.weight.dtype, device=self.type_chart.weight.device)
+        prefix = x.shape[:-1]
+
+        player_types = x[..., PLAYER_TYPE_OFFSET:ENEMY_TYPE_OFFSET]
+        enemy_types = x[..., ENEMY_TYPE_OFFSET:MOVES_OFFSET]
+        moves_raw = x[..., MOVES_OFFSET:HP_RATIO_IDX].view(*prefix, NUM_MOVES, MOVE_STRIDE)
+        hp_and_pot = x[..., HP_RATIO_IDX:INPUT_DIM]
+
+        move_types = moves_raw[..., :NUM_TYPES]
+        log2_power = moves_raw[..., MOVE_LOG_POWER_REL]
+        is_damaging = moves_raw[..., MOVE_IS_DAMAGING_REL]
+        is_status = moves_raw[..., MOVE_IS_STATUS_REL]
+        is_valid = 1.0 - moves_raw[..., MOVE_ZERO_PP_REL]
+
+        # Exact Gen 1 type effectiveness and STAB via linear/matmul projections
+        enemy_eff_by_type = self.type_chart(enemy_types)
+        type_eff = torch.matmul(move_types, enemy_eff_by_type.unsqueeze(-1)).squeeze(-1)
+        stab = torch.matmul(move_types, player_types.unsqueeze(-1)).squeeze(-1)
+
+        # Weight-shared 2-layer ReLU scorer across all 4 move slots in parallel
+        move_in = torch.stack(
+            [type_eff, stab, log2_power, is_damaging, is_valid, is_status],
+            dim=-1,
+        )
+        move_logits = self.move_fc2(torch.relu(self.move_fc1(move_in))).squeeze(-1)
+
+        # Low-HP + Potion ReLU threshold head
+        heal_logit = self.heal_fc2(torch.relu(self.heal_fc1(hp_and_pot)))
+
+        return torch.cat([move_logits, heal_logit], dim=-1)
 
     @torch.no_grad()
     def select_action(
@@ -540,7 +543,7 @@ class BattleMLP(nn.Module):
         *,
         types_are_ram_ids: bool = False,
     ) -> BattleForwardOutput:
-        """Encode battle state, run the 2-layer ReLU MLP, and return structured output."""
+        """Encode battle state, run the compact Battle MLP, and return structured output."""
         features = self.encode_battle_features(
             player_types=player_types,
             enemy_types=enemy_types,
