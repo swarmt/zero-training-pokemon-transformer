@@ -59,10 +59,14 @@ ACCENT_EMERALD_BG = (14, 46, 38)  # #0E2E26
 GRAPHIC_IDS: tuple[str, ...] = (
     "card_contrast",
     "card_papers",
+    "card_token_anatomy",
     "card_attention_math",
+    "card_wram_memory_map",
     "card_audit_before_after",
     "card_compression",
+    "card_battle_mlp_diagram",
     "card_honest_verdict",
+    "card_part2_teaser",
 )
 
 
@@ -223,9 +227,9 @@ def _render_card_contrast(sec: float, duration: float) -> np.ndarray:
     a_hdr = _stage(sec, 0.0, 0.55)
     _draw_header(
         draw,
-        "TWO WAYS TO PLAY POKÉMON RED",
-        "Reinforcement Learning  vs.  Weight-Space Programming",
-        "Same 1996 Game Boy ROM. Completely opposite way of choosing neural network weights.",
+        "TWO COMPLETELY DIFFERENT PARADIGMS",
+        "Two Completely Different Paradigms",
+        "RL learns from raw pixels with zero prior rules — genuinely hard. WSP compiles known rules into weights.",
         ACCENT_CYAN,
         a_hdr,
     )
@@ -268,8 +272,8 @@ def _render_card_contrast(sec: float, duration: float) -> np.ndarray:
     left_rows = [
         ("INPUT", "Raw 160×144 Game Boy pixels"),
         ("ALGORITHM", "PPO policy gradient optimization"),
-        ("GRADIENT STEPS", "Millions of weight updates"),
-        ("DISCOVERY", "Learned everything from scratch via reward"),
+        ("SCOPE", "General — learns exploration & vision"),
+        ("HARD PART", "Discovers everything from scratch via reward"),
     ]
     for idx, (k, v) in enumerate(left_rows):
         ar = _stage(sec, 1.15 + idx * 0.25, 0.45)
@@ -316,24 +320,24 @@ def _render_card_contrast(sec: float, duration: float) -> np.ndarray:
     right_rows = [
         ("INPUT", "Clean Game Boy WRAM (read-only)"),
         ("ARCHITECTURE", "394-param MQA Transformer + 265-param MLP"),
-        ("GRADIENT STEPS", "0  (zero optimizers, zero .backward())"),
-        ("WEIGHTS", "174 non-zero weights compiled by hand"),
+        ("SCOPE", "Narrow — compiles known BFS & type rules"),
+        ("GRADIENT STEPS", "0  (174 non-zero weights compiled by hand)"),
     ]
     for idx, (k, v) in enumerate(right_rows):
         ar = _stage(sec, 1.55 + idx * 0.25, 0.45)
         ry = ry0 + 332 + idx * 66 + rdy
         draw.line((rx0 + 28, ry - 20, rx1 - 28, ry - 20), fill=_fade(BORDER_DIM, ar), width=1)
         draw.text((rx0 + 36, ry + 6), k, font=_font("mb", 14), fill=_fade(TEXT_MUTED, ar), anchor="lm")
-        vcol = ACCENT_EMERALD if idx == 2 else TEXT_PRIMARY
+        vcol = ACCENT_EMERALD if idx == 3 else TEXT_PRIMARY
         draw.text((rx0 + 230, ry + 6), v, font=_font("sr", 20), fill=_fade(vcol, ar), anchor="lm")
 
-    # Center VS badge
+    # Neutral divider dot (no "VS" dunking)
     a_vs = _stage(sec, 0.95, 0.45)
     if a_vs > 0.05:
         vcx, vcy = WIDTH // 2, 570
-        r = int(round(30 * a_vs))
-        draw.ellipse((vcx - r, vcy - r, vcx + r, vcy + r), fill=BG_DARK, outline=_fade(BORDER_SUBTLE, a_vs, BG_DARK), width=2)
-        draw.text((vcx, vcy), "VS", font=_font("mb", 18), fill=_fade(TEXT_SECONDARY, a_vs, BG_DARK), anchor="mm")
+        draw.line((vcx, 310, vcx, 830), fill=_fade(BORDER_DIM, a_vs, BG_DARK), width=1)
+        r = int(round(6 * a_vs))
+        draw.ellipse((vcx - r, vcy - r, vcx + r, vcy + r), fill=_fade(BORDER_SUBTLE, a_vs, BG_DARK))
 
     return np.array(img, dtype=np.uint8)
 
@@ -390,9 +394,9 @@ def _render_card_papers(sec: float, duration: float) -> np.ndarray:
         ),
         (
             "THIS VIDEO",
-            "Real 1996 Pokémon Red  •  659 Dense Parameters (174 Non-Zero, 2.57 KB)",
+            "A neat application of LoopedWSP  •  659 Dense Parameters (174 Non-Zero, 2.57 KB)",
             "Zero-Training Looped BFS Transformer (394) + Gen 1 Battle MLP (265)",
-            "First end-to-end live game deployment: Pallet Town → Viridian Forest (48×34) → Brock's Boulder Badge.",
+            "A neat application: LoopedWSP on Pokémon Red (659 params, Pallet Town → Brock).",
             ACCENT_EMERALD,
             True,
         ),
@@ -859,8 +863,8 @@ def _render_card_compression(sec: float, duration: float) -> np.ndarray:
     _draw_header(
         draw,
         "WEIGHT-SPACE COMPRESSION",
-        "38.7× Smaller:  From 25,506 Parameters Down to 2.57 KB",
-        "Multi-Query Attention + weight-shared move scoring cut 97.4% of parameters with identical math.",
+        "Tidying Up the Zeros:  25,506 → 659 Dense Params",
+        "Turns out 95.5% of v1's weights were just zeros — MQA and weight sharing tidy it down to 2.57 KB.",
         ACCENT_EMERALD,
         a_hdr,
     )
@@ -954,9 +958,9 @@ def _render_card_honest_verdict(sec: float, duration: float) -> np.ndarray:
     a_hdr = _stage(sec, 0.0, 0.50)
     _draw_header(
         draw,
-        "RADICAL HONESTY",
-        "What Truly Generalized  vs.  What We Supplied",
-        "Zero hype. Clear boundaries between what the 659 weights compute and what the harness provides.",
+        "KEEPING IT HONEST",
+        "What Generalized  &  What We Handed It",
+        "Clear boundaries between what the 659 weights compute and what our emulator harness provides.",
         ACCENT_EMERALD,
         a_hdr,
     )
@@ -965,11 +969,11 @@ def _render_card_honest_verdict(sec: float, duration: float) -> np.ndarray:
         ("Any 2D Map, Maze, or Moving NPC", "50/50 random 20×20 mazes + entire 48×34 Viridian Forest (0 breadcrumbs)."),
         ("80 / 80 Random Start Generalization", "Drop Red on any walkable tile on real ROM maps → 100% optimal shortest path."),
         ("Any Gen 1 Pokémon & Matchup", "Dual-type 4× / 0.25× / 0× immunity, STAB, move power, 0-PP mask, 35% HP heal."),
-        ("Zero-Shot Starter Swap (Squirtle & Bulbasaur)", "Exact same frozen 659 weights beat Brock with both BUBBLE and VINE WHIP."),
+        ("All 3 Starters on One Frozen Model", "Squirtle (BUBBLE), Bulbasaur (VINE WHIP), and Charmander (EMBER) all beat Brock."),
     ]
     given_items = [
         ("Clean Read-Only WRAM Access", "Game Boy memory gives map blocks (0xC6E8), NPC coordinates, HP, and moves."),
-        ("1 Macro Goal Coordinate Per Map", "A tiny 15-map quest table tells the transformer which door or exit is next."),
+        ("1 Macro Goal Per Map + Menu Taps", "A 15-map quest table picks each door/exit, and the harness advances text boxes."),
         ("Human-Compiled Algorithms", "We wrote the BFS & Gen 1 type math into weights instead of discovering them."),
         ("No Raw-Pixel Vision", "Unlike Peter Whidden's RL agent, there is no CNN learning from screen pixels."),
     ]
@@ -981,7 +985,7 @@ def _render_card_honest_verdict(sec: float, duration: float) -> np.ndarray:
     # Vector checkmark icon
     draw.line((lx0 + 28, ly0 + 35, lx0 + 34, ly0 + 41), fill=_fade(ACCENT_EMERALD, a_l), width=3)
     draw.line((lx0 + 34, ly0 + 41, lx0 + 44, ly0 + 27), fill=_fade(ACCENT_EMERALD, a_l), width=3)
-    draw.text((lx0 + 56, ly0 + 34), "WHAT GENERALIZED 100%", font=_font("mb", 18), fill=_fade(ACCENT_EMERALD, a_l), anchor="lm")
+    draw.text((lx0 + 56, ly0 + 34), "WHAT GENERALIZED", font=_font("mb", 18), fill=_fade(ACCENT_EMERALD, a_l), anchor="lm")
     for idx, (head, body) in enumerate(gen_items):
         ai = _stage(sec, 0.55 + idx * 0.35, 0.45)
         iy = ly0 + 78 + idx * 114
@@ -993,7 +997,7 @@ def _render_card_honest_verdict(sec: float, duration: float) -> np.ndarray:
     a_r = _stage(sec, 0.55, 0.50)
     rx0, ry0, rx1, ry1 = 976, 258, 1824, 806
     draw.rounded_rectangle((rx0, ry0, rx1, ry1), radius=14, fill=_fade(CARD_BG, a_r, BG_DARK), outline=_fade(ACCENT_AMBER, a_r * 0.8, BG_DARK), width=2)
-    draw.text((rx0 + 28, ry0 + 34), "•  WHAT WAS SUPPLIED BY US", font=_font("mb", 18), fill=_fade(ACCENT_AMBER, a_r), anchor="lm")
+    draw.text((rx0 + 28, ry0 + 34), "•  WHAT WE HANDED IT", font=_font("mb", 18), fill=_fade(ACCENT_AMBER, a_r), anchor="lm")
     for idx, (head, body) in enumerate(given_items):
         ai = _stage(sec, 0.85 + idx * 0.35, 0.45)
         iy = ry0 + 78 + idx * 114
@@ -1022,13 +1026,560 @@ def _render_card_honest_verdict(sec: float, duration: float) -> np.ndarray:
     return np.array(img, dtype=np.uint8)
 
 
+# ---------------------------------------------------------------------------
+# Card 7: card_token_anatomy — 10-Channel Residual Register Breakdown
+# ---------------------------------------------------------------------------
+def _render_card_token_anatomy(sec: float, duration: float) -> np.ndarray:
+    img = Image.fromarray(_base_bg_canvas().copy())
+    draw = ImageDraw.Draw(img)
+
+    a_hdr = _stage(sec, 0.0, 0.45)
+    _draw_header(
+        draw,
+        "INPUT REPRESENTATION  •  d_model = 10",
+        "Anatomy of a Single Map Token",
+        "Every walkable tile, wall, and NPC becomes one 10-number residual vector — plus 1 OOB sink token.",
+        ACCENT_CYAN,
+        a_hdr,
+    )
+
+    # Left Mini-Map Card (9x7 stylized forest patch)
+    mx0, my0, mx1, my1 = 96, 256, 558, 654
+    a_m = _stage(sec, 0.25, 0.50)
+    draw.rounded_rectangle((mx0, my0, mx1, my1), radius=14, fill=_fade(CARD_BG, a_m, BG_DARK), outline=_fade(BORDER_SUBTLE, a_m, BG_DARK), width=1)
+    draw.text((mx0 + 24, my0 + 28), "VIRIDIAN FOREST  (48 × 34)", font=_font("mb", 15), fill=_fade(ACCENT_CYAN, a_m), anchor="lm")
+
+    cell = 44
+    gx0 = mx0 + 32
+    gy0 = my0 + 54
+    wall_coords = {
+        (0,0),(1,0),(2,0),(6,0),(7,0),(8,0),
+        (0,1),(8,1),(0,2),(3,2),(4,2),(8,2),
+        (0,3),(4,3),(8,3),(0,4),(6,4),(7,4),(8,4),
+        (0,5),(1,5),(8,5),(0,6),(1,6),(2,6),(7,6),(8,6),
+    }
+    focus_tile = (4, 5)
+    goal_tile = (4, 0)
+    pulse = 0.5 + 0.5 * math.sin(sec * 4.5)
+
+    for r in range(7):
+        for c in range(9):
+            x0 = gx0 + c * cell
+            y0 = gy0 + r * cell
+            x1 = x0 + cell - 3
+            y1 = y0 + cell - 3
+            if (c, r) in wall_coords:
+                draw.rounded_rectangle((x0, y0, x1, y1), radius=4, fill=_fade(WALL_COLOR, a_m), outline=_fade(WALL_BORDER, a_m), width=1)
+            elif (c, r) == focus_tile:
+                fc = _lerp_color(ACCENT_CYAN_BG, ACCENT_CYAN, 0.25 + 0.20 * pulse)
+                draw.rounded_rectangle((x0, y0, x1, y1), radius=5, fill=_fade(fc, a_m), outline=_fade(ACCENT_CYAN, a_m), width=3)
+                draw.text(((x0 + x1) // 2, (y0 + y1) // 2), "P", font=_font("sb", 18), fill=_fade((255, 255, 255), a_m), anchor="mm")
+            elif (c, r) == goal_tile:
+                draw.rounded_rectangle((x0, y0, x1, y1), radius=5, fill=_fade((14, 58, 46), a_m), outline=_fade(ACCENT_GOLD, a_m), width=2)
+                draw.text(((x0 + x1) // 2, (y0 + y1) // 2), "G", font=_font("sb", 17), fill=_fade(ACCENT_GOLD, a_m), anchor="mm")
+            else:
+                draw.rounded_rectangle((x0, y0, x1, y1), radius=4, fill=_fade(UNREACHED_COLOR, a_m), outline=_fade((28, 38, 54), a_m), width=1)
+
+    # Callout rays from focused tile -> right register panel
+    a_ray = _stage(sec, 0.55, 0.45)
+    if a_ray > 0.05:
+        fx = gx0 + focus_tile[0] * cell + cell - 2
+        fy = gy0 + focus_tile[1] * cell + cell // 2
+        draw.line((fx, fy, mx1 + int(round(48 * a_ray)), 282), fill=_fade(ACCENT_CYAN, a_ray * 0.45, BG_DARK), width=2)
+        draw.line((fx, fy, mx1 + int(round(48 * a_ray)), 628), fill=_fade(ACCENT_CYAN, a_ray * 0.45, BG_DARK), width=2)
+
+    draw.text((mx0 + 24, my1 - 22), "Tile (17, 47)  →  1 row of X", font=_font("mr", 14), fill=_fade(TEXT_SECONDARY, a_m), anchor="lm")
+
+    # Right Panel: 10 Residual Register Blocks (2 rows x 5 cols)
+    rx0, ry0, rx1, ry1 = 604, 256, 1824, 654
+    draw.rounded_rectangle((rx0, ry0, rx1, ry1), radius=14, fill=_fade(CARD_BG, a_m, BG_DARK), outline=_fade(ACCENT_CYAN, a_m * 0.65, BG_DARK), width=2)
+    draw.text((rx0 + 26, ry0 + 28), "10-CHANNEL RESIDUAL VECTOR  h[P]  (d_model = 10)", font=_font("mb", 16), fill=_fade(ACCENT_CYAN, a_m), anchor="lm")
+    draw.text((rx1 - 26, ry0 + 28), "STATIC GEOMETRY (ch 0–4)  •  LIVE BFS STATE (ch 5–9)", font=_font("mr", 14), fill=_fade(TEXT_MUTED, a_m), anchor="rm")
+
+    wave_flip = _stage(sec, 2.0, 0.8)
+    v_anim = int(round(2 * _stage(sec, 2.1, 0.9)))
+    registers = [
+        ("ch 0", "x_c", "+0.5", "Centered X coord", ACCENT_CYAN_SOFT),
+        ("ch 1", "y_c", "+23.5", "Centered Y coord", ACCENT_CYAN_SOFT),
+        ("ch 2", "r²", "552.5", "x_c² + y_c² norm", ACCENT_VIOLET),
+        ("ch 3", "is_grid", "1.0", "1 on map, 0 OOB", ACCENT_CYAN_SOFT),
+        ("ch 4", "is_oob", "0.0", "1 only on OOB sink", ACCENT_RED),
+        ("ch 5", "is_walk", "1.0", "1 passable, 0 wall", ACCENT_EMERALD),
+        ("ch 6", "is_goal", "0.0", "1 at target (1, 0)", ACCENT_GOLD),
+        ("ch 7", "r", "1.0" if wave_flip > 0.5 else "0.0", "Wet / reached bit", ACCENT_EMERALD),
+        ("ch 8", "v", str(v_anim), "Wave age (t=134)", ACCENT_CYAN),
+        ("ch 9", "Σr", "scratch", "4-head neighbor sum", ACCENT_AMBER),
+    ]
+
+    cw, ch_h = 222, 152
+    gx_gap, gy_gap = 14, 16
+    start_x = rx0 + 26
+    start_y = ry0 + 58
+
+    for idx, (ch_id, sym, val_s, desc, col) in enumerate(registers):
+        ar = _stage(sec, 0.45 + idx * 0.14, 0.40)
+        if ar <= 0.01:
+            continue
+        col_i = idx % 5
+        row_i = idx // 5
+        bx0 = start_x + col_i * (cw + gx_gap)
+        by0 = start_y + row_i * (ch_h + gy_gap)
+        draw.rounded_rectangle(
+            (bx0, by0, bx0 + cw, by0 + ch_h),
+            radius=10,
+            fill=_fade(CARD_INNER, ar),
+            outline=_fade(col, ar * 0.75),
+            width=2 if idx in (7, 8) and wave_flip > 0.5 else 1,
+        )
+        draw.text((bx0 + 14, by0 + 20), ch_id, font=_font("mr", 13), fill=_fade(TEXT_MUTED, ar), anchor="lm")
+        draw.text((bx0 + cw - 14, by0 + 20), sym, font=_font("mb", 18), fill=_fade(col, ar), anchor="rm")
+        draw.text((bx0 + cw // 2, by0 + 78), val_s, font=_font("mb", 32 if len(val_s) <= 5 else 24), fill=_fade(TEXT_PRIMARY, ar), anchor="mm")
+        draw.text((bx0 + cw // 2, by0 + 126), desc, font=_font("sr", 14), fill=_fade(TEXT_SECONDARY, ar), anchor="mm")
+
+    # Bottom Tensor Pipeline Card
+    a_bot = _stage(sec, 1.85, 0.55)
+    by0, by1 = 682, 876
+    draw.rounded_rectangle((96, by0, 1824, by1), radius=14, fill=_fade(CARD_BG, a_bot, BG_DARK), outline=_fade(BORDER_SUBTLE, a_bot, BG_DARK), width=1)
+    boxes = [
+        (124, 592, "INPUT MATRIX  X", "(1,633 × 10)", "48×34 Viridian Forest (1,632 tiles) + 1 OOB sink", ACCENT_CYAN_SOFT),
+        (680, 1180, "WEIGHT-TIED LOOP BLOCK", "394 params  (× T loops)", "MQA 4 heads + 4-neuron ReLU FFN  •  0 gradients", ACCENT_EMERALD),
+        (1268, 1796, "ALL-CELL ACTION LOGITS", "(1,632 × 4)", "Exact [UP, DOWN, LEFT, RIGHT] scores on every tile", ACCENT_GOLD),
+    ]
+    for x0, x1, hdr, shape_s, sub_s, col in boxes:
+        draw.rounded_rectangle((x0, by0 + 22, x1, by1 - 22), radius=10, fill=_fade(CARD_INNER, a_bot), outline=_fade(col, a_bot * 0.75), width=1)
+        cxm = (x0 + x1) // 2
+        draw.text((cxm, by0 + 48), hdr, font=_font("mb", 14), fill=_fade(col, a_bot), anchor="mm")
+        draw.text((cxm, by0 + 94), shape_s, font=_font("mb", 28), fill=_fade(TEXT_PRIMARY, a_bot), anchor="mm")
+        draw.text((cxm, by0 + 140), sub_s, font=_font("sr", 15), fill=_fade(TEXT_SECONDARY, a_bot), anchor="mm")
+
+    for ax0, ax1 in ((602, 670), (1190, 1258)):
+        ym = (by0 + by1) // 2
+        draw.line((ax0, ym, ax1 - 10, ym), fill=_fade(ACCENT_CYAN, a_bot), width=3)
+        draw.polygon([(ax1, ym), (ax1 - 12, ym - 8), (ax1 - 12, ym + 8)], fill=_fade(ACCENT_CYAN, a_bot))
+
+    return np.array(img, dtype=np.uint8)
+
+
+# ---------------------------------------------------------------------------
+# Card 8: card_wram_memory_map — Read-Only Game Boy WRAM Bus Inspector
+# ---------------------------------------------------------------------------
+def _render_card_wram_memory_map(sec: float, duration: float) -> np.ndarray:
+    img = Image.fromarray(_base_bg_canvas().copy())
+    draw = ImageDraw.Draw(img)
+
+    a_hdr = _stage(sec, 0.0, 0.45)
+    _draw_header(
+        draw,
+        "GAME BOY HARDWARE INTERFACE",
+        "Reading Real 1996 Pokémon Red WRAM",
+        "Zero pixel scraping. Zero memory edits. Direct read-only access to the Game Boy RAM bus.",
+        ACCENT_EMERALD,
+        a_hdr,
+    )
+
+    # Prominent Top-Right Read-Only Guarantee Badge
+    a_badge = _stage(sec, 0.30, 0.50)
+    bx0, by0, bx1, by1 = 1356, 94, 1824, 148
+    draw.rounded_rectangle(
+        (bx0, by0, bx1, by1),
+        radius=10,
+        fill=_fade(ACCENT_EMERALD_BG, a_badge, BG_DARK),
+        outline=_fade(ACCENT_EMERALD, a_badge, BG_DARK),
+        width=2,
+    )
+    # Vector checkmark inside badge
+    draw.line((bx0 + 20, by0 + 28, bx0 + 26, by0 + 34), fill=_fade(ACCENT_EMERALD, a_badge, BG_DARK), width=3)
+    draw.line((bx0 + 26, by0 + 34, bx0 + 36, by0 + 20), fill=_fade(ACCENT_EMERALD, a_badge, BG_DARK), width=3)
+    draw.text((bx0 + 48, (by0 + by1) // 2), "STRICTLY READ-ONLY  •  ZERO RAM WRITES", font=_font("mb", 15), fill=_fade(ACCENT_EMERALD, a_badge, BG_DARK), anchor="lm")
+
+    # Left Panel: WRAM Memory Inspector Table
+    lx0, ly0, lx1, ly1 = 96, 256, 1268, 878
+    a_l = _stage(sec, 0.25, 0.50)
+    draw.rounded_rectangle((lx0, ly0, lx1, ly1), radius=14, fill=_fade(CARD_BG, a_l, BG_DARK), outline=_fade(BORDER_SUBTLE, a_l, BG_DARK), width=1)
+    draw.text((lx0 + 28, ly0 + 30), "ADDRESS", font=_font("mb", 14), fill=_fade(TEXT_MUTED, a_l), anchor="lm")
+    draw.text((lx0 + 190, ly0 + 30), "POKERED SYMBOL", font=_font("mb", 14), fill=_fade(TEXT_MUTED, a_l), anchor="lm")
+    draw.text((lx0 + 478, ly0 + 30), "LIVE VALUE", font=_font("mb", 14), fill=_fade(TEXT_MUTED, a_l), anchor="lm")
+    draw.text((lx0 + 780, ly0 + 30), "USED FOR", font=_font("mb", 14), fill=_fade(TEXT_MUTED, a_l), anchor="lm")
+    draw.line((lx0 + 20, ly0 + 50, lx1 - 20, ly0 + 50), fill=_fade(BORDER_DIM, a_l), width=1)
+
+    wram_rows = [
+        ("0xD35E", "wCurMap", "0x33 (Viridian Forest)", "Selects single map destination", ACCENT_CYAN),
+        ("0xD361–62", "wYCoord / wXCoord", "(17, 47)", "Player token position P", ACCENT_CYAN_SOFT),
+        ("0xC6E8", "wOverworldMap", "24 × 17 blocks (48×34)", "Full map layout (0 breadcrumbs)", ACCENT_EMERALD),
+        ("0xD52B–2C", "wTilesetBlocksPtr", "ROM Bank 26 · 0x69FF", "Block → passable tile collision", ACCENT_EMERALD),
+        ("0xC100/C200", "wSpriteStateData", "Active Slots 1..15", "Live moving NPC & trainer walls", ACCENT_VIOLET),
+        ("0xD057", "wIsInBattle", "0=OW · 1=Wild · 2=Trn", "Switches Transformer / BattleMLP", ACCENT_AMBER),
+        ("0xD356", "wObtainedBadges", "0x01 (Boulder Badge)", "Gym victory detection", ACCENT_GOLD),
+    ]
+
+    # Subtle animated bus scan highlighting one row at a time
+    scan_idx = int((sec * 1.4)) % len(wram_rows)
+    row_y0 = ly0 + 64
+    row_step = 78
+    row_h = 66
+
+    for idx, (addr, sym, val, desc, col) in enumerate(wram_rows):
+        ar = _stage(sec, 0.35 + idx * 0.22, 0.45)
+        if ar <= 0.01:
+            continue
+        ry = row_y0 + idx * row_step
+        is_scan = idx == scan_idx and sec > 1.2
+        rfill = _lerp_color(CARD_INNER, col, 0.14) if is_scan else CARD_INNER
+        rout = col if is_scan else BORDER_DIM
+        draw.rounded_rectangle((lx0 + 20, ry, lx1 - 20, ry + row_h), radius=9, fill=_fade(rfill, ar), outline=_fade(rout, ar), width=2 if is_scan else 1)
+
+        # Hex address pill
+        draw.rounded_rectangle((lx0 + 32, ry + 15, lx0 + 168, ry + row_h - 15), radius=6, fill=_fade(_lerp_color(CARD_BG, col, 0.18), ar, rfill), outline=_fade(col, ar * 0.85, rfill), width=1)
+        draw.text((lx0 + 100, ry + row_h // 2), addr, font=_font("mb", 16), fill=_fade(col, ar, rfill), anchor="mm")
+
+        draw.text((lx0 + 190, ry + row_h // 2), sym, font=_font("mb", 18), fill=_fade(TEXT_PRIMARY, ar, rfill), anchor="lm")
+        draw.text((lx0 + 478, ry + row_h // 2), val, font=_font("mr", 17), fill=_fade(col if is_scan else TEXT_PRIMARY, ar, rfill), anchor="lm")
+        draw.text((lx0 + 780, ry + row_h // 2), desc, font=_font("sr", 17), fill=_fade(TEXT_SECONDARY, ar, rfill), anchor="lm")
+
+    # Right Panel: Read-Only Architecture & Live Hex Bus Pulse
+    rx0, ry0, rx1, ry1 = 1296, 256, 1824, 878
+    a_r = _stage(sec, 0.70, 0.55)
+    draw.rounded_rectangle((rx0, ry0, rx1, ry1), radius=14, fill=_fade(CARD_BG, a_r, BG_DARK), outline=_fade(ACCENT_EMERALD, a_r * 0.75, BG_DARK), width=2)
+
+    draw.text((rx0 + 26, ry0 + 32), "ONE-WAY BUS ARCHITECTURE", font=_font("mb", 15), fill=_fade(ACCENT_EMERALD, a_r), anchor="lm")
+
+    # Bus flow boxes
+    draw.rounded_rectangle((rx0 + 26, ry0 + 62, rx1 - 26, ry0 + 148), radius=10, fill=_fade(CARD_INNER, a_r), outline=_fade(BORDER_SUBTLE, a_r), width=1)
+    draw.text(((rx0 + rx1) // 2, ry0 + 92), "PyBoy v2.9.1  •  1996 ROM", font=_font("sb", 21), fill=_fade(TEXT_PRIMARY, a_r), anchor="mm")
+    draw.text(((rx0 + rx1) // 2, ry0 + 122), "Real Game Boy CPU & 8 KB WRAM (64 KB bus)", font=_font("mr", 14), fill=_fade(TEXT_SECONDARY, a_r), anchor="mm")
+
+    # Downward READ arrow + crossed-out upward WRITE
+    ym0, ym1 = ry0 + 156, ry0 + 226
+    ax_read = rx0 + 156
+    draw.line((ax_read, ym0, ax_read, ym1 - 10), fill=_fade(ACCENT_EMERALD, a_r), width=4)
+    draw.polygon([(ax_read, ym1), (ax_read - 9, ym1 - 12), (ax_read + 9, ym1 - 12)], fill=_fade(ACCENT_EMERALD, a_r))
+    draw.text((ax_read + 18, (ym0 + ym1) // 2), "READ ONLY", font=_font("mb", 14), fill=_fade(ACCENT_EMERALD, a_r), anchor="lm")
+
+    ax_wr = rx0 + 354
+    draw.line((ax_wr, ym1, ax_wr, ym0 + 10), fill=_fade(ACCENT_RED, a_r * 0.6), width=3)
+    draw.line((ax_wr - 10, (ym0 + ym1) // 2 - 10, ax_wr + 10, (ym0 + ym1) // 2 + 10), fill=_fade(ACCENT_RED, a_r), width=3)
+    draw.line((ax_wr - 10, (ym0 + ym1) // 2 + 10, ax_wr + 10, (ym0 + ym1) // 2 - 10), fill=_fade(ACCENT_RED, a_r), width=3)
+    draw.text((ax_wr + 18, (ym0 + ym1) // 2), "NO WRITES", font=_font("mb", 14), fill=_fade(ACCENT_RED, a_r), anchor="lm")
+
+    draw.rounded_rectangle((rx0 + 26, ry0 + 234, rx1 - 26, ry0 + 320), radius=10, fill=_fade(CARD_INNER, a_r), outline=_fade(ACCENT_CYAN, a_r * 0.7), width=1)
+    draw.text(((rx0 + rx1) // 2, ry0 + 264), "659-Param Neural Models", font=_font("sb", 21), fill=_fade(ACCENT_CYAN, a_r), anchor="mm")
+    draw.text(((rx0 + rx1) // 2, ry0 + 294), "Outputs standard D-Pad / A / B presses only", font=_font("mr", 14), fill=_fade(TEXT_SECONDARY, a_r), anchor="mm")
+
+    # 4 Integrity Guarantees
+    guarantees = [
+        "Zero memory pokes, warps, or HP edits",
+        "Zero RNG manipulation or savestate scumming",
+        "Full real-time PyBoy frame & battle physics",
+        "100% reproducible from deterministic .state",
+    ]
+    for i, gtxt in enumerate(guarantees):
+        ag = _stage(sec, 1.35 + i * 0.25, 0.45)
+        gy = ry0 + 356 + i * 44
+        draw.line((rx0 + 30, gy + 1, rx0 + 35, gy + 6), fill=_fade(ACCENT_EMERALD, ag), width=3)
+        draw.line((rx0 + 35, gy + 6, rx0 + 44, gy - 6), fill=_fade(ACCENT_EMERALD, ag), width=3)
+        draw.text((rx0 + 56, gy), gtxt, font=_font("sr", 17), fill=_fade(TEXT_PRIMARY, ag), anchor="lm")
+
+    # Live Hex Pulse Bar at bottom of right panel
+    hx0, hy0, hx1, hy1 = rx0 + 26, ry1 - 92, rx1 - 26, ry1 - 22
+    draw.rounded_rectangle((hx0, hy0, hx1, hy1), radius=8, fill=_fade(CARD_INNER, a_r), outline=_fade(BORDER_DIM, a_r), width=1)
+    draw.text((hx0 + 14, hy0 + 18), "LIVE BUS SNAPSHOT  (VIRIDIAN FOREST)", font=_font("mb", 11), fill=_fade(TEXT_MUTED, a_r), anchor="lm")
+    hex_bytes = ("33", "2F", "11", "18", "11", "1A", "69", "FF", "00", "01")
+    hi_byte = int((sec * 5.0)) % len(hex_bytes)
+    for bi, hb in enumerate(hex_bytes):
+        bx = hx0 + 26 + bi * 44
+        col = ACCENT_EMERALD if bi == hi_byte else TEXT_SECONDARY
+        draw.text((bx, hy0 + 48), hb, font=_font("mb", 17), fill=_fade(col, a_r), anchor="mm")
+
+    return np.array(img, dtype=np.uint8)
+
+
+# ---------------------------------------------------------------------------
+# Card 9: card_battle_mlp_diagram — 265-Parameter BattleMLP Dataflow
+# ---------------------------------------------------------------------------
+def _render_card_battle_mlp_diagram(sec: float, duration: float) -> np.ndarray:
+    img = Image.fromarray(_base_bg_canvas().copy())
+    draw = ImageDraw.Draw(img)
+
+    a_hdr = _stage(sec, 0.0, 0.45)
+    _draw_header(
+        draw,
+        "BATTLE BRAIN  •  265 DENSE PARAMS (1.04 KB)",
+        "How 265 Parameters Handle Gen 1 Battles",
+        "Exact Gen 1 15-type math, STAB, move power, 0-PP masking, and a 35% HP heal gate — in 2 ReLU layers.",
+        ACCENT_AMBER,
+        a_hdr,
+    )
+
+    y_top, y_bot = 258, 876
+
+    # Column 1: Inputs (x = 96..396)
+    a1 = _stage(sec, 0.25, 0.45)
+    c1x0, c1x1 = 96, 396
+    draw.rounded_rectangle((c1x0, y_top, c1x1, y_bot), radius=14, fill=_fade(CARD_BG, a1, BG_DARK), outline=_fade(BORDER_SUBTLE, a1, BG_DARK), width=1)
+    draw.text((c1x0 + 22, y_top + 30), "1. BATTLE INPUTS", font=_font("mb", 15), fill=_fade(TEXT_SECONDARY, a1), anchor="lm")
+
+    # Box 1A: Enemy Types
+    draw.rounded_rectangle((c1x0 + 18, y_top + 58, c1x1 - 18, y_top + 190), radius=10, fill=_fade(CARD_INNER, a1), outline=_fade(ACCENT_AMBER, a1 * 0.6), width=1)
+    draw.text((c1x0 + 32, y_top + 82), "ENEMY TYPES (15-d)", font=_font("mb", 12), fill=_fade(ACCENT_AMBER, a1), anchor="lm")
+    draw.text((c1x0 + 32, y_top + 112), "Brock's Geodude / Onix", font=_font("sr", 16), fill=_fade(TEXT_PRIMARY, a1), anchor="lm")
+    for k, tlbl in enumerate(("GND", "RCK")):
+        px0 = c1x0 + 32 + k * 84
+        draw.rounded_rectangle((px0, y_top + 138, px0 + 70, y_top + 172), radius=6, fill=_fade(ACCENT_AMBER_BG, a1), outline=_fade(ACCENT_AMBER, a1), width=1)
+        draw.text((px0 + 35, y_top + 155), tlbl, font=_font("mb", 16), fill=_fade(ACCENT_AMBER, a1), anchor="mm")
+
+    # Box 1B: 4 Move Slots
+    draw.rounded_rectangle((c1x0 + 18, y_top + 210, c1x1 - 18, y_top + 452), radius=10, fill=_fade(CARD_INNER, a1), outline=_fade(ACCENT_CYAN, a1 * 0.5), width=1)
+    draw.text((c1x0 + 32, y_top + 234), "4 MOVE SLOTS (4 × 19)", font=_font("mb", 12), fill=_fade(ACCENT_CYAN, a1), anchor="lm")
+    slot_rows = [
+        ("BUBBLE", "WAT · 20 pwr", ACCENT_CYAN),
+        ("TACKLE", "NOR · 35 pwr", TEXT_PRIMARY),
+        ("TAIL WHIP", "NOR · status", TEXT_SECONDARY),
+        ("---", "0 PP (masked)", TEXT_MUTED),
+    ]
+    for si, (mn, md, mc) in enumerate(slot_rows):
+        sy = y_top + 272 + si * 44
+        draw.text((c1x0 + 32, sy), mn, font=_font("mb", 15), fill=_fade(mc, a1), anchor="lm")
+        draw.text((c1x1 - 30, sy), md, font=_font("mr", 13), fill=_fade(TEXT_MUTED, a1), anchor="rm")
+
+    # Box 1C: HP & Potion
+    draw.rounded_rectangle((c1x0 + 18, y_top + 472, c1x1 - 18, y_bot - 18), radius=10, fill=_fade(CARD_INNER, a1), outline=_fade(ACCENT_EMERALD, a1 * 0.5), width=1)
+    draw.text((c1x0 + 32, y_top + 498), "HP & BAG (2-d)", font=_font("mb", 12), fill=_fade(ACCENT_EMERALD, a1), anchor="lm")
+    draw.text((c1x0 + 32, y_top + 534), "hp_ratio  in [0, 1]", font=_font("mr", 16), fill=_fade(TEXT_PRIMARY, a1), anchor="lm")
+    draw.text((c1x0 + 32, y_top + 566), "has_potion  in {0, 1}", font=_font("mr", 16), fill=_fade(TEXT_SECONDARY, a1), anchor="lm")
+
+    # Column 2: 15x15 Type Chart Matrix (225 params) (x = 440..872)
+    a2 = _stage(sec, 0.70, 0.50)
+    c2x0, c2x1 = 440, 872
+    draw.rounded_rectangle((c2x0, y_top, c2x1, y_bot), radius=14, fill=_fade(CARD_BG, a2, BG_DARK), outline=_fade(ACCENT_AMBER, a2 * 0.75, BG_DARK), width=2)
+    draw.text((c2x0 + 22, y_top + 30), "2. TYPE_CHART  (15×15 = 225)", font=_font("mb", 15), fill=_fade(ACCENT_AMBER, a2), anchor="lm")
+
+    # Stylized crisp 15x15 Gen 1 matrix preview
+    mc = 22
+    mx0 = c2x0 + (c2x1 - c2x0 - 15 * mc) // 2
+    my0 = y_top + 66
+    # Deterministic Gen 1 highlights (WAT=9, GRS=10, NOR=0 vs GND=4, RCK=5)
+    super_cells = {(9,4),(9,5),(9,8),(10,4),(10,5),(10,9),(8,6),(8,10),(8,13),(1,0),(1,5),(1,13),(4,5),(4,8),(4,11),(4,3),(5,2),(5,6),(5,8),(5,13),(11,2),(11,9),(13,2),(13,4),(13,10),(13,14),(12,1),(12,3),(2,1),(2,6),(2,10),(6,3),(6,10),(6,12),(3,6),(3,10),(14,14)}
+    resist_cells = {(0,5),(8,5),(8,8),(8,9),(8,14),(9,9),(9,10),(9,14),(10,2),(10,3),(10,6),(10,8),(10,10),(10,14),(11,10),(11,11),(11,14),(1,2),(1,3),(1,6),(1,12)}
+    immune_cells = {(0,7),(1,7),(4,2),(7,0),(7,12),(11,4)}
+    for r in range(15):
+        for c in range(15):
+            x0, y0 = mx0 + c * mc, my0 + r * mc
+            if (r, c) in super_cells:
+                col = (16, 185, 129) if c in (4, 5) else (15, 118, 96)
+            elif (r, c) in immune_cells:
+                col = (92, 22, 42)
+            elif (r, c) in resist_cells:
+                col = (160, 68, 46) if c in (4, 5) else (92, 44, 34)
+            else:
+                col = (34, 42, 54) if (c in (4, 5) or r in (0, 9)) else (22, 27, 34)
+            draw.rectangle((x0 + 1, y0 + 1, x0 + mc - 2, y0 + mc - 2), fill=_fade(col, a2))
+
+    # Highlight GND & RCK cols and WAT & NOR rows
+    for c in (4, 5):
+        draw.rectangle((mx0 + c * mc, my0, mx0 + (c + 1) * mc - 1, my0 + 15 * mc - 1), outline=_fade(ACCENT_AMBER, a2), width=2)
+    for r in (0, 9):
+        draw.rectangle((mx0, my0 + r * mc, mx0 + 15 * mc - 1, my0 + (r + 1) * mc - 1), outline=_fade(ACCENT_CYAN, a2), width=1)
+    for c in (4, 5):
+        draw.rectangle((mx0 + c * mc, my0 + 9 * mc, mx0 + (c + 1) * mc - 1, my0 + 10 * mc - 1), outline=_fade(ACCENT_GOLD, a2), width=2)
+
+    # Stacked log2 readout below matrix
+    sm_y = my0 + 15 * mc + 24
+    draw.rounded_rectangle((c2x0 + 20, sm_y, c2x1 - 20, y_bot - 20), radius=10, fill=_fade(CARD_INNER, a2), outline=_fade(BORDER_DIM, a2), width=1)
+    draw.text((c2x0 + 36, sm_y + 28), "log2(multiplier) stacks cleanly:", font=_font("mr", 14), fill=_fade(TEXT_SECONDARY, a2), anchor="lm")
+    draw.text((c2x0 + 36, sm_y + 66), "WAT vs GND(+1) + RCK(+1) = +2", font=_font("mb", 18), fill=_fade(ACCENT_GOLD, a2), anchor="lm")
+    draw.text((c2x0 + 36, sm_y + 102), "→  4× super effective", font=_font("mb", 19), fill=_fade(ACCENT_EMERALD, a2), anchor="lm")
+    draw.text((c2x0 + 36, sm_y + 140), "NOR vs GND(0) + RCK(-1) = -1 (0.5×)", font=_font("mr", 15), fill=_fade(ACCENT_CORAL, a2), anchor="lm")
+
+    # Column 3: Shared Move Scorer (32 params) + Heal Gate (8 params) (x = 916..1408)
+    a3 = _stage(sec, 1.25, 0.50)
+    c3x0, c3x1 = 916, 1408
+
+    # Top Card: Move Scorer
+    draw.rounded_rectangle((c3x0, y_top, c3x1, y_top + 382), radius=14, fill=_fade(CARD_BG, a3, BG_DARK), outline=_fade(ACCENT_CYAN, a3 * 0.75, BG_DARK), width=2)
+    draw.text((c3x0 + 22, y_top + 30), "3A. SHARED MOVE SCORER  (32 PARAMS)", font=_font("mb", 15), fill=_fade(ACCENT_CYAN, a3), anchor="lm")
+    draw.text((c3x0 + 22, y_top + 58), "Same 2-layer ReLU runs across all 4 move slots", font=_font("sr", 15), fill=_fade(TEXT_SECONDARY, a3), anchor="lm")
+
+    neurons = [
+        ("n0: DMG", "+1", "10 + eff + 0.58·STAB + log2(pwr)", ACCENT_EMERALD),
+        ("n1: STAT", "+1", "Status fallback (+1.0 baseline)", ACCENT_CYAN),
+        ("n2: INV", "-1000", "Masks 0-PP & empty move slots", ACCENT_RED),
+        ("n3: IMM", "-1", "Penalizes 0× type immunity (-40)", ACCENT_VIOLET),
+    ]
+    for ni, (nl, nw, nd, nc) in enumerate(neurons):
+        ny = y_top + 86 + ni * 70
+        draw.rounded_rectangle((c3x0 + 20, ny, c3x1 - 20, ny + 58), radius=9, fill=_fade(CARD_INNER, a3), outline=_fade(nc, a3 * 0.7), width=1)
+        draw.text((c3x0 + 36, ny + 18), nl, font=_font("mb", 16), fill=_fade(nc, a3), anchor="lm")
+        draw.text((c3x1 - 36, ny + 18), f"fc2: {nw}", font=_font("mb", 15), fill=_fade(TEXT_PRIMARY, a3), anchor="rm")
+        draw.text((c3x0 + 36, ny + 42), nd, font=_font("mr", 14), fill=_fade(TEXT_SECONDARY, a3), anchor="lm")
+
+    # Bottom Card: Heal Gate
+    hy0 = y_top + 402
+    draw.rounded_rectangle((c3x0, hy0, c3x1, y_bot), radius=14, fill=_fade(CARD_BG, a3, BG_DARK), outline=_fade(ACCENT_EMERALD, a3 * 0.75, BG_DARK), width=2)
+    draw.text((c3x0 + 22, hy0 + 30), "3B. POTION HEAL GATE  (8 PARAMS)", font=_font("mb", 15), fill=_fade(ACCENT_EMERALD, a3), anchor="lm")
+    draw.text((c3x0 + 22, hy0 + 66), "2 saturated ReLU neurons:  LOW_HP, SAT", font=_font("mr", 16), fill=_fade(TEXT_PRIMARY, a3), anchor="lm")
+    draw.rounded_rectangle((c3x0 + 20, hy0 + 94, c3x1 - 20, y_bot - 20), radius=9, fill=_fade(CARD_INNER, a3), outline=_fade(BORDER_DIM, a3), width=1)
+    draw.text((c3x0 + 36, hy0 + 124), "IF  hp_ratio < 35%  AND  has_potion == 1:", font=_font("mb", 15), fill=_fade(ACCENT_AMBER, a3), anchor="lm")
+    draw.text((c3x0 + 36, hy0 + 160), "→  HEAL logit = +30.0  (above attack moves)", font=_font("mb", 16), fill=_fade(ACCENT_EMERALD, a3), anchor="lm")
+
+    # Column 4: 5-Action Argmax Readout (x = 1452..1824)
+    a4 = _stage(sec, 1.80, 0.55)
+    c4x0, c4x1 = 1452, 1824
+    draw.rounded_rectangle((c4x0, y_top, c4x1, y_bot), radius=14, fill=_fade(CARD_BG, a4, BG_DARK), outline=_fade(ACCENT_GOLD, a4 * 0.8, BG_DARK), width=2)
+    draw.text((c4x0 + 22, y_top + 30), "4. ARGMAX OUTPUT", font=_font("mb", 15), fill=_fade(ACCENT_GOLD, a4), anchor="lm")
+
+    out_bars = [
+        ("BUBBLE", "+16.91", 1.00, ACCENT_AMBER, True),
+        ("TACKLE", "+14.13", 0.78, (88, 102, 122), False),
+        ("TAIL WHIP", "+1.00", 0.14, (71, 85, 105), False),
+        ("---", "0 PP", 0.00, (52, 60, 72), False),
+        ("HEAL/SW", "+0.00", 0.06, (71, 85, 105), False),
+    ]
+    for bi, (lbl, vstr, frac, bcol, is_win) in enumerate(out_bars):
+        by = y_top + 78 + bi * 86
+        if is_win:
+            draw.rounded_rectangle((c4x0 + 14, by - 10, c4x1 - 14, by + 64), radius=9, fill=_fade((40, 28, 14), a4), outline=_fade(ACCENT_AMBER, a4), width=1)
+        draw.text((c4x0 + 26, by + 12), lbl, font=_font("mb", 17), fill=_fade(ACCENT_GOLD if is_win else TEXT_PRIMARY, a4), anchor="lm")
+        draw.text((c4x1 - 26, by + 12), vstr, font=_font("mb", 17), fill=_fade(ACCENT_AMBER if is_win else TEXT_MUTED, a4), anchor="rm")
+        draw.rounded_rectangle((c4x0 + 26, by + 32, c4x1 - 26, by + 50), radius=5, fill=_fade(CARD_INNER, a4), outline=_fade(BORDER_DIM, a4), width=1)
+        if frac > 0.0:
+            fw = max(12, int(round((c4x1 - c4x0 - 56) * frac * a4)))
+            draw.rounded_rectangle((c4x0 + 28, by + 34, c4x0 + 28 + fw, by + 48), radius=4, fill=_fade(bcol, a4))
+
+    draw.rounded_rectangle((c4x0 + 20, y_bot - 94, c4x1 - 20, y_bot - 20), radius=10, fill=_fade(CARD_INNER, a4), outline=_fade(ACCENT_AMBER, a4 * 0.6), width=1)
+    draw.text(((c4x0 + c4x1) // 2, y_bot - 68), "265 dense  •  105 non-zero", font=_font("mb", 16), fill=_fade(TEXT_PRIMARY, a4), anchor="mm")
+    draw.text(((c4x0 + c4x1) // 2, y_bot - 40), "1.04 KB  •  0.05 ms CPU", font=_font("mr", 15), fill=_fade(ACCENT_AMBER, a4), anchor="mm")
+
+    # Connecting arrows between columns
+    for ax0, ax1, ay, aa in (
+        (402, 434, 420, a2),
+        (878, 910, 420, a3),
+        (1414, 1446, 420, a4),
+        (1414, 1446, 750, a4),
+    ):
+        if aa > 0.1:
+            draw.line((ax0, ay, ax1 - 8, ay), fill=_fade(ACCENT_AMBER, aa, BG_DARK), width=3)
+            draw.polygon([(ax1, ay), (ax1 - 10, ay - 7), (ax1 - 10, ay + 7)], fill=_fade(ACCENT_AMBER, aa, BG_DARK))
+
+    return np.array(img, dtype=np.uint8)
+
+
+# ---------------------------------------------------------------------------
+# Card 10: card_part2_teaser — Final Scorecard + Road to Elite Four
+# ---------------------------------------------------------------------------
+def _render_card_part2_teaser(sec: float, duration: float) -> np.ndarray:
+    img = Image.fromarray(_base_bg_canvas().copy())
+    draw = ImageDraw.Draw(img)
+
+    a_hdr = _stage(sec, 0.0, 0.45)
+    _draw_header(
+        draw,
+        "SUMMARY  •  NEXT EXPERIMENT?",
+        "659 Hand-Written Parameters — Pallet Town to Brock",
+        "Same frozen 2.57 KB weights got Squirtle, Bulbasaur, and even Charmander past Brock.",
+        ACCENT_CYAN,
+        a_hdr,
+    )
+
+    # Top 5-Metric Scorecard Row (y = 258..434)
+    metrics = [
+        ("659", "DENSE PARAMETERS", "174 non-zero weights", ACCENT_CYAN),
+        ("2.57 KB", "TOTAL MODEL SIZE", "Float32 weight footprint", ACCENT_GOLD),
+        ("0", "GRADIENT STEPS", "Zero optimizers or backprop", ACCENT_EMERALD),
+        ("3 / 3", "GEN 1 STARTERS", "Squirtle · Bulbasaur · Charmander", ACCENT_AMBER),
+        ("BADGE #1", "BOULDER BADGE", "Verified on 1996 Pokémon Red", ACCENT_EMERALD),
+    ]
+    mw = 330
+    mgap = 19
+    for i, (big, lbl, sub, col) in enumerate(metrics):
+        am = _stage(sec, 0.25 + i * 0.16, 0.45)
+        if am <= 0.01:
+            continue
+        mx0 = 96 + i * (mw + mgap)
+        my0, my1 = 258, 430
+        dy = int(round((1.0 - am) * 18))
+        draw.rounded_rectangle((mx0, my0 + dy, mx0 + mw, my1 + dy), radius=14, fill=_fade(CARD_BG, am, BG_DARK), outline=_fade(col, am * 0.8, BG_DARK), width=2)
+        cxm = mx0 + mw // 2
+        draw.text((cxm, my0 + 30 + dy), lbl, font=_font("mb", 13), fill=_fade(col, am), anchor="mm")
+        draw.text((cxm, my0 + 88 + dy), big, font=_font("mb", 42), fill=_fade(TEXT_PRIMARY, am), anchor="mm")
+        draw.text((cxm, my0 + 142 + dy), sub, font=_font("sr", 15), fill=_fade(TEXT_SECONDARY, am), anchor="mm")
+
+    # Bottom Part 2 Teaser Container (y = 466..882)
+    a_p2 = _stage(sec, 1.15, 0.55)
+    px0, py0, px1, py1 = 96, 466, 1824, 882
+    draw.rounded_rectangle((px0, py0, px1, py1), radius=16, fill=_fade(CARD_BG, a_p2, BG_DARK), outline=_fade(BORDER_SUBTLE, a_p2, BG_DARK), width=1)
+
+    # PART 2? pill + headline
+    pulse = 0.5 + 0.5 * math.sin(sec * 3.5)
+    p2_out = _lerp_color(ACCENT_CYAN, ACCENT_GOLD, 0.35 * pulse)
+    draw.rounded_rectangle((px0 + 30, py0 + 26, px0 + 178, py0 + 66), radius=10, fill=_fade(ACCENT_CYAN_BG, a_p2), outline=_fade(p2_out, a_p2), width=2)
+    draw.text((px0 + 104, py0 + 46), "NEXT?", font=_font("mb", 22), fill=_fade(ACCENT_CYAN, a_p2), anchor="mm")
+    draw.text(
+        (px0 + 202, py0 + 46),
+        "How Far Can a Compact Weight-Space Program Go?",
+        font=_font("sb", 30),
+        fill=_fade(TEXT_PRIMARY, a_p2),
+        anchor="lm",
+    )
+
+    roadmap = [
+        (
+            "+12 PARAMS",
+            "Pokéball Catching Gate",
+            "A tiny ReLU gate reading enemy HP ratio & Pokéball count to catch wild counters automatically.",
+            ACCENT_CYAN,
+        ),
+        (
+            "+30 PARAMS",
+            "Party Switching MLP",
+            "Run all 6 party Pokémon through the same 225-param type matrix and swap into bad matchups.",
+            ACCENT_AMBER,
+        ),
+        (
+            "< 1,000 PARAMS",
+            "All 8 Gyms & The Elite Four",
+            "HM navigation (Cut, Surf, Strength), Mt. Moon, Misty, Silph Co., and Champion Blue — still 0 gradients.",
+            ACCENT_EMERALD,
+        ),
+    ]
+    rw = 536
+    rgap = 28
+    for idx, (tag, title, body, col) in enumerate(roadmap):
+        ar = _stage(sec, 1.55 + idx * 0.35, 0.50)
+        if ar <= 0.01:
+            continue
+        rx0 = px0 + 30 + idx * (rw + rgap)
+        ry0, ry1 = py0 + 94, py1 - 80
+        rdy = int(round((1.0 - ar) * 20))
+        draw.rounded_rectangle((rx0, ry0 + rdy, rx0 + rw, ry1 + rdy), radius=12, fill=_fade(CARD_INNER, ar), outline=_fade(col, ar * 0.75), width=2)
+        draw.rounded_rectangle((rx0 + 22, ry0 + 22 + rdy, rx0 + 188, ry0 + 52 + rdy), radius=7, fill=_fade(_lerp_color(CARD_BG, col, 0.18), ar, CARD_INNER), outline=_fade(col, ar), width=1)
+        draw.text((rx0 + 105, ry0 + 37 + rdy), tag, font=_font("mb", 15), fill=_fade(col, ar), anchor="mm")
+        draw.text((rx0 + 22, ry0 + 84 + rdy), title, font=_font("sb", 25), fill=_fade(TEXT_PRIMARY, ar), anchor="lm")
+        _draw_wrap_text(draw, body, rx0 + 22, ry0 + 114 + rdy, rw - 44, _font("sr", 18), _fade(TEXT_SECONDARY, ar), 28)
+
+    # Bottom CTA line
+    a_cta = _stage(sec, 2.55, 0.55)
+    draw.text(
+        (WIDTH // 2, py1 - 36),
+        "Full source code, exact 659 weights, and every benchmark are open for inspection.",
+        font=_font("sr", 20),
+        fill=_fade(TEXT_SECONDARY, a_cta),
+        anchor="mm",
+    )
+
+    return np.array(img, dtype=np.uint8)
+
+
 _CARD_RENDERERS: dict[str, Callable[[float, float], np.ndarray]] = {
     "card_contrast": _render_card_contrast,
     "card_papers": _render_card_papers,
+    "card_token_anatomy": _render_card_token_anatomy,
     "card_attention_math": _render_card_attention_math,
+    "card_wram_memory_map": _render_card_wram_memory_map,
     "card_audit_before_after": _render_card_audit,
     "card_compression": _render_card_compression,
+    "card_battle_mlp_diagram": _render_card_battle_mlp_diagram,
     "card_honest_verdict": _render_card_honest_verdict,
+    "card_part2_teaser": _render_card_part2_teaser,
 }
 
 
@@ -1040,7 +1591,7 @@ def render_graphic_clip(
     duration_sec: float,
     fps: int = 30,
 ) -> Iterator[np.ndarray]:
-    """Yield animated `(1080, 1920, 3)` uint8 RGB frames for one of the 6 motion graphic cards."""
+    """Yield animated `(1080, 1920, 3)` uint8 RGB frames for one of the 10 motion graphic cards."""
     if graphic_id not in _CARD_RENDERERS:
         raise ValueError(f"Unknown graphic_id {graphic_id!r}; expected one of {GRAPHIC_IDS}")
     renderer = _CARD_RENDERERS[graphic_id]

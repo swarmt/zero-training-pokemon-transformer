@@ -1,5 +1,5 @@
 {
-  "title": "Beating Brock in Pokemon Red With 659 Hand-Written Parameters (Zero Training)",
+  "title": "Running Looped Weight-Space Programming on Pokemon Red (659 Parameters, Zero Training)",
   "subtitle_style": "clean_dark",
   "fps": 30,
   "resolution": [1920, 1080],
@@ -7,186 +7,183 @@
     {
       "id": "beat_001",
       "act": "ACT 1 • COLD OPEN",
-      "text": "Watch this glowing wave flood the entire Viridian Forest. This is a real 1996 Pokemon Red ROM. A neural network is finding the exact 133-step shortest path out.",
+      "text": "Watch this wave creep through Viridian Forest on a local Game Boy emulator. A small PyTorch neural network is finding a 133-step shortest path out — with zero training, zero gradients, and no optimizer.",
       "subtitle_lines": [
-        "Watch this glowing wave flood Viridian Forest.",
-        "Real 1996 Pokemon Red — 133-step optimal path."
+        "Watch this wave creep through Viridian Forest.",
+        "133-step path — zero training, zero gradients."
       ],
       "subtitles": [
         {
           "start": 0.0,
-          "end": 3.8,
+          "end": 4.2,
           "lines": [
-            "Watch this glowing wave flood",
-            "the entire Viridian Forest."
+            "Watch this wave creep through Viridian Forest",
+            "on a local Game Boy emulator."
           ]
         },
         {
-          "start": 3.8,
-          "end": 7.4,
+          "start": 4.2,
+          "end": 8.0,
           "lines": [
-            "This is a real 1996 Pokemon Red ROM."
+            "A small PyTorch neural network is finding",
+            "a 133-step shortest path out —"
           ]
         },
         {
-          "start": 7.4,
-          "end": 12.0,
+          "start": 8.0,
+          "end": 11.5,
           "lines": [
-            "A neural network is finding the exact",
-            "133-step shortest path out."
+            "with zero training, zero gradients,",
+            "and no optimizer or .backward()."
           ]
         }
       ],
-      "duration_sec": 12.0,
+      "duration_sec": 11.5,
       "visual": {
         "type": "broll",
         "source": "01_viridian_slowmo_wave",
         "start_sec": 0.0,
-        "speed": 0.85,
+        "speed": 0.9,
         "caption_badge": "48×34 VIRIDIAN FOREST • 394 PARAMS"
       },
-      "elevenlabs_note": "Calm, steady opening. Let the visual breathe for 0.6s after 'out'."
+      "elevenlabs_note": "Calm, understated Australian-engineer tone. Let the slow-mo wave carry the visual."
     },
     {
       "id": "beat_002",
       "act": "ACT 1 • COLD OPEN",
-      "text": "Here is the catch. How long did we train it? Zero hours. Zero gradient steps. No optimizer, and not one call to backward.",
+      "text": "To be clear up front: this isn't machine learning. No learning happens at all. We wrote algorithms into 659 neural weights — 174 non-zero, 2.57 kilobytes — gave it one goal coordinate per map, and it gets past Brock with all three starters.",
       "subtitle_lines": [
-        "How long did we train it?",
-        "Zero hours. Zero gradient steps. Zero .backward()."
+        "Up front: this isn't machine learning at all.",
+        "659 hand-written weights + 1 goal/map → Brock."
       ],
       "subtitles": [
         {
           "start": 0.0,
-          "end": 3.4,
+          "end": 4.2,
           "lines": [
-            "Here is the catch.",
-            "How long did we train it?"
+            "To be clear up front: this isn't machine",
+            "learning. No learning happens at all."
           ]
         },
         {
-          "start": 3.4,
-          "end": 6.4,
+          "start": 4.2,
+          "end": 9.8,
           "lines": [
-            "Zero hours. Zero gradient steps."
+            "We wrote algorithms into 659 weights —",
+            "174 non-zero, 2.57 KB — with 1 goal per map,"
           ]
         },
         {
-          "start": 6.4,
-          "end": 10.0,
+          "start": 9.8,
+          "end": 14.5,
           "lines": [
-            "No optimizer, and not one call to .backward()."
+            "and it gets from Pallet Town past Brock",
+            "with all three starters."
           ]
         }
       ],
-      "duration_sec": 10.0,
+      "duration_sec": 14.5,
       "visual": {
         "type": "broll",
-        "source": "01_viridian_slowmo_wave",
-        "start_sec": 5.0,
-        "speed": 0.75,
-        "caption_badge": "0 GRADIENT STEPS • 0 OPTIMIZERS"
+        "source": "19_three_starters_triptych",
+        "start_sec": 0.0,
+        "speed": 0.4,
+        "caption_badge": "NOT MACHINE LEARNING • 659 HAND-WRITTEN PARAMS"
       },
-      "elevenlabs_note": "Pause 0.4s after 'train it?'. Crisp, dry cadence on each zero."
+      "elevenlabs_note": "Candid, matter-of-fact honesty right up front."
     },
     {
       "id": "beat_003",
       "act": "ACT 1 • COLD OPEN",
-      "text": "You might know Peter Whidden's 2023 video, Training AI to Play Pokemon with Reinforcement Learning — tens of thousands of hours of simulated RL from raw pixels. We tried the opposite. We wrote every weight by hand: 659 dense parameters, 174 non-zero weights, 2.57 kilobytes. And it beats Brock.",
+      "text": "Peter Whidden's 2023 video, Training AI to Play Pokemon with Reinforcement Learning, spent tens of thousands of hours learning from raw pixels — genuinely hard. This is a narrower trick: compiling known rules into attention and ReLU.",
       "subtitle_lines": [
-        "Peter Whidden (2023): 50,000+ hrs of RL from pixels.",
-        "This model: 659 params, 2.57 KB, zero training."
+        "Peter Whidden (2023): RL from pixels — genuinely hard.",
+        "This: compiling known rules into attention & ReLU."
       ],
       "subtitles": [
         {
           "start": 0.0,
-          "end": 5.6,
+          "end": 5.0,
           "lines": [
-            "Peter Whidden (2023): Training AI to Play Pokemon",
-            "with RL — tens of thousands of hours from pixels."
+            "Peter Whidden's 2023 video: Training AI",
+            "to Play Pokemon with Reinforcement Learning."
           ]
         },
         {
-          "start": 5.6,
-          "end": 10.4,
+          "start": 5.0,
+          "end": 10.2,
           "lines": [
-            "We tried the opposite.",
-            "We wrote every single weight by hand."
+            "Tens of thousands of hours learning from raw",
+            "pixels with no rules given — genuinely hard."
           ]
         },
         {
-          "start": 10.4,
-          "end": 15.8,
+          "start": 10.2,
+          "end": 15.0,
           "lines": [
-            "659 dense parameters. 174 non-zero weights.",
-            "2.57 KB in float32."
-          ]
-        },
-        {
-          "start": 15.8,
-          "end": 19.0,
-          "lines": [
-            "And it beats Brock."
+            "This is a narrower trick: compiling known",
+            "rules straight into attention and ReLU."
           ]
         }
       ],
-      "duration_sec": 19.0,
+      "duration_sec": 15.0,
       "visual": {
         "type": "graphic",
         "source": "card_contrast",
         "start_sec": 0.0,
         "speed": 1.0,
-        "caption_badge": "659 PARAMS • 2.57 KB • 0 TRAINING"
+        "caption_badge": "TWO DIFFERENT PARADIGMS • RL & WSP"
       },
-      "elevenlabs_note": "Respectful tone on Peter Whidden. Pause 0.4s before '659 dense parameters' and 0.4s before 'And it beats Brock.'"
+      "elevenlabs_note": "Warm respect for Peter Whidden's RL project."
     },
     {
       "id": "beat_004",
-      "act": "ACT 2 • WEIGHT-SPACE PROGRAMMING",
-      "text": "Most people treat neural nets like black boxes trained on huge datasets. Strip away training, though, and a transformer is just matrix multiplies and ReLUs. A weird little computer.",
+      "act": "ACT 2 • LOOPED WEIGHT-SPACE PROGRAMMING",
+      "text": "We usually treat neural nets as black boxes shaped by gradient descent. Under the hood, though, a transformer is just matrix multiplies and ReLUs — so you can write small programs straight into its weights.",
       "subtitle_lines": [
-        "Strip away training, and a transformer is just",
-        "matrix multiplies and ReLUs — a weird computer."
+        "Under the hood, a transformer is just matrices",
+        "and ReLUs — you can write programs into weights."
       ],
       "subtitles": [
         {
           "start": 0.0,
           "end": 4.8,
           "lines": [
-            "Most people treat neural nets as black boxes",
-            "that only work after huge training runs."
+            "We usually treat neural nets as black boxes",
+            "shaped by gradient descent."
           ]
         },
         {
           "start": 4.8,
-          "end": 9.4,
+          "end": 9.2,
           "lines": [
-            "Strip away training, and a transformer is just",
+            "Under the hood, a transformer is just",
             "matrix multiplies and ReLUs."
           ]
         },
         {
-          "start": 9.4,
-          "end": 12.2,
+          "start": 9.2,
+          "end": 13.0,
           "lines": [
-            "A weird little computer."
+            "So you can write small programs",
+            "straight into its weights."
           ]
         }
       ],
-      "duration_sec": 12.2,
+      "duration_sec": 13.0,
       "visual": {
         "type": "broll",
         "source": "02_synthetic_maze_montage",
         "start_sec": 0.0,
-        "speed": 1.0,
-        "caption_badge": "TRANSFORMERS AS COMPUTERS"
+        "speed": 0.6,
+        "caption_badge": "WEIGHT-SPACE PROGRAMMING"
       },
-      "elevenlabs_note": "Warm 3Blue1Brown curiosity. Light dry beat on 'A weird little computer.'"
+      "elevenlabs_note": "Curious, friendly 3Blue1Brown tone."
     },
     {
       "id": "beat_005",
-      "act": "ACT 2 • WEIGHT-SPACE PROGRAMMING",
-      "text": "This comes from real papers. Weiss, Goldberg, and Yahav introduced RASP in 2021. DeepMind's Lindner and colleagues built Tracr in 2023 to compile RASP into transformer weights. That same year, Giannou and colleagues showed looping one shallow block makes a programmable computer.",
+      "act": "ACT 2 • LOOPED WEIGHT-SPACE PROGRAMMING",
+      "text": "The clever ideas come from real papers. Weiss, Goldberg, and Yahav introduced RASP in 2021. DeepMind's Lindner et al. built Tracr in 2023 to compile RASP into weights. Giannou et al. showed looping one block makes a programmable computer.",
       "subtitle_lines": [
         "RASP (Weiss et al., 2021) → Tracr (DeepMind, 2023)",
         "→ Looped Transformers (Giannou et al., ICML 2023)"
@@ -196,28 +193,28 @@
           "start": 0.0,
           "end": 5.2,
           "lines": [
-            "Weiss, Goldberg & Yahav (ICML 2021):",
-            "Thinking Like Transformers (RASP)."
+            "The clever ideas come from real papers:",
+            "Weiss, Goldberg & Yahav (ICML 2021, RASP)."
           ]
         },
         {
           "start": 5.2,
-          "end": 11.0,
+          "end": 10.6,
           "lines": [
             "Lindner et al. at DeepMind (NeurIPS 2023):",
             "Tracr compiles RASP straight into weights."
           ]
         },
         {
-          "start": 11.0,
-          "end": 17.5,
+          "start": 10.6,
+          "end": 16.0,
           "lines": [
             "Giannou et al. (ICML 2023): looping one shallow",
-            "block turns a transformer into a computer."
+            "block makes a programmable computer."
           ]
         }
       ],
-      "duration_sec": 17.5,
+      "duration_sec": 16.0,
       "visual": {
         "type": "graphic",
         "source": "card_papers",
@@ -225,166 +222,173 @@
         "speed": 1.0,
         "caption_badge": "RESEARCH LINEAGE • 2021–2025"
       },
-      "elevenlabs_note": "Clear pronunciation of Weiss, Goldberg, Yahav, Lindner, Tracr, Giannou."
+      "elevenlabs_note": "Credit the researchers clearly and warmly."
     },
     {
       "id": "beat_006",
-      "act": "ACT 2 • WEIGHT-SPACE PROGRAMMING",
-      "text": "Then Elsayed, Heakl, Shaker, Khan, and Khan published Looped Weight-Space Programming — LoopedWSP. One hand-written looped transformer block ran breadth-first search on 30 by 30, 60 by 60, and 100 by 100 Maze-Hard grids at 100 percent accuracy.",
+      "act": "ACT 2 • LOOPED WEIGHT-SPACE PROGRAMMING",
+      "text": "Then Elsayed, Heakl, Shaker, Khan, and Khan published Looped Weight-Space Programming — LoopedWSP: one hand-written looped transformer block running breadth-first search on 30 by 30, 60 by 60, and 100 by 100 Maze-Hard grids at 100 percent accuracy.",
       "subtitle_lines": [
-        "Elsayed et al. (LoopedWSP): 1 looped block solves",
-        "30×30, 60×60 & 100×100 mazes at 100% accuracy."
+        "Elsayed et al. (LoopedWSP): 1 looped block runs",
+        "BFS on 30×30, 60×60 & 100×100 mazes at 100%."
       ],
       "subtitles": [
         {
           "start": 0.0,
-          "end": 5.8,
+          "end": 5.6,
           "lines": [
             "Elsayed, Heakl, Shaker, Khan & Khan:",
             "Looped Weight-Space Programming (LoopedWSP)."
           ]
         },
         {
-          "start": 5.8,
-          "end": 11.8,
+          "start": 5.6,
+          "end": 11.6,
           "lines": [
-            "One looped transformer block executes BFS on",
+            "One looped transformer block runs BFS on",
             "30×30, 60×60, and 100×100 Maze-Hard grids."
           ]
         },
         {
-          "start": 11.8,
-          "end": 15.8,
+          "start": 11.6,
+          "end": 15.2,
           "lines": [
-            "100% accuracy. Zero training."
+            "100% accuracy, zero training."
           ]
         }
       ],
-      "duration_sec": 15.8,
+      "duration_sec": 15.2,
       "visual": {
         "type": "broll",
         "source": "02_synthetic_maze_montage",
-        "start_sec": 3.5,
-        "speed": 1.0,
+        "start_sec": 8.2,
+        "speed": 0.52,
         "caption_badge": "LOOPEDWSP • EXACT NEURAL BFS"
       },
-      "elevenlabs_note": "Measured pacing on author names and grid sizes."
+      "elevenlabs_note": "Clear, appreciative tone explaining LoopedWSP."
     },
     {
       "id": "beat_007",
-      "act": "ACT 2 • WEIGHT-SPACE PROGRAMMING",
-      "text": "So we asked a stubborn question. Can a hand-written transformer leave clean synthetic grids behind and actually beat Brock on a real Game Boy emulator?",
+      "act": "ACT 2 • LOOPED WEIGHT-SPACE PROGRAMMING",
+      "text": "I wondered what happens if you drop that maze-solving idea into a local copy of 1996 Pokemon Red — a neat little application starting in Red's bedroom, downstairs, and out the front door.",
       "subtitle_lines": [
-        "Can a hand-written transformer leave synthetic grids",
-        "and beat Brock on a real Game Boy emulator?"
+        "A neat application of LoopedWSP: dropping it",
+        "into a local copy of 1996 Pokemon Red."
       ],
       "subtitles": [
         {
           "start": 0.0,
-          "end": 4.8,
+          "end": 4.6,
           "lines": [
-            "So we asked a stubborn question.",
-            "Can a hand-written transformer leave toy grids"
+            "I wondered what happens if you drop that",
+            "maze-solving idea into 1996 Pokemon Red."
           ]
         },
         {
-          "start": 4.8,
-          "end": 10.2,
+          "start": 4.6,
+          "end": 9.2,
           "lines": [
-            "and actually beat Brock",
-            "on a real Game Boy emulator?"
+            "A neat little application starting in Red's",
+            "bedroom, downstairs, and out the door."
+          ]
+        },
+        {
+          "start": 9.2,
+          "end": 12.8,
+          "lines": [
+            "Straight into Pallet Town."
           ]
         }
       ],
-      "duration_sec": 10.2,
+      "duration_sec": 12.8,
       "visual": {
         "type": "broll",
-        "source": "03_pallet_npc_avoidance",
+        "source": "10_reds_house_escape",
         "start_sec": 0.0,
-        "speed": 1.0,
-        "caption_badge": "REAL 1996 ROM • PYBOY EMULATOR"
+        "speed": 0.85,
+        "caption_badge": "RED'S HOUSE 2F → 1F → PALLET TOWN"
       },
-      "elevenlabs_note": "Curious lift on the question."
+      "elevenlabs_note": "Curious, low-key conversational energy."
     },
     {
       "id": "beat_008",
-      "act": "ACT 3 • ATTENTION AS BREADTH-FIRST SEARCH",
-      "text": "Start with navigation. Every tile on the map becomes one token in our LoopedBFSTransformer — 400 tokens on a 20 by 20 grid. Each token holds ten numbers: coordinates, walkability, goal flag, and two wave channels.",
+      "act": "ACT 3 • HOW ATTENTION BECOMES BFS",
+      "text": "Each map tile becomes one token in our LoopedBFSTransformer, holding ten numbers: coordinates, walkability, a goal flag, and two wave channels. Viridian Forest at 48 by 34 becomes 1,632 tokens plus one out-of-bounds sink.",
       "subtitle_lines": [
-        "Every map tile becomes 1 token (d_model = 10):",
-        "coords, walkable, goal, and 2 wave channels."
+        "Each map tile = 1 token (d_model = 10).",
+        "48×34 Viridian Forest = 1,632 tokens + 1 OOB sink."
       ],
       "subtitles": [
         {
           "start": 0.0,
           "end": 5.2,
           "lines": [
-            "Start with navigation. Every tile becomes",
-            "one token in LoopedBFSTransformer."
+            "Each map tile becomes one token in",
+            "LoopedBFSTransformer, holding ten numbers:"
           ]
         },
         {
           "start": 5.2,
-          "end": 9.8,
-          "lines": [
-            "400 tokens on a 20×20 grid.",
-            "Each token holds just ten numbers:"
-          ]
-        },
-        {
-          "start": 9.8,
-          "end": 14.8,
-          "lines": [
-            "coordinates, walkability, goal flag,",
-            "and two wave channels."
-          ]
-        }
-      ],
-      "duration_sec": 14.8,
-      "visual": {
-        "type": "broll",
-        "source": "02_synthetic_maze_montage",
-        "start_sec": 7.0,
-        "speed": 0.9,
-        "caption_badge": "LOOPED BFS TRANSFORMER • D_MODEL = 10"
-      },
-      "elevenlabs_note": "Unhurried 3Blue1Brown pacing."
-    },
-    {
-      "id": "beat_009",
-      "act": "ACT 3 • ATTENTION AS BREADTH-FIRST SEARCH",
-      "text": "How does self-attention read strictly its four neighbors — Up, Down, Left, and Right? Geometry. Four Multi-Query Attention heads set their query-key dot product to negative half the squared distance to a shifted neighbor.",
-      "subtitle_lines": [
-        "4 directional heads (UP/DOWN/LEFT/RIGHT):",
-        "Q·K = -½‖p' - (p+d)‖² → exact neighbor = 0."
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 5.0,
-          "lines": [
-            "How does self-attention read strictly its four",
-            "neighbors — UP, DOWN, LEFT, and RIGHT?"
-          ]
-        },
-        {
-          "start": 5.0,
           "end": 10.0,
           "lines": [
-            "Geometry. Four Multi-Query Attention heads",
-            "compute Q·K = -½‖p' - (p+d)‖²."
+            "coordinates, walkability, a goal flag,",
+            "and two wave channels."
           ]
         },
         {
           "start": 10.0,
           "end": 14.5,
           "lines": [
-            "Exact neighbor scores 0.",
-            "Every other tile scores negative."
+            "48×34 Viridian Forest becomes 1,632 tokens",
+            "plus one out-of-bounds sink token."
           ]
         }
       ],
       "duration_sec": 14.5,
+      "visual": {
+        "type": "graphic",
+        "source": "card_token_anatomy",
+        "start_sec": 0.0,
+        "speed": 1.0,
+        "caption_badge": "TOKEN ANATOMY • D_MODEL = 10"
+      },
+      "elevenlabs_note": "Clear, calm explainer pacing."
+    },
+    {
+      "id": "beat_009",
+      "act": "ACT 3 • HOW ATTENTION BECOMES BFS",
+      "text": "Four Multi-Query Attention heads look strictly Up, Down, Left, and Right. Each sets its query-key dot product to negative half the squared distance to a shifted neighbor. Scaled by 420, softmax snaps onto one tile, and map borders catch cleanly on the sink.",
+      "subtitle_lines": [
+        "4 MQA heads: Q·K = -½‖p' - (p+d)‖² → exact neighbor.",
+        "Map borders land cleanly on the OOB sink token."
+      ],
+      "subtitles": [
+        {
+          "start": 0.0,
+          "end": 5.4,
+          "lines": [
+            "Four Multi-Query Attention heads look strictly",
+            "UP, DOWN, LEFT, and RIGHT."
+          ]
+        },
+        {
+          "start": 5.4,
+          "end": 11.0,
+          "lines": [
+            "Each head sets Q·K = -½‖p' - (p+d)‖²:",
+            "zero for the neighbor, negative elsewhere."
+          ]
+        },
+        {
+          "start": 11.0,
+          "end": 16.5,
+          "lines": [
+            "Scaled by 420, softmax snaps onto one tile,",
+            "and map borders catch cleanly on the sink."
+          ]
+        }
+      ],
+      "duration_sec": 16.5,
       "visual": {
         "type": "graphic",
         "source": "card_attention_math",
@@ -392,347 +396,448 @@
         "speed": 1.0,
         "caption_badge": "4-HEAD MQA • Q·K = -½‖p'-(p+d)‖²"
       },
-      "elevenlabs_note": "Pause 0.35s before 'Geometry.' Keep the math warm and effortless."
+      "elevenlabs_note": "Gentle 3Blue1Brown clarity."
     },
     {
       "id": "beat_010",
-      "act": "ACT 3 • ATTENTION AS BREADTH-FIRST SEARCH",
-      "text": "The exact neighbor scores zero; every other tile is negative. Scale by 420 and run softmax, and each head snaps 100 percent onto one tile. At map borders, one out-of-bounds sink token catches the beam cleanly.",
+      "act": "ACT 3 • HOW ATTENTION BECOMES BFS",
+      "text": "A four-neuron ReLU layer then floods water from the goal, ticking up each wet tile's age every loop. Even on a winding 199-step snake maze, stepping to the oldest neighbor is optimal — 50 out of 50 random 20 by 20 mazes, zero fallback pathfinders.",
       "subtitle_lines": [
-        "Softmax snaps 100% onto each neighbor.",
-        "Map borders route cleanly to an OOB sink token."
+        "4-neuron ReLU FFN floods water from the goal.",
+        "199-step snake maze & 50/50 random 20×20 mazes."
       ],
       "subtitles": [
         {
           "start": 0.0,
           "end": 5.2,
           "lines": [
-            "Scale by 420 and run softmax — each head snaps",
-            "100% of its weight onto one neighbor."
+            "A 4-neuron ReLU layer floods water from the goal,",
+            "ticking up each wet tile's age every loop."
           ]
         },
         {
           "start": 5.2,
-          "end": 10.4,
+          "end": 10.6,
           "lines": [
-            "At map borders, one out-of-bounds sink token",
-            "catches the beam cleanly."
+            "Even on a 199-step winding snake maze,",
+            "stepping to the oldest neighbor is optimal."
           ]
         },
         {
-          "start": 10.4,
-          "end": 15.0,
+          "start": 10.6,
+          "end": 16.0,
           "lines": [
-            "Zero leakage in float32 — exact grid wiring",
-            "inside standard attention."
+            "50/50 random 20×20 mazes solved,",
+            "with zero fallback pathfinders."
           ]
         }
       ],
-      "duration_sec": 15.0,
+      "duration_sec": 16.0,
       "visual": {
         "type": "broll",
-        "source": "02_synthetic_maze_montage",
-        "start_sec": 10.5,
-        "speed": 0.85,
-        "caption_badge": "OOB SINK TOKEN • EXACT GRID ROUTING"
+        "source": "20_synthetic_snake_maze",
+        "start_sec": 0.0,
+        "speed": 0.94,
+        "caption_badge": "199-STEP SNAKE MAZE • 50/50 OPTIMAL"
       },
-      "elevenlabs_note": "Crisp, clear delivery."
+      "elevenlabs_note": "Unhurried explanation while the snake maze fills."
     },
     {
       "id": "beat_011",
-      "act": "ACT 3 • ATTENTION AS BREADTH-FIRST SEARCH",
-      "text": "Next is a four-neuron ReLU feed-forward layer. Picture pouring water onto the goal. Every loop, walkable tiles touching water get wet, and their age ticks up by one. Stepping toward the oldest neighbor is always shortest.",
+      "act": "ACT 3 • HOW ATTENTION BECOMES BFS",
+      "text": "Zooming into the 394-parameter activations on Viridian Forest, you can watch the residual vector, the four ReLU neurons, and all four directional heads updating live at every step.",
       "subtitle_lines": [
-        "4-neuron ReLU FFN floods water from the goal.",
-        "Stepping to the oldest neighbor = shortest path."
+        "Close-up of the 394-param activations live:",
+        "residual vector, 4 ReLUs, and 4 MQA heads."
       ],
       "subtitles": [
         {
           "start": 0.0,
-          "end": 5.0,
+          "end": 5.8,
           "lines": [
-            "Next is a 4-neuron ReLU feed-forward layer.",
-            "Picture pouring water onto the goal."
+            "Zooming into the 394-param activations,",
+            "you can watch the residual vector h[P],"
           ]
         },
         {
-          "start": 5.0,
-          "end": 10.2,
+          "start": 5.8,
+          "end": 12.0,
           "lines": [
-            "Every loop, walkable tiles touching water",
-            "get wet, and their age ticks up by one."
-          ]
-        },
-        {
-          "start": 10.2,
-          "end": 15.0,
-          "lines": [
-            "When water hits Red, stepping toward the",
-            "oldest neighbor is always optimal."
+            "the four ReLU neurons, and all four MQA heads",
+            "updating live at every step."
           ]
         }
       ],
-      "duration_sec": 15.0,
+      "duration_sec": 12.0,
       "visual": {
         "type": "broll",
-        "source": "01_viridian_slowmo_wave",
-        "start_sec": 1.5,
-        "speed": 0.9,
-        "caption_badge": "D_FF = 4 RELU FLOOD • SHORTEST PATH"
+        "source": "16_zoom_activations_overworld",
+        "start_sec": 0.0,
+        "speed": 1.0,
+        "caption_badge": "LIVE ACTIVATIONS • 394-PARAM CLOSE-UP"
       },
-      "elevenlabs_note": "Smooth, unhurried cadence on the water metaphor."
+      "elevenlabs_note": "Relaxed, pointing out the live internals."
     },
     {
       "id": "beat_012",
-      "act": "ACT 3 • ATTENTION AS BREADTH-FIRST SEARCH",
-      "text": "Across 50 random 20 by 20 mazes, these 394 frozen parameters hit 50 out of 50 optimal paths. Zero training. Zero fallback pathfinders.",
+      "act": "ACT 3 • HOW ATTENTION BECOMES BFS",
+      "text": "Because the weights actually run BFS, nothing is memorized. Across 80 random walkable starts on Pallet Town, Viridian City, Viridian Forest, Pewter City, and Pewter Gym, it routes 80 out of 80 from wherever Red lands.",
       "subtitle_lines": [
-        "50/50 random 20×20 mazes solved at 100% optimality.",
-        "394 frozen params. Zero fallback pathfinders."
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 5.2,
-          "lines": [
-            "Across 50 random 20×20 mazes, these 394",
-            "frozen params hit 50 out of 50 optimal paths."
-          ]
-        },
-        {
-          "start": 5.2,
-          "end": 9.8,
-          "lines": [
-            "Zero training. Zero fallback pathfinders."
-          ]
-        }
-      ],
-      "duration_sec": 9.8,
-      "visual": {
-        "type": "broll",
-        "source": "02_synthetic_maze_montage",
-        "start_sec": 1.5,
-        "speed": 1.1,
-        "caption_badge": "50/50 RANDOM 20×20 MAZES • 100% OPTIMAL"
-      },
-      "elevenlabs_note": "Dry, confident wrap on synthetic mazes."
-    },
-    {
-      "id": "beat_013",
-      "act": "ACT 4 • REAL HARDWARE & THE SELF-AUDIT",
-      "text": "Drop those exact 394 weights into real Pokemon Red. Look at Pallet Town. When this NPC girl steps into Red's way, her tile becomes a wall, and the attention wave reroutes live around her.",
-      "subtitle_lines": [
-        "Live in Pallet Town: when the NPC girl moves,",
-        "the 394-param attention wave reroutes around her."
+        "Nothing memorized: 80/80 random walkable starts",
+        "across real maps route cleanly to the goal."
       ],
       "subtitles": [
         {
           "start": 0.0,
           "end": 4.4,
           "lines": [
-            "Drop those exact 394 weights",
-            "into real Pokemon Red."
+            "Because the weights actually run BFS,",
+            "nothing is memorized."
           ]
         },
         {
           "start": 4.4,
-          "end": 9.0,
+          "end": 9.4,
           "lines": [
-            "Look at Pallet Town. When this NPC girl",
-            "steps into Red's way, her tile turns solid,"
+            "Across 80 random walkable starts on real maps",
+            "— Pallet, Viridian, Forest, Pewter —"
           ]
         },
         {
-          "start": 9.0,
+          "start": 9.4,
+          "end": 14.0,
+          "lines": [
+            "it routes 80 out of 80 from wherever",
+            "Red happens to land."
+          ]
+        }
+      ],
+      "duration_sec": 14.0,
+      "visual": {
+        "type": "broll",
+        "source": "18_random_start_generalization",
+        "start_sec": 0.0,
+        "speed": 1.0,
+        "caption_badge": "80/80 RANDOM STARTS • REAL MAPS"
+      },
+      "elevenlabs_note": "Matter-of-fact tone matching the 10-shot montage."
+    },
+    {
+      "id": "beat_013",
+      "act": "ACT 4 • REAL RAM & THE SELF-AUDIT",
+      "text": "To connect our local Game Boy emulator, we read a small slice of WRAM: map ID, player position, live NPCs, battle flag, and full tile maps from wOverworldMap at 0xC6E8. Strictly read-only.",
+      "subtitle_lines": [
+        "Strictly read-only Game Boy WRAM (0xC6E8):",
+        "map layout, player XY, live NPCs, battle flag."
+      ],
+      "subtitles": [
+        {
+          "start": 0.0,
+          "end": 4.8,
+          "lines": [
+            "To connect our local Game Boy emulator,",
+            "we read a small slice of WRAM:"
+          ]
+        },
+        {
+          "start": 4.8,
+          "end": 9.8,
+          "lines": [
+            "map ID, player XY, live NPCs, battle flag,",
+            "and full tile maps from wOverworldMap (0xC6E8)."
+          ]
+        },
+        {
+          "start": 9.8,
           "end": 13.5,
           "lines": [
-            "and the attention wave reroutes",
-            "live around her."
+            "Strictly read-only — zero RAM writes."
           ]
         }
       ],
       "duration_sec": 13.5,
       "visual": {
-        "type": "broll",
-        "source": "03_pallet_npc_avoidance",
-        "start_sec": 2.5,
+        "type": "graphic",
+        "source": "card_wram_memory_map",
+        "start_sec": 0.0,
         "speed": 1.0,
-        "caption_badge": "LIVE PALLET TOWN • DYNAMIC NPC AVOIDANCE"
+        "caption_badge": "READ-ONLY WRAM • wOverworldMap (0xC6E8)"
       },
-      "elevenlabs_note": "Relaxed pacing so viewers can track the live reroute."
+      "elevenlabs_note": "Transparent engineering tone."
     },
     {
       "id": "beat_014",
-      "act": "ACT 4 • REAL HARDWARE & THE SELF-AUDIT",
-      "text": "Red walks into Oak's Lab, picks Squirtle, and hits the Rival battle. Control flips to a second tiny network. We will open that up next.",
+      "act": "ACT 4 • REAL RAM & THE SELF-AUDIT",
+      "text": "In Pallet Town, when this NPC girl wanders across the path, her sprite turns that tile into a wall, and the attention wave just steps smoothly around her.",
       "subtitle_lines": [
-        "Red picks Squirtle and enters the Rival battle,",
-        "flipping control to our second tiny network."
+        "In Pallet Town, when the NPC girl moves across,",
+        "the 394-param attention wave steps around her."
       ],
       "subtitles": [
         {
           "start": 0.0,
           "end": 5.2,
           "lines": [
-            "Red walks into Oak's Lab, picks Squirtle,",
-            "and hits the Rival battle."
+            "In Pallet Town, when this NPC girl",
+            "wanders across Red's path,"
           ]
         },
         {
           "start": 5.2,
-          "end": 10.2,
+          "end": 10.5,
           "lines": [
-            "Control flips to a second tiny network.",
-            "We will open that up next."
+            "her tile turns solid, and the wave",
+            "just steps smoothly around her."
           ]
         }
       ],
-      "duration_sec": 10.2,
+      "duration_sec": 10.5,
       "visual": {
         "type": "broll",
-        "source": "04_oaks_lab_and_rival",
+        "source": "03_pallet_npc_avoidance",
         "start_sec": 0.0,
         "speed": 1.0,
-        "caption_badge": "OAK'S LAB → RIVAL BATTLE HANDOFF"
+        "caption_badge": "LIVE PALLET TOWN • DYNAMIC NPC AVOIDANCE"
       },
-      "elevenlabs_note": "Natural conversational handoff."
+      "elevenlabs_note": "Easygoing narration letting the visual breathe."
     },
     {
       "id": "beat_015",
-      "act": "ACT 4 • REAL HARDWARE & THE SELF-AUDIT",
-      "text": "First, a confession. Version one beat Brock right away — then we audited our own code and hated it. Version one had 25,506 parameters, a 9 by 10 screen crop, and 33 breadcrumbs through Viridian Forest.",
+      "act": "ACT 4 • REAL RAM & THE SELF-AUDIT",
+      "text": "Red walks into Oak's Lab, picks Squirtle, and hits the Rival battle. That switches over to a second small network for combat, which we'll look at next.",
       "subtitle_lines": [
-        "Self-audit: v1 beat Brock with 25,506 params,",
-        "a 9×10 crop, and 33 Viridian Forest breadcrumbs."
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 5.2,
-          "lines": [
-            "First, a confession. Version one beat Brock,",
-            "then we audited our own code and hated it."
-          ]
-        },
-        {
-          "start": 5.2,
-          "end": 10.4,
-          "lines": [
-            "25,506 parameters. A tiny 9×10 screen crop."
-          ]
-        },
-        {
-          "start": 10.4,
-          "end": 14.8,
-          "lines": [
-            "And 33 hand-placed breadcrumbs",
-            "through Viridian Forest."
-          ]
-        }
-      ],
-      "duration_sec": 14.8,
-      "visual": {
-        "type": "graphic",
-        "source": "card_audit_before_after",
-        "start_sec": 0.0,
-        "speed": 1.0,
-        "caption_badge": "SELF-AUDIT • V1 SHORTCUTS EXPOSED"
-      },
-      "elevenlabs_note": "Dry, candid self-audit tone."
-    },
-    {
-      "id": "beat_016",
-      "act": "ACT 4 • REAL HARDWARE & THE SELF-AUDIT",
-      "text": "Thirty-three breadcrumbs is a train track, not navigation. Worse: on Turn 0 against Geodude, stale RAM made Squirtle accidentally use Tackle. A water starter punching a rock.",
-      "subtitle_lines": [
-        "33 breadcrumbs is a train track, not navigation.",
-        "Plus a Turn-0 stale RAM bug: Squirtle used Tackle!"
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 4.4,
-          "lines": [
-            "Thirty-three breadcrumbs is a train track,",
-            "not navigation."
-          ]
-        },
-        {
-          "start": 4.4,
-          "end": 9.2,
-          "lines": [
-            "Worse: on Turn 0 against Geodude, stale RAM",
-            "made Squirtle accidentally use Tackle."
-          ]
-        },
-        {
-          "start": 9.2,
-          "end": 12.2,
-          "lines": [
-            "A water starter punching a rock."
-          ]
-        }
-      ],
-      "duration_sec": 12.2,
-      "visual": {
-        "type": "broll",
-        "source": "05_viridian_forest_walkthrough",
-        "start_sec": 0.0,
-        "speed": 1.0,
-        "caption_badge": "TURN-0 STALE RAM BUG • FIXED"
-      },
-      "elevenlabs_note": "Deadpan 0.4s pause before 'A water starter punching a rock.'"
-    },
-    {
-      "id": "beat_017",
-      "act": "ACT 4 • REAL HARDWARE & THE SELF-AUDIT",
-      "text": "So we deleted every breadcrumb, fixed Turn-0 battle gating, and cleaned up Potion fallback. Instead of a 9 by 10 crop, we decoded full maps from read-only Game Boy WRAM at wOverworldMap, address 0xC6E8.",
-      "subtitle_lines": [
-        "Deleted all 33 breadcrumbs & fixed Turn-0 gating.",
-        "Decoded full maps from read-only WRAM (0xC6E8)."
+        "Oak's Lab → Squirtle → Rival battle handoff",
+        "to a second small network for combat."
       ],
       "subtitles": [
         {
           "start": 0.0,
           "end": 5.4,
           "lines": [
-            "We deleted every breadcrumb, fixed Turn-0",
-            "battle gating, and cleaned Potion fallback."
+            "Red walks into Oak's Lab, picks Squirtle,",
+            "and hits the Rival battle."
           ]
         },
         {
           "start": 5.4,
-          "end": 10.6,
+          "end": 10.8,
           "lines": [
-            "Instead of a 9×10 crop, we decoded full maps",
-            "from read-only Game Boy WRAM."
+            "That switches to a second small network",
+            "for combat, which we'll look at next."
+          ]
+        }
+      ],
+      "duration_sec": 10.8,
+      "visual": {
+        "type": "broll",
+        "source": "04_oaks_lab_and_rival",
+        "start_sec": 0.0,
+        "speed": 0.72,
+        "caption_badge": "OAK'S LAB → RIVAL BATTLE HANDOFF"
+      },
+      "elevenlabs_note": "Conversational transition."
+    },
+    {
+      "id": "beat_016",
+      "act": "ACT 4 • REAL RAM & THE SELF-AUDIT",
+      "text": "First, a confession. Version one beat Brock — then we audited our own code and winced. 25,506 parameters, a 9 by 10 crop, 33 Viridian Forest breadcrumbs, and a Turn-0 stale RAM bug where Squirtle used Tackle on Geodude.",
+      "subtitle_lines": [
+        "Self-audit: v1 had 25,506 params, a 9×10 crop,",
+        "33 breadcrumbs, and a Turn-0 Tackle bug."
+      ],
+      "subtitles": [
+        {
+          "start": 0.0,
+          "end": 4.8,
+          "lines": [
+            "Quick confession: v1 beat Brock,",
+            "then we audited our own code and winced."
           ]
         },
         {
-          "start": 10.6,
+          "start": 4.8,
+          "end": 10.0,
+          "lines": [
+            "25,506 params, a tiny 9×10 screen crop,",
+            "and 33 Viridian Forest breadcrumbs."
+          ]
+        },
+        {
+          "start": 10.0,
+          "end": 15.2,
+          "lines": [
+            "Plus a Turn-0 stale RAM bug where Squirtle",
+            "accidentally used Tackle on Geodude."
+          ]
+        }
+      ],
+      "duration_sec": 15.2,
+      "visual": {
+        "type": "graphic",
+        "source": "card_audit_before_after",
+        "start_sec": 0.0,
+        "speed": 1.0,
+        "caption_badge": "SELF-AUDIT • V1 SHORTCUTS CLEANED UP"
+      },
+      "elevenlabs_note": "Dry, self-deprecating honesty."
+    },
+    {
+      "id": "beat_017",
+      "act": "ACT 4 • REAL RAM & THE SELF-AUDIT",
+      "text": "Thirty-three breadcrumbs is basically a rail. So we ripped them all out, fixed Turn-0 battle gating and Potion fallback, and moved to full decoded WRAM maps — starting north up 36 by 20 Route 1 around the one-way ledges.",
+      "subtitle_lines": [
+        "Deleted all 33 breadcrumbs & fixed Turn-0 gating.",
+        "Full 36×20 Route 1 routing around one-way ledges."
+      ],
+      "subtitles": [
+        {
+          "start": 0.0,
+          "end": 5.2,
+          "lines": [
+            "33 breadcrumbs is basically a rail.",
+            "We ripped them out and fixed Turn-0 gating."
+          ]
+        },
+        {
+          "start": 5.2,
+          "end": 10.4,
+          "lines": [
+            "Cleaned up Potion fallback and switched to",
+            "full decoded WRAM maps —"
+          ]
+        },
+        {
+          "start": 10.4,
           "end": 14.5,
           "lines": [
-            "Straight out of wOverworldMap at 0xC6E8."
+            "starting north up 36×20 Route 1",
+            "around the one-way ledges."
           ]
         }
       ],
       "duration_sec": 14.5,
       "visual": {
         "type": "broll",
-        "source": "05_viridian_forest_walkthrough",
-        "start_sec": 5.0,
-        "speed": 1.0,
-        "caption_badge": "FULL WRAM MAP • wOverworldMap (0xC6E8)"
+        "source": "11_route1_north_run",
+        "start_sec": 0.0,
+        "speed": 0.82,
+        "caption_badge": "ROUTE 1 (36×20) • ONE-WAY LEDGES"
       },
-      "elevenlabs_note": "Crisp engineering turnaround."
+      "elevenlabs_note": "Clean, practical engineering tone."
     },
     {
       "id": "beat_018",
-      "act": "ACT 4 • REAL HARDWARE & THE SELF-AUDIT",
-      "text": "Now the entire 48 by 34 Viridian Forest enters the transformer at once — 1,632 tokens, one single exit goal, zero breadcrumbs. It solves the 133-step optimal path in 23 milliseconds on CUDA.",
+      "act": "ACT 4 • REAL RAM & THE SELF-AUDIT",
+      "text": "Into full 36 by 40 Viridian City, walking straight to Viridian Mart for Oak's Parcel with just one destination coordinate for the town.",
       "subtitle_lines": [
-        "48×34 Viridian Forest (1,632 tokens), 1 single goal.",
-        "133-step optimal path solved in 23 ms on CUDA."
+        "Full 36×40 Viridian City → Viridian Mart:",
+        "collecting Oak's Parcel with 1 goal coordinate."
+      ],
+      "subtitles": [
+        {
+          "start": 0.0,
+          "end": 5.0,
+          "lines": [
+            "Into full 36×40 Viridian City,",
+            "walking straight to Viridian Mart."
+          ]
+        },
+        {
+          "start": 5.0,
+          "end": 9.8,
+          "lines": [
+            "Grabbing Oak's Parcel with just one",
+            "destination coordinate for the town."
+          ]
+        }
+      ],
+      "duration_sec": 9.8,
+      "visual": {
+        "type": "broll",
+        "source": "12_viridian_city_and_mart",
+        "start_sec": 0.0,
+        "speed": 1.0,
+        "caption_badge": "VIRIDIAN CITY (36×40) • OAK'S PARCEL"
+      },
+      "elevenlabs_note": "Crisp montage pacing."
+    },
+    {
+      "id": "beat_019",
+      "act": "ACT 4 • REAL RAM & THE SELF-AUDIT",
+      "text": "Then back south down Route 1 and into Oak's Lab to deliver the Parcel and pick up the Pokedex.",
+      "subtitle_lines": [
+        "South down Route 1 → Oak's Lab:",
+        "delivering Oak's Parcel for the Pokedex."
+      ],
+      "subtitles": [
+        {
+          "start": 0.0,
+          "end": 4.2,
+          "lines": [
+            "Back south down Route 1",
+            "and into Oak's Lab."
+          ]
+        },
+        {
+          "start": 4.2,
+          "end": 8.2,
+          "lines": [
+            "Delivering the Parcel to pick up the Pokedex."
+          ]
+        }
+      ],
+      "duration_sec": 8.2,
+      "visual": {
+        "type": "broll",
+        "source": "13_route1_return_pokedex",
+        "start_sec": 0.0,
+        "speed": 1.0,
+        "caption_badge": "ROUTE 1 SOUTH → OAK'S LAB POKEDEX"
+      },
+      "elevenlabs_note": "Brisk travel beat."
+    },
+    {
+      "id": "beat_020",
+      "act": "ACT 4 • REAL RAM & THE SELF-AUDIT",
+      "text": "North again up tall 72 by 20 Route 2 — 1,440 tiles fed into attention at once — into Viridian Forest South Gate.",
+      "subtitle_lines": [
+        "Tall 72×20 Route 2 (1,440 tokens at once)",
+        "heading north into Viridian Forest Gate."
+      ],
+      "subtitles": [
+        {
+          "start": 0.0,
+          "end": 4.8,
+          "lines": [
+            "North again up tall 72×20 Route 2 —",
+            "1,440 tiles fed into attention at once —"
+          ]
+        },
+        {
+          "start": 4.8,
+          "end": 9.2,
+          "lines": [
+            "straight into Viridian Forest South Gate."
+          ]
+        }
+      ],
+      "duration_sec": 9.2,
+      "visual": {
+        "type": "broll",
+        "source": "14_route2_and_forest_gate",
+        "start_sec": 0.0,
+        "speed": 1.0,
+        "caption_badge": "ROUTE 2 (72×20) • 1,440 TOKENS"
+      },
+      "elevenlabs_note": "Clean momentum leading into Viridian Forest."
+    },
+    {
+      "id": "beat_021",
+      "act": "ACT 4 • REAL RAM & THE SELF-AUDIT",
+      "text": "Now the entire 48 by 34 Viridian Forest goes in at once: 1,632 tokens, one exit goal, zero breadcrumbs. On CUDA, it solves the 133-step optimal path in about 23 milliseconds.",
+      "subtitle_lines": [
+        "48×34 Viridian Forest: 1,632 tokens, 1 exit goal.",
+        "133-step shortest path solved in ~23 ms on CUDA."
       ],
       "subtitles": [
         {
@@ -740,420 +845,419 @@
           "end": 4.8,
           "lines": [
             "Now the entire 48×34 Viridian Forest",
-            "enters the transformer at once."
+            "goes in at once: 1,632 tokens,"
           ]
         },
         {
           "start": 4.8,
-          "end": 9.4,
+          "end": 8.6,
           "lines": [
-            "1,632 tokens. One single exit goal.",
-            "Zero breadcrumbs."
+            "one exit goal, zero breadcrumbs."
           ]
         },
         {
-          "start": 9.4,
-          "end": 13.8,
+          "start": 8.6,
+          "end": 12.8,
           "lines": [
-            "It solves the 133-step optimal path",
-            "in 23 milliseconds on CUDA."
+            "On CUDA, it solves the 133-step path",
+            "in about 23 milliseconds."
           ]
         }
       ],
-      "duration_sec": 13.8,
+      "duration_sec": 12.8,
       "visual": {
         "type": "broll",
-        "source": "01_viridian_slowmo_wave",
-        "start_sec": 3.0,
-        "speed": 1.0,
-        "caption_badge": "1,632 TOKENS • 133 STEPS • 23 MS CUDA"
+        "source": "05_viridian_forest_walkthrough",
+        "start_sec": 0.0,
+        "speed": 0.72,
+        "caption_badge": "VIRIDIAN FOREST • 1 GOAL • 0 BREADCRUMBS"
       },
-      "elevenlabs_note": "Firm beat on 'One single exit goal, zero breadcrumbs.'"
+      "elevenlabs_note": "Calm, understated factuality."
     },
     {
-      "id": "beat_019",
-      "act": "ACT 4 • REAL HARDWARE & THE SELF-AUDIT",
-      "text": "Still skeptical? Drop walls right across the forest path. In 23 milliseconds, the 394-parameter wave jumps 33 tiles onto the outer corridor. No hidden A-star. No Dijkstra fallback.",
+      "id": "beat_022",
+      "act": "ACT 4 • REAL RAM & THE SELF-AUDIT",
+      "text": "To double-check nothing was memorized, we dropped synthetic walls straight across the corridor. Next pass, the wave jumps 33 tiles onto the outer path. No hidden A-star or Dijkstra.",
       "subtitle_lines": [
-        "Drop new walls on the forest path: in 23 ms,",
-        "the 394-param wave reroutes across 33 new tiles."
+        "Dropped synthetic walls on the forest path:",
+        "the wave jumps 33 tiles to the outer corridor."
       ],
       "subtitles": [
         {
           "start": 0.0,
-          "end": 3.8,
+          "end": 4.6,
           "lines": [
-            "Still skeptical? Drop walls right across",
-            "the Viridian Forest path."
+            "To verify nothing was memorized, we dropped",
+            "synthetic walls right across the corridor."
           ]
         },
         {
-          "start": 3.8,
-          "end": 8.0,
+          "start": 4.6,
+          "end": 9.0,
           "lines": [
-            "In 23 ms, the 394-param wave jumps 33 tiles",
-            "onto the outer corridor."
+            "Next pass, the wave jumps 33 tiles",
+            "onto the outer path instead."
           ]
         },
         {
-          "start": 8.0,
-          "end": 11.2,
+          "start": 9.0,
+          "end": 12.5,
           "lines": [
-            "No hidden A-star. No Dijkstra fallback."
+            "No hidden A-star or Dijkstra anywhere."
           ]
         }
       ],
-      "duration_sec": 11.2,
+      "duration_sec": 12.5,
       "visual": {
         "type": "broll",
         "source": "09_viridian_obstacle_reroute",
         "start_sec": 0.0,
-        "speed": 0.94,
-        "caption_badge": "LIVE OBSTACLE INJECTION • 33-TILE REROUTE"
+        "speed": 0.82,
+        "caption_badge": "LIVE OBSTACLE TEST • 33-TILE REROUTE"
       },
-      "elevenlabs_note": "Crisp, triumphant proof beat to close Act 4."
-    },
-    {
-      "id": "beat_020",
-      "act": "ACT 5 • 38.7× COMPRESSION & THE BATTLE BRAIN",
-      "text": "Next, we checked our parameter count. Over 95 percent of those 25,506 weights were zeros — only 1,122 were non-zero. Multi-Query Attention and shared battle weights shrank the model 38.7 times: down to 659 dense parameters, 174 non-zero, 2.57 kilobytes.",
-      "subtitle_lines": [
-        "38.7× compression: 25,506 → 659 dense params.",
-        "Only 174 non-zero weights (2.57 KB in float32)."
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 5.6,
-          "lines": [
-            "Over 95% of version one's 25,506 weights",
-            "were zeros — only 1,122 were non-zero."
-          ]
-        },
-        {
-          "start": 5.6,
-          "end": 11.4,
-          "lines": [
-            "Multi-Query Attention and shared battle weights",
-            "shrank the entire model 38.7×."
-          ]
-        },
-        {
-          "start": 11.4,
-          "end": 16.5,
-          "lines": [
-            "659 dense params. 174 non-zero weights.",
-            "2.57 kilobytes in float32."
-          ]
-        }
-      ],
-      "duration_sec": 16.5,
-      "visual": {
-        "type": "graphic",
-        "source": "card_compression",
-        "start_sec": 0.0,
-        "speed": 1.0,
-        "caption_badge": "38.7× COMPRESSION • 25,506 → 659 PARAMS"
-      },
-      "elevenlabs_note": "Crisp, satisfying cadence on the compression numbers."
-    },
-    {
-      "id": "beat_021",
-      "act": "ACT 5 • 38.7× COMPRESSION & THE BATTLE BRAIN",
-      "text": "That splits neatly in two. The overworld LoopedBFSTransformer is 394 dense parameters — 69 non-zero weights, 1.54 kilobytes — handling every map and moving NPC.",
-      "subtitle_lines": [
-        "Overworld brain: 394 dense params (69 non-zero).",
-        "1.54 KB handling every map and moving NPC."
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 5.2,
-          "lines": [
-            "The overworld LoopedBFSTransformer is",
-            "394 dense params — 69 non-zero weights."
-          ]
-        },
-        {
-          "start": 5.2,
-          "end": 10.5,
-          "lines": [
-            "1.54 kilobytes handling every map,",
-            "every maze, and every moving NPC."
-          ]
-        }
-      ],
-      "duration_sec": 10.5,
-      "visual": {
-        "type": "broll",
-        "source": "03_pallet_npc_avoidance",
-        "start_sec": 6.0,
-        "speed": 1.0,
-        "caption_badge": "OVERWORLD BRAIN • 394 PARAMS • 1.54 KB"
-      },
-      "elevenlabs_note": "Clean, steady pacing."
-    },
-    {
-      "id": "beat_022",
-      "act": "ACT 5 • 38.7× COMPRESSION & THE BATTLE BRAIN",
-      "text": "The remaining 265 dense parameters — 105 non-zero, 1.04 kilobytes — form BattleMLP. Watch the HUD flip from cyan overworld attention to amber battle neurons as combat starts.",
-      "subtitle_lines": [
-        "BattleMLP: 265 dense params (105 non-zero, 1.04 KB).",
-        "HUD flips live from cyan overworld to amber battle."
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 5.6,
-          "lines": [
-            "The remaining 265 dense params — 105 non-zero,",
-            "1.04 kilobytes — form BattleMLP."
-          ]
-        },
-        {
-          "start": 5.6,
-          "end": 11.5,
-          "lines": [
-            "Watch the HUD flip from cyan overworld",
-            "to amber battle neurons as combat starts."
-          ]
-        }
-      ],
-      "duration_sec": 11.5,
-      "visual": {
-        "type": "broll",
-        "source": "04_oaks_lab_and_rival",
-        "start_sec": 6.5,
-        "speed": 1.0,
-        "caption_badge": "BATTLE MLP • 265 PARAMS • 1.04 KB"
-      },
-      "elevenlabs_note": "Guide the viewer's eyes smoothly to the color shift."
+      "elevenlabs_note": "Quiet, satisfied sanity-check tone."
     },
     {
       "id": "beat_023",
-      "act": "ACT 5 • 38.7× COMPRESSION & THE BATTLE BRAIN",
-      "text": "How do you fit Pokemon combat into 265 numbers? One 15 by 15 linear layer — 225 weights — stores the entire Gen 1 type chart in log-base-2 space.",
+      "act": "ACT 5 • TIDYING THE ZEROS & THE BATTLE BRAIN",
+      "text": "In version one's 25,506 weights, over 95 percent were zeros — only 1,122 did anything. Multi-Query Attention and shared move weights tidied it down 38.7 times: 659 dense parameters, 174 non-zero, 2.57 kilobytes.",
       "subtitle_lines": [
-        "225 of 265 weights = full 15×15 Gen 1 type chart,",
-        "stored in log2 space inside one linear layer."
+        "Over 95% of v1's 25,506 weights were just zeros.",
+        "Tidied down 38.7× → 659 dense (174 non-zero)."
       ],
       "subtitles": [
         {
           "start": 0.0,
           "end": 4.8,
           "lines": [
-            "How do you fit Pokemon combat",
-            "into 265 numbers?"
+            "Over 95% of v1's 25,506 weights were zeros",
+            "— only 1,122 actually did anything."
           ]
         },
         {
           "start": 4.8,
-          "end": 11.2,
-          "lines": [
-            "One 15×15 linear layer — 225 weights — stores",
-            "the full Gen 1 type chart in log2 space."
-          ]
-        }
-      ],
-      "duration_sec": 11.2,
-      "visual": {
-        "type": "broll",
-        "source": "06_squirtle_vs_brock",
-        "start_sec": 0.0,
-        "speed": 0.9,
-        "caption_badge": "15×15 GEN 1 TYPE CHART • LOG2 SPACE"
-      },
-      "elevenlabs_note": "3Blue1Brown clarity — make the log2 insight click effortlessly."
-    },
-    {
-      "id": "beat_024",
-      "act": "ACT 5 • 38.7× COMPRESSION & THE BATTLE BRAIN",
-      "text": "Super effective is plus one. Half damage is minus one. Immunity is minus fifty. Because logs turn multiplication into addition, a dual Rock-Ground Geodude sums plus one and plus one into plus two — exact 4x damage.",
-      "subtitle_lines": [
-        "2× → +1, 0.5× → -1, 0× → -50 in log2 space.",
-        "Rock + Ground sums to +2 (exact 4× damage)."
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 5.0,
-          "lines": [
-            "2× becomes +1. 0.5× becomes -1.",
-            "Immunity (0×) becomes -50."
-          ]
-        },
-        {
-          "start": 5.0,
           "end": 10.0,
           "lines": [
-            "Logs turn multiplication into addition.",
-            "Against a dual Rock-Ground Geodude,"
+            "Multi-Query Attention and shared move weights",
+            "tidied it down 38.7×."
           ]
         },
         {
           "start": 10.0,
           "end": 14.8,
           "lines": [
-            "one linear layer sums +1 and +1 into +2:",
-            "exact 4× super-effective damage."
+            "659 dense parameters. 174 non-zero weights.",
+            "2.57 kilobytes in float32."
           ]
         }
       ],
       "duration_sec": 14.8,
       "visual": {
-        "type": "broll",
-        "source": "06_squirtle_vs_brock",
-        "start_sec": 4.0,
-        "speed": 0.85,
-        "caption_badge": "DUAL-TYPE STACKING • +1 + +1 = 4×"
+        "type": "graphic",
+        "source": "card_compression",
+        "start_sec": 0.0,
+        "speed": 1.0,
+        "caption_badge": "TIDYING THE ZEROS • 25,506 → 659 PARAMS"
       },
-      "elevenlabs_note": "Crisp beats on '+1', '-1', '-50', and 'exact 4x damage'."
+      "elevenlabs_note": "Dry, modest understatement on 'over 95 percent were zeros'."
+    },
+    {
+      "id": "beat_024",
+      "act": "ACT 5 • TIDYING THE ZEROS & THE BATTLE BRAIN",
+      "text": "That's 394 dense parameters — 69 non-zero, 1.54 kilobytes — for the overworld, and 265 dense parameters — 105 non-zero, 1.04 kilobytes — for BattleMLP. You can watch the HUD flip from cyan to amber when combat starts.",
+      "subtitle_lines": [
+        "394 params (69 non-zero, 1.54 KB) overworld,",
+        "265 params (105 non-zero, 1.04 KB) BattleMLP."
+      ],
+      "subtitles": [
+        {
+          "start": 0.0,
+          "end": 5.2,
+          "lines": [
+            "394 dense params (69 non-zero, 1.54 KB)",
+            "for the overworld transformer,"
+          ]
+        },
+        {
+          "start": 5.2,
+          "end": 10.0,
+          "lines": [
+            "and 265 dense params (105 non-zero, 1.04 KB)",
+            "for BattleMLP."
+          ]
+        },
+        {
+          "start": 10.0,
+          "end": 14.0,
+          "lines": [
+            "The HUD flips from cyan to amber",
+            "as soon as combat starts."
+          ]
+        }
+      ],
+      "duration_sec": 14.0,
+      "visual": {
+        "type": "broll",
+        "source": "04_oaks_lab_and_rival",
+        "start_sec": 8.0,
+        "speed": 0.58,
+        "caption_badge": "394 OVERWORLD + 265 BATTLE MLP"
+      },
+      "elevenlabs_note": "Clean breakdown; steady pace."
     },
     {
       "id": "beat_025",
-      "act": "ACT 5 • 38.7× COMPRESSION & THE BATTLE BRAIN",
-      "text": "The last 40 weights add 1.5x STAB, move power, a strict zero-PP mask, and a two-neuron ReLU Potion heal gate firing below 35 percent HP.",
+      "act": "ACT 5 • TIDYING THE ZEROS & THE BATTLE BRAIN",
+      "text": "225 of BattleMLP's weights are one 15 by 15 linear layer storing the Gen 1 type chart in log-base-2 space: 2x is plus one, 0.5x is minus one, immunity is minus fifty. Dual Rock-Ground naturally adds to plus two for 4x damage.",
       "subtitle_lines": [
-        "Last 40 weights: 1.5× STAB, move power, 0-PP mask,",
-        "and a 2-neuron ReLU Potion gate at 35% HP."
+        "225 weights = 15×15 Gen 1 type chart in log2 space.",
+        "2× → +1, 0.5× → -1, 0× → -50; dual types sum."
       ],
       "subtitles": [
         {
           "start": 0.0,
           "end": 5.2,
           "lines": [
-            "The last 40 weights add 1.5× STAB,",
-            "move power, and a strict 0-PP mask."
-          ]
-        },
-        {
-          "start": 5.2,
-          "end": 10.5,
-          "lines": [
-            "Plus a 2-neuron ReLU Potion heal gate",
-            "firing below 35% HP."
-          ]
-        }
-      ],
-      "duration_sec": 10.5,
-      "visual": {
-        "type": "broll",
-        "source": "06_squirtle_vs_brock",
-        "start_sec": 8.0,
-        "speed": 0.9,
-        "caption_badge": "STAB 1.5× • 0-PP MASK • 35% HP POTION GATE"
-      },
-      "elevenlabs_note": "Clean finish to Act 5."
-    },
-    {
-      "id": "beat_026",
-      "act": "ACT 6 • PEWTER GYM & ALL THREE STARTERS",
-      "text": "Put both brains together on the real ROM. Pallet Town, Oak's Lab, Rival, Oak's Parcel, Viridian Forest, Pewter Gym — Squirtle clears the Junior Trainer and Brock in 2,900 steps, about 15 seconds headless.",
-      "subtitle_lines": [
-        "Pallet Town → Viridian Forest → Pewter Gym:",
-        "2,900 steps (~15s headless) on the real ROM."
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 5.2,
-          "lines": [
-            "Pallet Town, Oak's Lab, Rival, Oak's Parcel,",
-            "Viridian Forest, and Pewter Gym."
-          ]
-        },
-        {
-          "start": 5.2,
-          "end": 9.8,
-          "lines": [
-            "Squirtle beats the Jr. Trainer and Brock"
-          ]
-        },
-        {
-          "start": 9.8,
-          "end": 13.8,
-          "lines": [
-            "in 2,900 steps — about 15 seconds headless."
-          ]
-        }
-      ],
-      "duration_sec": 13.8,
-      "visual": {
-        "type": "broll",
-        "source": "06_squirtle_vs_brock",
-        "start_sec": 11.0,
-        "speed": 0.95,
-        "caption_badge": "SQUIRTLE RUN • 2,900 STEPS (~15s HEADLESS)"
-      },
-      "elevenlabs_note": "Steady momentum as the full run comes together."
-    },
-    {
-      "id": "beat_027",
-      "act": "ACT 6 • PEWTER GYM & ALL THREE STARTERS",
-      "text": "Watch the live 15 by 15 chart against Brock. Rock and Ground glow gold; Water spikes to plus two plus STAB. Nine out of nine Pewter Gym turns: strictly Bubble. Geodude drops. Onix drops. Boulder Badge.",
-      "subtitle_lines": [
-        "9/9 Pewter Gym turns strictly BUBBLE (4× + STAB).",
-        "Geodude drops. Onix drops. Boulder Badge."
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 5.2,
-          "lines": [
-            "Watch the 15×15 chart against Brock.",
-            "Rock and Ground glow gold; Water spikes to +2."
+            "225 weights are one 15×15 linear layer",
+            "storing the Gen 1 type chart in log2 space."
           ]
         },
         {
           "start": 5.2,
           "end": 10.4,
           "lines": [
-            "9 out of 9 Pewter Gym turns:",
-            "strictly BUBBLE (4× + STAB)."
+            "2× is +1, 0.5× is -1, and 0× immunity is -50."
           ]
         },
         {
           "start": 10.4,
-          "end": 14.8,
+          "end": 16.0,
           "lines": [
-            "Geodude drops. Onix drops.",
-            "Boulder Badge."
+            "Logs turn multiplying into adding, so dual",
+            "Rock-Ground sums +1 + +1 = +2 (4× damage)."
           ]
         }
       ],
-      "duration_sec": 14.8,
+      "duration_sec": 16.0,
+      "visual": {
+        "type": "graphic",
+        "source": "card_battle_mlp_diagram",
+        "start_sec": 0.0,
+        "speed": 1.0,
+        "caption_badge": "BATTLE MLP • 265 PARAMS • LOG2 TYPE CHART"
+      },
+      "elevenlabs_note": "Warm 3Blue1Brown clarity."
+    },
+    {
+      "id": "beat_026",
+      "act": "ACT 5 • TIDYING THE ZEROS & THE BATTLE BRAIN",
+      "text": "Zooming into the live battle panel, that chart feeds the last 40 weights: 1.5x STAB, move power, a zero-PP mask, and a two-neuron ReLU Potion gate tripping below 35 percent HP.",
+      "subtitle_lines": [
+        "Close-up of BattleMLP's last 40 weights:",
+        "1.5× STAB, power, 0-PP mask, 35% HP Potion gate."
+      ],
+      "subtitles": [
+        {
+          "start": 0.0,
+          "end": 4.8,
+          "lines": [
+            "Zooming into the live battle panel,",
+            "that chart feeds the last 40 weights:"
+          ]
+        },
+        {
+          "start": 4.8,
+          "end": 9.4,
+          "lines": [
+            "1.5× STAB, move power,",
+            "and a strict zero-PP mask."
+          ]
+        },
+        {
+          "start": 9.4,
+          "end": 13.5,
+          "lines": [
+            "Plus a 2-neuron ReLU Potion gate",
+            "tripping below 35% HP."
+          ]
+        }
+      ],
+      "duration_sec": 13.5,
       "visual": {
         "type": "broll",
-        "source": "06_squirtle_vs_brock",
-        "start_sec": 14.0,
-        "speed": 0.85,
-        "caption_badge": "9/9 BUBBLE TURNS • BOULDER BADGE"
+        "source": "17_zoom_battle_matrix",
+        "start_sec": 0.0,
+        "speed": 1.0,
+        "caption_badge": "BATTLE MLP CLOSE-UP • 15×15 & RELU GATE"
       },
-      "elevenlabs_note": "Quiet satisfaction on the final three short sentences."
+      "elevenlabs_note": "Let the zoomed pan do the visual work."
+    },
+    {
+      "id": "beat_027",
+      "act": "ACT 5 • TIDYING THE ZEROS & THE BATTLE BRAIN",
+      "text": "Out of Viridian Forest and into Pewter City — a quick stop at the Pokecenter to heal up, and then straight into Pewter Gym.",
+      "subtitle_lines": [
+        "Pewter City (36×40): quick Pokecenter heal,",
+        "then straight through the doors of Pewter Gym."
+      ],
+      "subtitles": [
+        {
+          "start": 0.0,
+          "end": 5.2,
+          "lines": [
+            "Out of Viridian Forest and into Pewter City —",
+            "a quick stop at the Pokecenter to heal,"
+          ]
+        },
+        {
+          "start": 5.2,
+          "end": 9.8,
+          "lines": [
+            "and then straight into Pewter Gym."
+          ]
+        }
+      ],
+      "duration_sec": 9.8,
+      "visual": {
+        "type": "broll",
+        "source": "15_pewter_city_and_pokecenter",
+        "start_sec": 0.0,
+        "speed": 1.0,
+        "caption_badge": "PEWTER CITY • POKECENTER → PEWTER GYM"
+      },
+      "elevenlabs_note": "Relaxed bridge into Act 6."
     },
     {
       "id": "beat_028",
-      "act": "ACT 6 • PEWTER GYM & ALL THREE STARTERS",
-      "text": "Fair skepticism: did we secretly tune these weights for Squirtle? Let's check. Exact same 659 frozen weights. Zero edits. Just one flag: starter bulbasaur.",
+      "act": "ACT 6 • PEWTER GYM — ALL THREE STARTERS",
+      "text": "First run with Squirtle: Pallet Town through Pewter Gym takes 2,900 steps, about 15 seconds headless. Against Brock, Rock and Ground glow gold and Water hits plus two plus STAB.",
       "subtitle_lines": [
-        "Did we overfit our hand-written weights to Squirtle?",
-        "Same frozen 659 weights — just --starter bulbasaur."
+        "Squirtle run: 2,900 steps (~15s headless).",
+        "Rock + Ground glow gold → Water +2 (4× + STAB)."
+      ],
+      "subtitles": [
+        {
+          "start": 0.0,
+          "end": 5.4,
+          "lines": [
+            "Squirtle clears Pallet Town through Pewter Gym",
+            "in 2,900 steps — about 15 seconds headless."
+          ]
+        },
+        {
+          "start": 5.4,
+          "end": 11.8,
+          "lines": [
+            "Against Brock, Rock and Ground glow gold",
+            "and Water hits +2 plus STAB."
+          ]
+        }
+      ],
+      "duration_sec": 11.8,
+      "visual": {
+        "type": "broll",
+        "source": "06_squirtle_vs_brock",
+        "start_sec": 0.0,
+        "speed": 0.82,
+        "caption_badge": "SQUIRTLE RUN • 2,900 STEPS (~15s HEADLESS)"
+      },
+      "elevenlabs_note": "Steady, factual walk-through."
+    },
+    {
+      "id": "beat_029",
+      "act": "ACT 6 • PEWTER GYM — ALL THREE STARTERS",
+      "text": "Across all 9 Pewter Gym turns, the model picks Bubble every time. Geodude goes down, Onix goes down, and that's the Boulder Badge.",
+      "subtitle_lines": [
+        "9/9 Pewter Gym turns strictly BUBBLE.",
+        "Geodude down, Onix down — Boulder Badge."
       ],
       "subtitles": [
         {
           "start": 0.0,
           "end": 5.0,
           "lines": [
-            "Fair skepticism: did we secretly tune",
-            "these weights for Squirtle?"
+            "Across all 9 Pewter Gym turns,",
+            "the model picks BUBBLE every time."
           ]
         },
         {
           "start": 5.0,
           "end": 10.2,
           "lines": [
-            "Exact same 659 frozen weights. Zero edits.",
-            "Just one flag: --starter bulbasaur."
+            "Geodude goes down, Onix goes down,",
+            "and that's the Boulder Badge."
+          ]
+        }
+      ],
+      "duration_sec": 10.2,
+      "visual": {
+        "type": "broll",
+        "source": "06_squirtle_vs_brock",
+        "start_sec": 10.0,
+        "speed": 0.98,
+        "caption_badge": "9/9 BUBBLE TURNS • BOULDER BADGE"
+      },
+      "elevenlabs_note": "Low-key satisfaction — zero hype."
+    },
+    {
+      "id": "beat_030",
+      "act": "ACT 6 • PEWTER GYM — ALL THREE STARTERS",
+      "text": "To check we hadn't tuned anything for Squirtle, we ran starter bulbasaur on the exact same frozen 659 weights. Bulbasaur uses Tackle until Level 13, when it learns Vine Whip.",
+      "subtitle_lines": [
+        "Sanity check: --starter bulbasaur, same 659 weights.",
+        "Uses Tackle until Lv. 13, when it learns VINE WHIP."
+      ],
+      "subtitles": [
+        {
+          "start": 0.0,
+          "end": 5.6,
+          "lines": [
+            "To check we hadn't tuned anything for Squirtle,",
+            "we ran --starter bulbasaur on the same weights."
+          ]
+        },
+        {
+          "start": 5.6,
+          "end": 11.5,
+          "lines": [
+            "Bulbasaur uses Tackle until Level 13,",
+            "when it learns VINE WHIP mid-gym."
+          ]
+        }
+      ],
+      "duration_sec": 11.5,
+      "visual": {
+        "type": "broll",
+        "source": "07_bulbasaur_oneshot_brock",
+        "start_sec": 0.0,
+        "speed": 0.7,
+        "caption_badge": "SANITY CHECK • --starter bulbasaur"
+      },
+      "elevenlabs_note": "Curious, understated test framing."
+    },
+    {
+      "id": "beat_031",
+      "act": "ACT 6 • PEWTER GYM — ALL THREE STARTERS",
+      "text": "Next fight, Grass jumps to plus two, so it drops Tackle straight away and one-shots both Geodude and Onix — Boulder Badge in 3,213 steps.",
+      "subtitle_lines": [
+        "Grass hits +2 → drops TACKLE for VINE WHIP.",
+        "One-shots Geodude & Onix (3,213 steps)."
+      ],
+      "subtitles": [
+        {
+          "start": 0.0,
+          "end": 5.0,
+          "lines": [
+            "Next fight, Grass jumps to +2,",
+            "so it drops TACKLE straight away."
+          ]
+        },
+        {
+          "start": 5.0,
+          "end": 10.2,
+          "lines": [
+            "One-shots both Geodude and Onix —",
+            "Boulder Badge in 3,213 steps."
           ]
         }
       ],
@@ -1161,338 +1265,222 @@
       "visual": {
         "type": "broll",
         "source": "07_bulbasaur_oneshot_brock",
-        "start_sec": 0.0,
-        "speed": 1.0,
-        "caption_badge": "GENERALIZATION TEST • --starter bulbasaur"
-      },
-      "elevenlabs_note": "Slight playful challenge."
-    },
-    {
-      "id": "beat_029",
-      "act": "ACT 6 • PEWTER GYM & ALL THREE STARTERS",
-      "text": "Bulbasaur grinds into Pewter Gym with Tackle. Then, mid-gym, it hits Level 13 and learns Vine Whip right before Brock.",
-      "subtitle_lines": [
-        "Bulbasaur enters Pewter Gym with Tackle,",
-        "hits Lv. 13 mid-gym, and learns VINE WHIP."
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 4.2,
-          "lines": [
-            "Bulbasaur grinds into Pewter Gym",
-            "with Tackle."
-          ]
-        },
-        {
-          "start": 4.2,
-          "end": 8.8,
-          "lines": [
-            "Mid-gym, it hits Level 13 and learns",
-            "VINE WHIP right before Brock."
-          ]
-        }
-      ],
-      "duration_sec": 8.8,
-      "visual": {
-        "type": "broll",
-        "source": "07_bulbasaur_oneshot_brock",
-        "start_sec": 4.5,
-        "speed": 1.0,
-        "caption_badge": "LV. 13 MID-GYM • LEARNS VINE WHIP"
-      },
-      "elevenlabs_note": "Short, clean setup."
-    },
-    {
-      "id": "beat_030",
-      "act": "ACT 6 • PEWTER GYM & ALL THREE STARTERS",
-      "text": "Next turn, Grass spikes to plus two. The model drops Tackle on the spot, fires Vine Whip, and one-shots both Geodude and Onix. Boulder Badge in 3,213 steps — same frozen 2.57 kilobytes.",
-      "subtitle_lines": [
-        "Drops TACKLE → VINE WHIP one-shots Geodude & Onix.",
-        "3,213 steps on the exact same frozen 659 weights."
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 5.0,
-          "lines": [
-            "Next turn, Grass spikes to +2.",
-            "The model drops TACKLE for VINE WHIP."
-          ]
-        },
-        {
-          "start": 5.0,
-          "end": 9.4,
-          "lines": [
-            "It one-shots both Geodude and Onix."
-          ]
-        },
-        {
-          "start": 9.4,
-          "end": 13.8,
-          "lines": [
-            "Boulder Badge in 3,213 steps —",
-            "exact same frozen 2.57 kilobytes."
-          ]
-        }
-      ],
-      "duration_sec": 13.8,
-      "visual": {
-        "type": "broll",
-        "source": "07_bulbasaur_oneshot_brock",
-        "start_sec": 8.0,
-        "speed": 0.85,
+        "start_sec": 8.2,
+        "speed": 0.8,
         "caption_badge": "VINE WHIP ONE-SHOT • 3,213 STEPS"
       },
-      "elevenlabs_note": "Understated delight on 'one-shots both Geodude and Onix'."
-    },
-    {
-      "id": "beat_031",
-      "act": "ACT 6 • PEWTER GYM & ALL THREE STARTERS",
-      "text": "Okay, Water and Grass are 4x against Rock. What about Charmander — hard mode? Same 659 frozen weights. Both Fire and Normal are resisted, so STAB tips the scale to Ember over Scratch.",
-      "subtitle_lines": [
-        "What about Charmander — hard mode?",
-        "Both resisted, so STAB tips the scale to EMBER."
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 4.4,
-          "lines": [
-            "Okay, Water and Grass are 4× against Rock.",
-            "What about Charmander — hard mode?"
-          ]
-        },
-        {
-          "start": 4.4,
-          "end": 8.4,
-          "lines": [
-            "Same frozen 659 weights. Both Fire and Normal",
-            "are resisted by Rock (-1 in log2 space)."
-          ]
-        },
-        {
-          "start": 8.4,
-          "end": 12.2,
-          "lines": [
-            "BattleMLP's STAB weight tips the scale",
-            "strictly to EMBER over SCRATCH."
-          ]
-        }
-      ],
-      "duration_sec": 12.2,
-      "visual": {
-        "type": "broll",
-        "source": "08_charmander_hardmode_brock",
-        "start_sec": 0.0,
-        "speed": 0.9,
-        "caption_badge": "CHARMANDER HARD MODE • --starter charmander"
-      },
-      "elevenlabs_note": "Playful, dry setup on 'hard mode?'."
+      "elevenlabs_note": "Matter-of-fact amusement."
     },
     {
       "id": "beat_032",
-      "act": "ACT 6 • PEWTER GYM & ALL THREE STARTERS",
-      "text": "In Gen 1, Ember hits Brock's tiny Special stat. Five Embers melt Geodude, five melt Onix, and Charmander wins with 22 HP left in 4,096 steps. All three starters beat Brock on the exact same 659 weights.",
+      "act": "ACT 6 • PEWTER GYM — ALL THREE STARTERS",
+      "text": "Weirdly enough, even Charmander got past Brock on the same weights. Wasn't pretty — Fire and Normal are both resisted, so STAB picked Ember. Five Embers beat Geodude and five beat Onix at Level 15, 22 HP left, 4,096 steps.",
       "subtitle_lines": [
-        "5 EMBERs melt Geodude, 5 melt Onix (4,096 steps).",
-        "All 3 starters beat Brock on the same 659 weights."
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 4.6,
-          "lines": [
-            "In Gen 1, Ember hits Brock's tiny Special stat.",
-            "Five Embers melt Geodude, five melt Onix."
-          ]
-        },
-        {
-          "start": 4.6,
-          "end": 9.2,
-          "lines": [
-            "Charmander wins at Lv. 15 with 22/40 HP left",
-            "in 4,096 steps."
-          ]
-        },
-        {
-          "start": 9.2,
-          "end": 13.8,
-          "lines": [
-            "All three Gen 1 starters beat Brock",
-            "on the exact same frozen 659 weights."
-          ]
-        }
-      ],
-      "duration_sec": 13.8,
-      "visual": {
-        "type": "broll",
-        "source": "08_charmander_hardmode_brock",
-        "start_sec": 6.5,
-        "speed": 0.85,
-        "caption_badge": "ALL 3 STARTERS CLEAR BROCK • 4,096 STEPS"
-      },
-      "elevenlabs_note": "Quiet, earned payoff on 'All three starters beat Brock on the exact same 659 weights.'"
-    },
-    {
-      "id": "beat_033",
-      "act": "ACT 7 • THE HONEST VERDICT",
-      "text": "Before anyone calls this AI solving Pokemon, let's put our cards on the table. There is a clear line between what generalized and what we supplied.",
-      "subtitle_lines": [
-        "Let's put our cards on the table:",
-        "what actually generalized vs what was given?"
+        "Even Charmander got past Brock (4,096 steps)!",
+        "STAB picks EMBER → 5 each on Geodude & Onix."
       ],
       "subtitles": [
         {
           "start": 0.0,
           "end": 5.2,
           "lines": [
-            "Before anyone calls this AI solving Pokemon,",
-            "let's put our cards on the table."
+            "Weirdly enough, even Charmander got past Brock",
+            "on the same weights. Wasn't pretty —"
           ]
         },
         {
           "start": 5.2,
+          "end": 10.6,
+          "lines": [
+            "Fire and Normal are both resisted, so STAB",
+            "picked EMBER over SCRATCH."
+          ]
+        },
+        {
+          "start": 10.6,
+          "end": 16.2,
+          "lines": [
+            "Five Embers each on Geodude and Onix —",
+            "Lv. 15 win with 22 HP left in 4,096 steps."
+          ]
+        }
+      ],
+      "duration_sec": 16.2,
+      "visual": {
+        "type": "broll",
+        "source": "08_charmander_hardmode_brock",
+        "start_sec": 0.0,
+        "speed": 1.0,
+        "caption_badge": "CHARMANDER RUN • LV. 15 • 4,096 STEPS"
+      },
+      "elevenlabs_note": "Dry, amused Aussie understatement on 'Weirdly enough' and 'Wasn't pretty'."
+    },
+    {
+      "id": "beat_033",
+      "act": "ACT 6 • PEWTER GYM — ALL THREE STARTERS",
+      "text": "Side by side: Squirtle, Bulbasaur, and Charmander all clearing Brock on the exact same frozen 2.57 kilobytes. Not bad for a handful of hand-written matrices.",
+      "subtitle_lines": [
+        "Squirtle, Bulbasaur, and Charmander side by side",
+        "on the exact same frozen 2.57 KB."
+      ],
+      "subtitles": [
+        {
+          "start": 0.0,
+          "end": 5.4,
+          "lines": [
+            "Side by side: Squirtle, Bulbasaur, and",
+            "Charmander all clearing Brock on 2.57 KB."
+          ]
+        },
+        {
+          "start": 5.4,
           "end": 10.5,
           "lines": [
-            "There is a clear line between what generalized",
-            "and what we supplied."
+            "Not bad for a handful of",
+            "hand-written matrices."
           ]
         }
       ],
       "duration_sec": 10.5,
       "visual": {
+        "type": "broll",
+        "source": "19_three_starters_triptych",
+        "start_sec": 6.0,
+        "speed": 0.92,
+        "caption_badge": "3/3 STARTERS • SAME FROZEN 659 PARAMS"
+      },
+      "elevenlabs_note": "Classic modest understatement."
+    },
+    {
+      "id": "beat_034",
+      "act": "ACT 7 • HONEST LIMITS & WHAT'S NEXT",
+      "text": "To be fair, let's be clear about the limits. Pathfinding on any grid, moving NPCs, random starts, and Gen 1 battle picks generalized cleanly. What we supplied: read-only RAM, one goal coordinate per map, basic dialogue and menu taps, and compiled rules.",
+      "subtitle_lines": [
+        "Generalized: any map, random start & Gen 1 battle.",
+        "Supplied: read-only RAM, 1 goal/map & menu taps."
+      ],
+      "subtitles": [
+        {
+          "start": 0.0,
+          "end": 5.4,
+          "lines": [
+            "To be fair, let's be clear on the limits:",
+            "pathfinding, NPCs, random starts, and Gen 1"
+          ]
+        },
+        {
+          "start": 5.4,
+          "end": 10.8,
+          "lines": [
+            "battle picks all generalized cleanly.",
+            "What we supplied: read-only RAM, 1 goal/map,"
+          ]
+        },
+        {
+          "start": 10.8,
+          "end": 16.0,
+          "lines": [
+            "basic dialogue and menu taps,",
+            "and our own compiled algorithms."
+          ]
+        }
+      ],
+      "duration_sec": 16.0,
+      "visual": {
         "type": "graphic",
         "source": "card_honest_verdict",
         "start_sec": 0.0,
         "speed": 1.0,
-        "caption_badge": "RADICAL HONESTY • AUDIT SCORECARD"
+        "caption_badge": "HONEST BOUNDARIES • GENERALIZED VS SUPPLIED"
       },
-      "elevenlabs_note": "Grounded, candid engineer voice."
-    },
-    {
-      "id": "beat_034",
-      "act": "ACT 7 • THE HONEST VERDICT",
-      "text": "What generalized 100 percent: navigation on any map, any maze, moving NPCs, and every random start — plus battle decisions across every Gen 1 matchup, moveset, and Pokemon.",
-      "subtitle_lines": [
-        "Generalized 100%: any map, maze, or random start,",
-        "plus every Gen 1 Pokémon & battle matchup."
-      ],
-      "subtitles": [
-        {
-          "start": 0.0,
-          "end": 5.8,
-          "lines": [
-            "Generalized 100%: navigation on any map,",
-            "any maze, moving NPCs, and random starts."
-          ]
-        },
-        {
-          "start": 5.8,
-          "end": 11.5,
-          "lines": [
-            "Plus battle decisions across every Gen 1",
-            "matchup, moveset, and Pokemon."
-          ]
-        }
-      ],
-      "duration_sec": 11.5,
-      "visual": {
-        "type": "broll",
-        "source": "02_synthetic_maze_montage",
-        "start_sec": 5.0,
-        "speed": 1.0,
-        "caption_badge": "WHAT GENERALIZED • 100% NAV + BATTLE"
-      },
-      "elevenlabs_note": "Balanced, factual summary."
+      "elevenlabs_note": "Candid, balanced, zero spin."
     },
     {
       "id": "beat_035",
-      "act": "ACT 7 • THE HONEST VERDICT",
-      "text": "What we gave it: clean read-only RAM access and one macro destination coordinate per map. Peter Whidden's RL agent had to learn what a tree is from raw pixels. We bypassed perception, then proved real game logic fits inside 659 hand-written weights.",
+      "act": "ACT 7 • HONEST LIMITS & WHAT'S NEXT",
+      "text": "Again, this isn't machine learning. Peter Whidden's RL agent learned what a tree is from raw pixels — a much harder problem. Ours simply shows Looped Weight-Space Programming running real game logic in PyTorch without training.",
       "subtitle_lines": [
-        "Given: read-only WRAM + 1 macro goal per map.",
-        "We bypassed perception to test pure neural logic."
+        "Not machine learning — RL from pixels is way harder.",
+        "Just Looped WSP running real game logic in PyTorch."
       ],
       "subtitles": [
         {
           "start": 0.0,
-          "end": 5.6,
+          "end": 5.0,
           "lines": [
-            "What we gave it: clean read-only RAM access",
-            "and 1 macro destination coordinate per map."
+            "Again, this isn't machine learning.",
+            "Peter Whidden's RL agent learned from pixels —"
           ]
         },
         {
-          "start": 5.6,
-          "end": 11.2,
+          "start": 5.0,
+          "end": 10.0,
           "lines": [
-            "Peter Whidden's RL agent had to learn what",
-            "a tree is from raw pixels alone."
+            "a much harder problem. Ours simply shows",
+            "Looped Weight-Space Programming executing"
           ]
         },
         {
-          "start": 11.2,
-          "end": 16.8,
+          "start": 10.0,
+          "end": 14.8,
           "lines": [
-            "We bypassed perception — then proved real game",
-            "logic fits inside 659 hand-written weights."
+            "real game logic inside standard PyTorch",
+            "attention and ReLU layers without training."
           ]
         }
       ],
-      "duration_sec": 16.8,
+      "duration_sec": 14.8,
       "visual": {
-        "type": "graphic",
-        "source": "card_contrast",
-        "start_sec": 0.0,
-        "speed": 1.0,
-        "caption_badge": "WHAT WAS GIVEN • READ-ONLY RAM + 1 GOAL/MAP"
+        "type": "broll",
+        "source": "05_viridian_forest_walkthrough",
+        "start_sec": 9.5,
+        "speed": 0.62,
+        "caption_badge": "LOOPED WSP IN PRACTICE • ZERO TRAINING"
       },
-      "elevenlabs_note": "Thoughtful, respectful bookend back to Peter Whidden."
+      "elevenlabs_note": "Warm, grounded reflection."
     },
     {
       "id": "beat_036",
-      "act": "ACT 7 • THE HONEST VERDICT",
-      "text": "659 dense parameters. 174 non-zero weights. 2.57 kilobytes. Zero training. The whole repo is open, audited, and runs on a laptop in seconds. Next question: how far can hand-written weights go before we actually need a gradient?",
+      "act": "ACT 7 • HONEST LIMITS & WHAT'S NEXT",
+      "text": "659 dense parameters, 174 non-zero, 2.57 kilobytes, zero training. The code is open if you want to poke around. Next experiment: a tiny Pokeball gate, party switching, and seeing how many gyms fit under 1,000 weights.",
       "subtitle_lines": [
-        "659 params. 174 non-zero. 2.57 KB. Zero training.",
-        "How far can hand-written weights go?"
+        "659 params, 174 non-zero, 2.57 KB, 0 training.",
+        "Next: Pokeball gate & more gyms under 1,000 params?"
       ],
       "subtitles": [
         {
           "start": 0.0,
           "end": 4.8,
           "lines": [
-            "659 dense params. 174 non-zero weights.",
-            "2.57 kilobytes. Zero training."
+            "659 dense params, 174 non-zero,",
+            "2.57 kilobytes, zero training."
           ]
         },
         {
           "start": 4.8,
-          "end": 9.4,
+          "end": 9.0,
           "lines": [
-            "The whole repo is open, audited,",
-            "and runs on a laptop in seconds."
+            "The code is open if you want to poke around."
           ]
         },
         {
-          "start": 9.4,
-          "end": 14.5,
+          "start": 9.0,
+          "end": 13.8,
           "lines": [
-            "Next question: how far can hand-written",
-            "weights go before we need a gradient?"
+            "Next experiment: a Pokeball gate, switching,",
+            "and how many gyms fit under 1,000 weights."
           ]
         }
       ],
-      "duration_sec": 14.5,
+      "duration_sec": 13.8,
       "visual": {
-        "type": "broll",
-        "source": "01_viridian_slowmo_wave",
-        "start_sec": 4.0,
-        "speed": 0.7,
-        "caption_badge": "659 PARAMS • 174 NON-ZERO • 0 TRAINING"
+        "type": "graphic",
+        "source": "card_part2_teaser",
+        "start_sec": 0.0,
+        "speed": 1.0,
+        "caption_badge": "NEXT EXPERIMENT • UNDER 1,000 PARAMS?"
       },
-      "elevenlabs_note": "Slow, resonant closing beat. Pause 0.5s before 'Next question:'."
+      "elevenlabs_note": "Friendly, understated sign-off. Gentle pause before 'Next experiment:'."
     }
   ]
 }

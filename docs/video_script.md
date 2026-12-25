@@ -1,11 +1,12 @@
-# Beating Brock in Pokémon Red With 659 Hand-Written Parameters (Zero Training)
+# Running Looped Weight-Space Programming on Pokemon Red (659 Parameters, Zero Training)
 
 **Technical YouTube Script & Production Storyboard**
 
-- **Target Runtime:** `7:52` (`471.7 s` across `36` beats)
-- **Spoken Word Count:** `1,150` words (`~146.3 WPM` including breathing pauses)
+- **Target Runtime:** `7:51` (`471.1 s` across `36` beats)
+- **Spoken Word Count:** `1,190` words (`~151.6 WPM` including breathing pauses)
 - **Format:** `1920×1080`, `30 fps`, clean dark-mode `#0D1117` visualizer + motion graphics
-- **Voice & Pacing Reference:** Peter Whidden (*Training AI to Play Pokemon with Reinforcement Learning*) × 3Blue1Brown, with dry deadpan restraint. Short spoken sentences (8–16 words), honest admissions of shortcuts, letting the live activations and wavefront animations carry the wonder.
+- **Visual Variety:** `30` distinct visual sources (`20` unique B-roll clips + `10` unique motion graphic cards; every graphic card used once, zero overlapping B-roll timestamp windows)
+- **Tone & Framing:** Calm, understated, curious engineering tone (no hype, no flexing). Explicitly states up front that no machine learning happens — this is a neat application of Looped Weight-Space Programming using standard PyTorch attention and ReLU layers with hand-written weights, read-only WRAM access, one destination coordinate per map, and harness dialogue/menu taps.
 - **Machine-Readable Master:** [`video/script.json`](../video/script.json)
 
 ---
@@ -15,286 +16,263 @@
 | Metric | Verified Value |
 |---|---|
 | Total dense parameters | **659** (`174` non-zero weights, **`2.57 KB`** in `float32`) |
-| Training budget | **0** hours, **0** gradient steps, **0** optimizers, **0** `.backward()` calls |
+| Training / learning | **0** hours, **0** gradient steps, **0** optimizers, **0** `.backward()` calls — no learning happens |
 | Overworld brain (`LoopedBFSTransformer`) | **394** dense params (`69` non-zero, `1.54 KB`), MQA (`d_model=10`, 4 directional heads `UP/DOWN/LEFT/RIGHT`, `d_ff=4`), OOB sink token |
-| Synthetic maze generalization | **50/50** random `20×20` obstacle mazes at **100% optimality**, zero fallback pathfinders |
-| Full Viridian Forest solve | **`48×34`** map (`1,632` tokens, **133-step optimal path**, 1 single exit goal, **0 breadcrumbs**) in **`23 ms`** on CUDA |
+| Synthetic maze generalization | **50/50** random `20×20` obstacle mazes + `199`-step winding snake maze at **100% optimality**, zero fallback pathfinders |
+| Real-map random starts | **80/80** random walkable starts across real decoded maps (`Pallet Town`, `Viridian City`, `Viridian Forest`, `Pewter City`, `Pewter Gym`) |
+| Full Viridian Forest solve | **`48×34`** map (`1,632` tokens, **133-step optimal path**, 1 single exit goal, **0 breadcrumbs**) in **`23 ms`** on CUDA; live wall injection reroutes across **33 new tiles** |
 | Battle brain (`BattleMLP`) | **265** dense params (`105` non-zero, `1.04 KB`), `15×15 = 225` Gen 1 type chart in `log2` space (`2x → +1`, `0.5x → -1`, `0x → -50`), `1.5×` STAB, move power, `0-PP` mask, 2-neuron ReLU Potion heal gate (`<35%` HP) |
 | Self-audit compression | **38.7×** smaller (`25,506` dense / `1,122` non-zero → `659` dense / `174` non-zero) |
-| Map access | Read-only Game Boy WRAM (`wOverworldMap` at `0xC6E8`) |
-| Real-ROM Squirtle run | Pallet Town → Oak's Lab → Rival → Oak's Parcel → Viridian Forest → Pewter Gym (Jr. Trainer + Brock) in **`2,900` steps** (`~15 s` headless), **`9/9`** Pewter Gym turns strictly `BUBBLE` (`4×` Water vs Rock/Ground + STAB) |
-| Real-ROM Bulbasaur run | Exact same frozen `659` weights (`--starter bulbasaur`): learns `VINE WHIP` at Lv. 13 mid-Pewter Gym, immediately drops `TACKLE`, one-shots Geodude & Onix (**`3,213` steps**) |
-| Real-ROM Charmander run (Hard Mode) | Exact same frozen `659` weights (`--starter charmander`): STAB picks resisted `EMBER` (`0.5× × 1.5×`) over `SCRATCH`, hits Brock's low Special (5 Embers on Geodude, 5 on Onix), wins at Lv. 15 with `22/40 HP` left in **`4,096` steps** (`22.8 s` on CUDA) — **all 3 Gen 1 starters beat Brock!** |
-| Live obstacle reroute | Injecting walls across real `48×34` Viridian Forest causes the `394`-param BFS wave to reroute across **33 new tiles** onto the outer-east corridor (`133 → 143` steps) in **`23 ms`** |
-
----
-
-## Visual Asset Manifest
-
-### B-Roll Clips (`outputs/broll/*.mp4`)
-1. `01_viridian_slowmo_wave` — Slow-motion 135-iteration BFS wave flooding the full `48×34` Viridian Forest.
-2. `02_synthetic_maze_montage` — Random `20×20` obstacle mazes flooding & solving at 100% optimality.
-3. `03_pallet_npc_avoidance` — Live Pallet Town routing around the moving NPC girl with live 394-param activations.
-4. `04_oaks_lab_and_rival` — Oak's Lab starter selection + Rival battle handoff from cyan overworld attention to amber `BattleMLP`.
-5. `05_viridian_forest_walkthrough` — Real full-map Viridian Forest traversal (1 goal, 0 breadcrumbs).
-6. `06_squirtle_vs_brock` — Pewter Gym & Brock battle with live `15×15` type chart, `9/9` `BUBBLE` sweep, and Boulder Badge.
-7. `07_bulbasaur_oneshot_brock` — Exact same frozen 659 weights with `--starter bulbasaur` learning `VINE WHIP` & one-shotting Geodude and Onix.
-8. `08_charmander_hardmode_brock` — Exact same frozen 659 weights with `--starter charmander` beating Brock (Lv. 15, `22/40 HP`, `4,096` steps, STAB `EMBER` over `SCRATCH`).
-9. `09_viridian_obstacle_reroute` — Real `48×34` Viridian Forest live obstacle injection showing the 394-param BFS wave jumping across 33 new tiles onto the outer corridor in `23 ms`.
-
-### Motion Graphics (`video/graphics.py`)
-1. `card_contrast` — Side-by-side comparison: Peter Whidden RL (`50,000+` hrs, raw pixels) vs This Experiment (`0` hrs, `659` params, `2.57 KB`).
-2. `card_papers` — Research lineage: RASP (ICML 2021) → Tracr (NeurIPS 2023) → Looped Transformers (ICML 2023) → LoopedWSP → 659-param Pokémon Red.
-3. `card_attention_math` — Animated 4-head `Q·K = -½‖p' - (p+d)‖²` neighbor routing, OOB sink token, and 4-neuron ReLU water flood.
-4. `card_audit_before_after` — Self-audit before/after: v1 (`25,506` params, `9×10` crop, 33 breadcrumbs, Turn-0 Tackle bug) → v2 (`659` params, WRAM `0xC6E8`, 1 goal/map).
-5. `card_compression` — `38.7×` compression waterfall (`25,506` → `1,122` non-zero → `659` dense / `174` non-zero / `2.57 KB`).
-6. `card_honest_verdict` — Radical honesty split: What Generalized 100% vs What Was Supplied.
+| Emulator interface | Local Game Boy emulator, strictly read-only WRAM (`wOverworldMap` at `0xC6E8`), 1 macro destination coordinate per map, basic dialogue/menu button advancement |
+| Squirtle run (frozen 659 weights) | Pallet Town → Oak's Lab → Rival → Oak's Parcel → Viridian Forest → Pewter Gym (Jr. Trainer + Brock) in **`2,900` steps** (`~15 s` headless), **`9/9`** Pewter Gym turns strictly `BUBBLE` (`4×` Water vs Rock/Ground + STAB) |
+| Bulbasaur run (same frozen 659 weights) | `--starter bulbasaur`: learns `VINE WHIP` at Lv. 13 mid-Pewter Gym, immediately drops `TACKLE`, one-shots Geodude & Onix (**`3,213` steps**) |
+| Charmander run (same frozen 659 weights) | `--starter charmander`: STAB selects resisted `EMBER` (`0.5× × 1.5×`) over `SCRATCH`, beats Geodude (5 Embers) & Onix (5 Embers) at Lv. 15 with `22/40 HP` left (**`4,096` steps**) |
 
 ---
 
 ## Full Production Script & Storyboard
 
-### ACT 1 • COLD OPEN (`0:00 – 0:41`)
+### ACT 1 • COLD OPEN
 
-#### Beat 001 (`0:00 – 0:12`, `12.0s`)
-- **Visual:** `[broll]` `01_viridian_slowmo_wave` (`start=0.0s`, `speed=0.85×`) — Badge: `48×34 VIRIDIAN FOREST • 394 PARAMS`
-- **Voice Note:** Calm, steady opening. Let the visual breathe for `0.6s` after "out."
+#### beat_001 (`0:00 – 0:12`, `11.5s`)
+- **Visual:** `[broll]` `01_viridian_slowmo_wave` (`0.00s → 10.35s` @ `0.90×`) — Badge: `48×34 VIRIDIAN FOREST • 394 PARAMS`
+- **Voice Note:** Calm, understated Australian-engineer tone. Let the slow-mo wave carry the visual.
 - **Narration:**
-  > Watch this glowing wave flood the entire Viridian Forest. This is a real 1996 Pokemon Red ROM. A neural network is finding the exact 133-step shortest path out.
+  > Watch this wave creep through Viridian Forest on a local Game Boy emulator. A small PyTorch neural network is finding a 133-step shortest path out — with zero training, zero gradients, and no optimizer.
 
-#### Beat 002 (`0:12 – 0:22`, `10.0s`)
-- **Visual:** `[broll]` `01_viridian_slowmo_wave` (`start=5.0s`, `speed=0.75×`) — Badge: `0 GRADIENT STEPS • 0 OPTIMIZERS`
-- **Voice Note:** Pause `0.4s` after "train it?". Crisp, dry cadence on each zero.
+#### beat_002 (`0:12 – 0:26`, `14.5s`)
+- **Visual:** `[broll]` `19_three_starters_triptych` (`0.00s → 5.80s` @ `0.40×`) — Badge: `NOT MACHINE LEARNING • 659 HAND-WRITTEN PARAMS`
+- **Voice Note:** Candid, matter-of-fact honesty right up front.
 - **Narration:**
-  > Here is the catch. How long did we train it? Zero hours. Zero gradient steps. No optimizer, and not one call to backward.
+  > To be clear up front: this isn't machine learning. No learning happens at all. We wrote algorithms into 659 neural weights — 174 non-zero, 2.57 kilobytes — gave it one goal coordinate per map, and it gets past Brock with all three starters.
 
-#### Beat 003 (`0:22 – 0:41`, `19.0s`)
-- **Visual:** `[graphic]` `card_contrast` — Badge: `659 PARAMS • 2.57 KB • 0 TRAINING`
-- **Voice Note:** Respectful tone on Peter Whidden. Pause `0.4s` before "659 dense parameters" and `0.4s` before "And it beats Brock."
+#### beat_003 (`0:26 – 0:41`, `15.0s`)
+- **Visual:** `[graphic]` `card_contrast` (1× unique) — Badge: `TWO DIFFERENT PARADIGMS • RL & WSP`
+- **Voice Note:** Warm respect for Peter Whidden's RL project.
 - **Narration:**
-  > You might know Peter Whidden's 2023 video, Training AI to Play Pokemon with Reinforcement Learning — tens of thousands of hours of simulated RL from raw pixels. We tried the opposite. We wrote every weight by hand: 659 dense parameters, 174 non-zero weights, 2.57 kilobytes. And it beats Brock.
+  > Peter Whidden's 2023 video, Training AI to Play Pokemon with Reinforcement Learning, spent tens of thousands of hours learning from raw pixels — genuinely hard. This is a narrower trick: compiling known rules into attention and ReLU.
 
 ---
 
-### ACT 2 • WEIGHT-SPACE PROGRAMMING (`0:41 – 1:36`)
+### ACT 2 • LOOPED WEIGHT-SPACE PROGRAMMING
 
-#### Beat 004 (`0:41 – 0:53`, `12.2s`)
-- **Visual:** `[broll]` `02_synthetic_maze_montage` (`start=0.0s`, `speed=1.0×`) — Badge: `TRANSFORMERS AS COMPUTERS`
-- **Voice Note:** Warm 3Blue1Brown curiosity. Light dry beat on "A weird little computer."
+#### beat_004 (`0:41 – 0:54`, `13.0s`)
+- **Visual:** `[broll]` `02_synthetic_maze_montage` (`0.00s → 7.80s` @ `0.60×`) — Badge: `WEIGHT-SPACE PROGRAMMING`
+- **Voice Note:** Curious, friendly 3Blue1Brown tone.
 - **Narration:**
-  > Most people treat neural nets like black boxes trained on huge datasets. Strip away training, though, and a transformer is just matrix multiplies and ReLUs. A weird little computer.
+  > We usually treat neural nets as black boxes shaped by gradient descent. Under the hood, though, a transformer is just matrix multiplies and ReLUs — so you can write small programs straight into its weights.
 
-#### Beat 005 (`0:53 – 1:11`, `17.5s`)
-- **Visual:** `[graphic]` `card_papers` — Badge: `RESEARCH LINEAGE • 2021–2025`
-- **Voice Note:** Clear pronunciation of Weiss, Goldberg, Yahav, Lindner, Tracr, Giannou.
+#### beat_005 (`0:54 – 1:10`, `16.0s`)
+- **Visual:** `[graphic]` `card_papers` (1× unique) — Badge: `RESEARCH LINEAGE • 2021–2025`
+- **Voice Note:** Credit the researchers clearly and warmly.
 - **Narration:**
-  > This comes from real papers. Weiss, Goldberg, and Yahav introduced RASP in 2021. DeepMind's Lindner and colleagues built Tracr in 2023 to compile RASP into transformer weights. That same year, Giannou and colleagues showed looping one shallow block makes a programmable computer.
+  > The clever ideas come from real papers. Weiss, Goldberg, and Yahav introduced RASP in 2021. DeepMind's Lindner et al. built Tracr in 2023 to compile RASP into weights. Giannou et al. showed looping one block makes a programmable computer.
 
-#### Beat 006 (`1:11 – 1:26`, `15.8s`)
-- **Visual:** `[broll]` `02_synthetic_maze_montage` (`start=3.5s`, `speed=1.0×`) — Badge: `LOOPEDWSP • EXACT NEURAL BFS`
-- **Voice Note:** Measured pacing on author names and grid sizes.
+#### beat_006 (`1:10 – 1:25`, `15.2s`)
+- **Visual:** `[broll]` `02_synthetic_maze_montage` (`8.20s → 16.10s` @ `0.52×`) — Badge: `LOOPEDWSP • EXACT NEURAL BFS`
+- **Voice Note:** Clear, appreciative tone explaining LoopedWSP.
 - **Narration:**
-  > Then Elsayed, Heakl, Shaker, Khan, and Khan published Looped Weight-Space Programming — LoopedWSP. One hand-written looped transformer block ran breadth-first search on 30 by 30, 60 by 60, and 100 by 100 Maze-Hard grids at 100 percent accuracy.
+  > Then Elsayed, Heakl, Shaker, Khan, and Khan published Looped Weight-Space Programming — LoopedWSP: one hand-written looped transformer block running breadth-first search on 30 by 30, 60 by 60, and 100 by 100 Maze-Hard grids at 100 percent accuracy.
 
-#### Beat 007 (`1:26 – 1:36`, `10.2s`)
-- **Visual:** `[broll]` `03_pallet_npc_avoidance` (`start=0.0s`, `speed=1.0×`) — Badge: `REAL 1996 ROM • PYBOY EMULATOR`
-- **Voice Note:** Curious lift on the question.
+#### beat_007 (`1:25 – 1:38`, `12.8s`)
+- **Visual:** `[broll]` `10_reds_house_escape` (`0.00s → 10.88s` @ `0.85×`) — Badge: `RED'S HOUSE 2F → 1F → PALLET TOWN`
+- **Voice Note:** Curious, low-key conversational energy.
 - **Narration:**
-  > So we asked a stubborn question. Can a hand-written transformer leave clean synthetic grids behind and actually beat Brock on a real Game Boy emulator?
+  > I wondered what happens if you drop that maze-solving idea into a local copy of 1996 Pokemon Red — a neat little application starting in Red's bedroom, downstairs, and out the front door.
 
 ---
 
-### ACT 3 • ATTENTION AS BREADTH-FIRST SEARCH (`1:36 – 2:45`)
+### ACT 3 • HOW ATTENTION BECOMES BFS
 
-#### Beat 008 (`1:36 – 1:51`, `14.8s`)
-- **Visual:** `[broll]` `02_synthetic_maze_montage` (`start=7.0s`, `speed=0.9×`) — Badge: `LOOPED BFS TRANSFORMER • D_MODEL = 10`
-- **Voice Note:** Unhurried 3Blue1Brown pacing.
+#### beat_008 (`1:38 – 1:52`, `14.5s`)
+- **Visual:** `[graphic]` `card_token_anatomy` (1× unique) — Badge: `TOKEN ANATOMY • D_MODEL = 10`
+- **Voice Note:** Clear, calm explainer pacing.
 - **Narration:**
-  > Start with navigation. Every tile on the map becomes one token in our LoopedBFSTransformer — 400 tokens on a 20 by 20 grid. Each token holds ten numbers: coordinates, walkability, goal flag, and two wave channels.
+  > Each map tile becomes one token in our LoopedBFSTransformer, holding ten numbers: coordinates, walkability, a goal flag, and two wave channels. Viridian Forest at 48 by 34 becomes 1,632 tokens plus one out-of-bounds sink.
 
-#### Beat 009 (`1:51 – 2:06`, `14.5s`)
-- **Visual:** `[graphic]` `card_attention_math` — Badge: `4-HEAD MQA • Q·K = -½‖p'-(p+d)‖²`
-- **Voice Note:** Pause `0.35s` before "Geometry." Keep the math warm and effortless.
+#### beat_009 (`1:52 – 2:09`, `16.5s`)
+- **Visual:** `[graphic]` `card_attention_math` (1× unique) — Badge: `4-HEAD MQA • Q·K = -½‖p'-(p+d)‖²`
+- **Voice Note:** Gentle 3Blue1Brown clarity.
 - **Narration:**
-  > How does self-attention read strictly its four neighbors — Up, Down, Left, and Right? Geometry. Four Multi-Query Attention heads set their query-key dot product to negative half the squared distance to a shifted neighbor.
+  > Four Multi-Query Attention heads look strictly Up, Down, Left, and Right. Each sets its query-key dot product to negative half the squared distance to a shifted neighbor. Scaled by 420, softmax snaps onto one tile, and map borders catch cleanly on the sink.
 
-#### Beat 010 (`2:06 – 2:21`, `15.0s`)
-- **Visual:** `[broll]` `02_synthetic_maze_montage` (`start=10.5s`, `speed=0.85×`) — Badge: `OOB SINK TOKEN • EXACT GRID ROUTING`
-- **Voice Note:** Crisp, clear delivery.
+#### beat_010 (`2:09 – 2:25`, `16.0s`)
+- **Visual:** `[broll]` `20_synthetic_snake_maze` (`0.00s → 15.04s` @ `0.94×`) — Badge: `199-STEP SNAKE MAZE • 50/50 OPTIMAL`
+- **Voice Note:** Unhurried explanation while the snake maze fills.
 - **Narration:**
-  > The exact neighbor scores zero; every other tile is negative. Scale by 420 and run softmax, and each head snaps 100 percent onto one tile. At map borders, one out-of-bounds sink token catches the beam cleanly.
+  > A four-neuron ReLU layer then floods water from the goal, ticking up each wet tile's age every loop. Even on a winding 199-step snake maze, stepping to the oldest neighbor is optimal — 50 out of 50 random 20 by 20 mazes, zero fallback pathfinders.
 
-#### Beat 011 (`2:21 – 2:36`, `15.0s`)
-- **Visual:** `[broll]` `01_viridian_slowmo_wave` (`start=1.5s`, `speed=0.9×`) — Badge: `D_FF = 4 RELU FLOOD • SHORTEST PATH`
-- **Voice Note:** Smooth, unhurried cadence on the water metaphor.
+#### beat_011 (`2:25 – 2:37`, `12.0s`)
+- **Visual:** `[broll]` `16_zoom_activations_overworld` (`0.00s → 12.00s` @ `1.00×`) — Badge: `LIVE ACTIVATIONS • 394-PARAM CLOSE-UP`
+- **Voice Note:** Relaxed, pointing out the live internals.
 - **Narration:**
-  > Next is a four-neuron ReLU feed-forward layer. Picture pouring water onto the goal. Every loop, walkable tiles touching water get wet, and their age ticks up by one. Stepping toward the oldest neighbor is always shortest.
+  > Zooming into the 394-parameter activations on Viridian Forest, you can watch the residual vector, the four ReLU neurons, and all four directional heads updating live at every step.
 
-#### Beat 012 (`2:36 – 2:45`, `9.8s`)
-- **Visual:** `[broll]` `02_synthetic_maze_montage` (`start=1.5s`, `speed=1.1×`) — Badge: `50/50 RANDOM 20×20 MAZES • 100% OPTIMAL`
-- **Voice Note:** Dry, confident wrap on synthetic mazes.
+#### beat_012 (`2:37 – 2:51`, `14.0s`)
+- **Visual:** `[broll]` `18_random_start_generalization` (`0.00s → 14.00s` @ `1.00×`) — Badge: `80/80 RANDOM STARTS • REAL MAPS`
+- **Voice Note:** Matter-of-fact tone matching the 10-shot montage.
 - **Narration:**
-  > Across 50 random 20 by 20 mazes, these 394 frozen parameters hit 50 out of 50 optimal paths. Zero training. Zero fallback pathfinders.
+  > Because the weights actually run BFS, nothing is memorized. Across 80 random walkable starts on Pallet Town, Viridian City, Viridian Forest, Pewter City, and Pewter Gym, it routes 80 out of 80 from wherever Red lands.
 
 ---
 
-### ACT 4 • REAL HARDWARE & THE SELF-AUDIT (`2:45 – 4:13`)
+### ACT 4 • REAL RAM & THE SELF-AUDIT
 
-#### Beat 013 (`2:45 – 2:59`, `13.5s`)
-- **Visual:** `[broll]` `03_pallet_npc_avoidance` (`start=2.5s`, `speed=1.0×`) — Badge: `LIVE PALLET TOWN • DYNAMIC NPC AVOIDANCE`
-- **Voice Note:** Relaxed pacing so viewers can track the live reroute.
+#### beat_013 (`2:51 – 3:04`, `13.5s`)
+- **Visual:** `[graphic]` `card_wram_memory_map` (1× unique) — Badge: `READ-ONLY WRAM • wOverworldMap (0xC6E8)`
+- **Voice Note:** Transparent engineering tone.
 - **Narration:**
-  > Drop those exact 394 weights into real Pokemon Red. Look at Pallet Town. When this NPC girl steps into Red's way, her tile becomes a wall, and the attention wave reroutes live around her.
+  > To connect our local Game Boy emulator, we read a small slice of WRAM: map ID, player position, live NPCs, battle flag, and full tile maps from wOverworldMap at 0xC6E8. Strictly read-only.
 
-#### Beat 014 (`2:59 – 3:09`, `10.2s`)
-- **Visual:** `[broll]` `04_oaks_lab_and_rival` (`start=0.0s`, `speed=1.0×`) — Badge: `OAK'S LAB → RIVAL BATTLE HANDOFF`
-- **Voice Note:** Natural conversational handoff.
+#### beat_014 (`3:04 – 3:15`, `10.5s`)
+- **Visual:** `[broll]` `03_pallet_npc_avoidance` (`0.00s → 10.50s` @ `1.00×`) — Badge: `LIVE PALLET TOWN • DYNAMIC NPC AVOIDANCE`
+- **Voice Note:** Easygoing narration letting the visual breathe.
 - **Narration:**
-  > Red walks into Oak's Lab, picks Squirtle, and hits the Rival battle. Control flips to a second tiny network. We will open that up next.
+  > In Pallet Town, when this NPC girl wanders across the path, her sprite turns that tile into a wall, and the attention wave just steps smoothly around her.
 
-#### Beat 015 (`3:09 – 3:24`, `14.8s`)
-- **Visual:** `[graphic]` `card_audit_before_after` — Badge: `SELF-AUDIT • V1 SHORTCUTS EXPOSED`
-- **Voice Note:** Dry, candid self-audit tone.
+#### beat_015 (`3:15 – 3:26`, `10.8s`)
+- **Visual:** `[broll]` `04_oaks_lab_and_rival` (`0.00s → 7.78s` @ `0.72×`) — Badge: `OAK'S LAB → RIVAL BATTLE HANDOFF`
+- **Voice Note:** Conversational transition.
 - **Narration:**
-  > First, a confession. Version one beat Brock right away — then we audited our own code and hated it. Version one had 25,506 parameters, a 9 by 10 screen crop, and 33 breadcrumbs through Viridian Forest.
+  > Red walks into Oak's Lab, picks Squirtle, and hits the Rival battle. That switches over to a second small network for combat, which we'll look at next.
 
-#### Beat 016 (`3:24 – 3:36`, `12.2s`)
-- **Visual:** `[broll]` `05_viridian_forest_walkthrough` (`start=0.0s`, `speed=1.0×`) — Badge: `TURN-0 STALE RAM BUG • FIXED`
-- **Voice Note:** Deadpan `0.4s` pause before "A water starter punching a rock."
+#### beat_016 (`3:26 – 3:41`, `15.2s`)
+- **Visual:** `[graphic]` `card_audit_before_after` (1× unique) — Badge: `SELF-AUDIT • V1 SHORTCUTS CLEANED UP`
+- **Voice Note:** Dry, self-deprecating honesty.
 - **Narration:**
-  > Thirty-three breadcrumbs is a train track, not navigation. Worse: on Turn 0 against Geodude, stale RAM made Squirtle accidentally use Tackle. A water starter punching a rock.
+  > First, a confession. Version one beat Brock — then we audited our own code and winced. 25,506 parameters, a 9 by 10 crop, 33 Viridian Forest breadcrumbs, and a Turn-0 stale RAM bug where Squirtle used Tackle on Geodude.
 
-#### Beat 017 (`3:36 – 3:51`, `14.5s`)
-- **Visual:** `[broll]` `05_viridian_forest_walkthrough` (`start=5.0s`, `speed=1.0×`) — Badge: `FULL WRAM MAP • wOverworldMap (0xC6E8)`
-- **Voice Note:** Crisp engineering turnaround.
+#### beat_017 (`3:41 – 3:56`, `14.5s`)
+- **Visual:** `[broll]` `11_route1_north_run` (`0.00s → 11.89s` @ `0.82×`) — Badge: `ROUTE 1 (36×20) • ONE-WAY LEDGES`
+- **Voice Note:** Clean, practical engineering tone.
 - **Narration:**
-  > So we deleted every breadcrumb, fixed Turn-0 battle gating, and cleaned up Potion fallback. Instead of a 9 by 10 crop, we decoded full maps from read-only Game Boy WRAM at wOverworldMap, address 0xC6E8.
+  > Thirty-three breadcrumbs is basically a rail. So we ripped them all out, fixed Turn-0 battle gating and Potion fallback, and moved to full decoded WRAM maps — starting north up 36 by 20 Route 1 around the one-way ledges.
 
-#### Beat 018 (`3:51 – 4:04`, `13.8s`)
-- **Visual:** `[broll]` `01_viridian_slowmo_wave` (`start=3.0s`, `speed=1.0×`) — Badge: `1,632 TOKENS • 133 STEPS • 23 MS CUDA`
-- **Voice Note:** Firm beat on "one single exit goal, zero breadcrumbs."
+#### beat_018 (`3:56 – 4:05`, `9.8s`)
+- **Visual:** `[broll]` `12_viridian_city_and_mart` (`0.00s → 9.80s` @ `1.00×`) — Badge: `VIRIDIAN CITY (36×40) • OAK'S PARCEL`
+- **Voice Note:** Crisp montage pacing.
 - **Narration:**
-  > Now the entire 48 by 34 Viridian Forest enters the transformer at once — 1,632 tokens, one single exit goal, zero breadcrumbs. It solves the 133-step optimal path in 23 milliseconds on CUDA.
+  > Into full 36 by 40 Viridian City, walking straight to Viridian Mart for Oak's Parcel with just one destination coordinate for the town.
 
-#### Beat 019 (`4:04 – 4:16`, `11.2s`)
-- **Visual:** `[broll]` `09_viridian_obstacle_reroute` (`start=0.0s`, `speed=0.94×`) — Badge: `LIVE OBSTACLE INJECTION • 33-TILE REROUTE`
-- **Voice Note:** Crisp, triumphant proof beat to close Act 4.
+#### beat_019 (`4:05 – 4:14`, `8.2s`)
+- **Visual:** `[broll]` `13_route1_return_pokedex` (`0.00s → 8.20s` @ `1.00×`) — Badge: `ROUTE 1 SOUTH → OAK'S LAB POKEDEX`
+- **Voice Note:** Brisk travel beat.
 - **Narration:**
-  > Still skeptical? Drop walls right across the forest path. In 23 milliseconds, the 394-parameter wave jumps 33 tiles onto the outer corridor. No hidden A-star. No Dijkstra fallback.
+  > Then back south down Route 1 and into Oak's Lab to deliver the Parcel and pick up the Pokedex.
+
+#### beat_020 (`4:14 – 4:23`, `9.2s`)
+- **Visual:** `[broll]` `14_route2_and_forest_gate` (`0.00s → 9.20s` @ `1.00×`) — Badge: `ROUTE 2 (72×20) • 1,440 TOKENS`
+- **Voice Note:** Clean momentum leading into Viridian Forest.
+- **Narration:**
+  > North again up tall 72 by 20 Route 2 — 1,440 tiles fed into attention at once — into Viridian Forest South Gate.
+
+#### beat_021 (`4:23 – 4:36`, `12.8s`)
+- **Visual:** `[broll]` `05_viridian_forest_walkthrough` (`0.00s → 9.22s` @ `0.72×`) — Badge: `VIRIDIAN FOREST • 1 GOAL • 0 BREADCRUMBS`
+- **Voice Note:** Calm, understated factuality.
+- **Narration:**
+  > Now the entire 48 by 34 Viridian Forest goes in at once: 1,632 tokens, one exit goal, zero breadcrumbs. On CUDA, it solves the 133-step optimal path in about 23 milliseconds.
+
+#### beat_022 (`4:36 – 4:48`, `12.5s`)
+- **Visual:** `[broll]` `09_viridian_obstacle_reroute` (`0.00s → 10.25s` @ `0.82×`) — Badge: `LIVE OBSTACLE TEST • 33-TILE REROUTE`
+- **Voice Note:** Quiet, satisfied sanity-check tone.
+- **Narration:**
+  > To double-check nothing was memorized, we dropped synthetic walls straight across the corridor. Next pass, the wave jumps 33 tiles onto the outer path. No hidden A-star or Dijkstra.
 
 ---
 
-### ACT 5 • 38.7× COMPRESSION & THE BATTLE BRAIN (`4:13 – 5:28`)
+### ACT 5 • TIDYING THE ZEROS & THE BATTLE BRAIN
 
-#### Beat 020 (`4:13 – 4:30`, `16.5s`)
-- **Visual:** `[graphic]` `card_compression` — Badge: `38.7× COMPRESSION • 25,506 → 659 PARAMS`
-- **Voice Note:** Crisp, satisfying cadence on the compression numbers.
+#### beat_023 (`4:48 – 5:03`, `14.8s`)
+- **Visual:** `[graphic]` `card_compression` (1× unique) — Badge: `TIDYING THE ZEROS • 25,506 → 659 PARAMS`
+- **Voice Note:** Dry, modest understatement on 'over 95 percent were zeros'.
 - **Narration:**
-  > Next, we checked our parameter count. Over 95 percent of those 25,506 weights were zeros — only 1,122 were non-zero. Multi-Query Attention and shared battle weights shrank the model 38.7 times: down to 659 dense parameters, 174 non-zero, 2.57 kilobytes.
+  > In version one's 25,506 weights, over 95 percent were zeros — only 1,122 did anything. Multi-Query Attention and shared move weights tidied it down 38.7 times: 659 dense parameters, 174 non-zero, 2.57 kilobytes.
 
-#### Beat 021 (`4:30 – 4:40`, `10.5s`)
-- **Visual:** `[broll]` `03_pallet_npc_avoidance` (`start=6.0s`, `speed=1.0×`) — Badge: `OVERWORLD BRAIN • 394 PARAMS • 1.54 KB`
-- **Voice Note:** Clean, steady pacing.
+#### beat_024 (`5:03 – 5:17`, `14.0s`)
+- **Visual:** `[broll]` `04_oaks_lab_and_rival` (`8.00s → 16.12s` @ `0.58×`) — Badge: `394 OVERWORLD + 265 BATTLE MLP`
+- **Voice Note:** Clean breakdown; steady pace.
 - **Narration:**
-  > That splits neatly in two. The overworld LoopedBFSTransformer is 394 dense parameters — 69 non-zero weights, 1.54 kilobytes — handling every map and moving NPC.
+  > That's 394 dense parameters — 69 non-zero, 1.54 kilobytes — for the overworld, and 265 dense parameters — 105 non-zero, 1.04 kilobytes — for BattleMLP. You can watch the HUD flip from cyan to amber when combat starts.
 
-#### Beat 022 (`4:40 – 4:52`, `11.5s`)
-- **Visual:** `[broll]` `04_oaks_lab_and_rival` (`start=6.5s`, `speed=1.0×`) — Badge: `BATTLE MLP • 265 PARAMS • 1.04 KB`
-- **Voice Note:** Guide the viewer's eyes smoothly to the color shift.
+#### beat_025 (`5:17 – 5:33`, `16.0s`)
+- **Visual:** `[graphic]` `card_battle_mlp_diagram` (1× unique) — Badge: `BATTLE MLP • 265 PARAMS • LOG2 TYPE CHART`
+- **Voice Note:** Warm 3Blue1Brown clarity.
 - **Narration:**
-  > The remaining 265 dense parameters — 105 non-zero, 1.04 kilobytes — form BattleMLP. Watch the HUD flip from cyan overworld attention to amber battle neurons as combat starts.
+  > 225 of BattleMLP's weights are one 15 by 15 linear layer storing the Gen 1 type chart in log-base-2 space: 2x is plus one, 0.5x is minus one, immunity is minus fifty. Dual Rock-Ground naturally adds to plus two for 4x damage.
 
-#### Beat 023 (`4:52 – 5:03`, `11.2s`)
-- **Visual:** `[broll]` `06_squirtle_vs_brock` (`start=0.0s`, `speed=0.9×`) — Badge: `15×15 GEN 1 TYPE CHART • LOG2 SPACE`
-- **Voice Note:** 3Blue1Brown clarity — make the `log2` insight click effortlessly.
+#### beat_026 (`5:33 – 5:46`, `13.5s`)
+- **Visual:** `[broll]` `17_zoom_battle_matrix` (`0.00s → 13.50s` @ `1.00×`) — Badge: `BATTLE MLP CLOSE-UP • 15×15 & RELU GATE`
+- **Voice Note:** Let the zoomed pan do the visual work.
 - **Narration:**
-  > How do you fit Pokemon combat into 265 numbers? One 15 by 15 linear layer — 225 weights — stores the entire Gen 1 type chart in log-base-2 space.
+  > Zooming into the live battle panel, that chart feeds the last 40 weights: 1.5x STAB, move power, a zero-PP mask, and a two-neuron ReLU Potion gate tripping below 35 percent HP.
 
-#### Beat 024 (`5:03 – 5:18`, `14.8s`)
-- **Visual:** `[broll]` `06_squirtle_vs_brock` (`start=5.5s`, `speed=0.85×`) — Badge: `DUAL-TYPE STACKING • +1 + +1 = 4×`
-- **Voice Note:** Crisp beats on "+1", "-1", "-50", and "exact 4x damage."
+#### beat_027 (`5:46 – 5:56`, `9.8s`)
+- **Visual:** `[broll]` `15_pewter_city_and_pokecenter` (`0.00s → 9.80s` @ `1.00×`) — Badge: `PEWTER CITY • POKECENTER → PEWTER GYM`
+- **Voice Note:** Relaxed bridge into Act 6.
 - **Narration:**
-  > Super effective is plus one. Half damage is minus one. Immunity is minus fifty. Because logs turn multiplication into addition, a dual Rock-Ground Geodude sums plus one and plus one into plus two — exact 4x damage.
-
-#### Beat 025 (`5:18 – 5:28`, `10.5s`)
-- **Visual:** `[broll]` `06_squirtle_vs_brock` (`start=10.0s`, `speed=0.9×`) — Badge: `STAB 1.5× • 0-PP MASK • 35% HP POTION GATE`
-- **Voice Note:** Clean finish to Act 5.
-- **Narration:**
-  > The last 40 weights add 1.5x STAB, move power, a strict zero-PP mask, and a two-neuron ReLU Potion heal gate firing below 35 percent HP.
+  > Out of Viridian Forest and into Pewter City — a quick stop at the Pokecenter to heal up, and then straight into Pewter Gym.
 
 ---
 
-### ACT 6 • PEWTER GYM & ALL THREE STARTERS (`5:31 – 6:59`)
+### ACT 6 • PEWTER GYM — ALL THREE STARTERS
 
-#### Beat 026 (`5:28 – 5:42`, `13.8s`)
-- **Visual:** `[broll]` `06_squirtle_vs_brock` (`start=13.5s`, `speed=1.0×`) — Badge: `SQUIRTLE RUN • 2,900 STEPS (~15s HEADLESS)`
-- **Voice Note:** Steady momentum as the full run comes together.
+#### beat_028 (`5:56 – 6:08`, `11.8s`)
+- **Visual:** `[broll]` `06_squirtle_vs_brock` (`0.00s → 9.68s` @ `0.82×`) — Badge: `SQUIRTLE RUN • 2,900 STEPS (~15s HEADLESS)`
+- **Voice Note:** Steady, factual walk-through.
 - **Narration:**
-  > Put both brains together on the real ROM. Pallet Town, Oak's Lab, Rival, Oak's Parcel, Viridian Forest, Pewter Gym — Squirtle clears the Junior Trainer and Brock in 2,900 steps, about 15 seconds headless.
+  > First run with Squirtle: Pallet Town through Pewter Gym takes 2,900 steps, about 15 seconds headless. Against Brock, Rock and Ground glow gold and Water hits plus two plus STAB.
 
-#### Beat 027 (`5:42 – 5:57`, `14.8s`)
-- **Visual:** `[broll]` `06_squirtle_vs_brock` (`start=17.5s`, `speed=0.9×`) — Badge: `9/9 BUBBLE TURNS • BOULDER BADGE`
-- **Voice Note:** Quiet satisfaction on the final three short sentences.
+#### beat_029 (`6:08 – 6:18`, `10.2s`)
+- **Visual:** `[broll]` `06_squirtle_vs_brock` (`10.00s → 20.00s` @ `0.98×`) — Badge: `9/9 BUBBLE TURNS • BOULDER BADGE`
+- **Voice Note:** Low-key satisfaction — zero hype.
 - **Narration:**
-  > Watch the live 15 by 15 chart against Brock. Rock and Ground glow gold; Water spikes to plus two plus STAB. Nine out of nine Pewter Gym turns: strictly Bubble. Geodude drops. Onix drops. Boulder Badge.
+  > Across all 9 Pewter Gym turns, the model picks Bubble every time. Geodude goes down, Onix goes down, and that's the Boulder Badge.
 
-#### Beat 028 (`5:57 – 6:07`, `10.2s`)
-- **Visual:** `[broll]` `07_bulbasaur_oneshot_brock` (`start=0.0s`, `speed=1.0×`) — Badge: `GENERALIZATION TEST • --starter bulbasaur`
-- **Voice Note:** Slight playful challenge.
+#### beat_030 (`6:18 – 6:30`, `11.5s`)
+- **Visual:** `[broll]` `07_bulbasaur_oneshot_brock` (`0.00s → 8.05s` @ `0.70×`) — Badge: `SANITY CHECK • --starter bulbasaur`
+- **Voice Note:** Curious, understated test framing.
 - **Narration:**
-  > Fair skepticism: did we secretly tune these weights for Squirtle? Let's check. Exact same 659 frozen weights. Zero edits. Just one flag: starter bulbasaur.
+  > To check we hadn't tuned anything for Squirtle, we ran starter bulbasaur on the exact same frozen 659 weights. Bulbasaur uses Tackle until Level 13, when it learns Vine Whip.
 
-#### Beat 029 (`6:07 – 6:16`, `8.8s`)
-- **Visual:** `[broll]` `07_bulbasaur_oneshot_brock` (`start=5.5s`, `speed=1.0×`) — Badge: `LV. 13 MID-GYM • LEARNS VINE WHIP`
-- **Voice Note:** Short, clean setup.
+#### beat_031 (`6:30 – 6:40`, `10.2s`)
+- **Visual:** `[broll]` `07_bulbasaur_oneshot_brock` (`8.20s → 16.36s` @ `0.80×`) — Badge: `VINE WHIP ONE-SHOT • 3,213 STEPS`
+- **Voice Note:** Matter-of-fact amusement.
 - **Narration:**
-  > Bulbasaur grinds into Pewter Gym with Tackle. Then, mid-gym, it hits Level 13 and learns Vine Whip right before Brock.
+  > Next fight, Grass jumps to plus two, so it drops Tackle straight away and one-shots both Geodude and Onix — Boulder Badge in 3,213 steps.
 
-#### Beat 030 (`6:19 – 6:33`, `13.8s`)
-- **Visual:** `[broll]` `07_bulbasaur_oneshot_brock` (`start=8.0s`, `speed=0.85×`) — Badge: `VINE WHIP ONE-SHOT • 3,213 STEPS`
-- **Voice Note:** Understated delight on "one-shots both Geodude and Onix."
+#### beat_032 (`6:40 – 6:56`, `16.2s`)
+- **Visual:** `[broll]` `08_charmander_hardmode_brock` (`0.00s → 16.20s` @ `1.00×`) — Badge: `CHARMANDER RUN • LV. 15 • 4,096 STEPS`
+- **Voice Note:** Dry, amused Aussie understatement on 'Weirdly enough' and 'Wasn't pretty'.
 - **Narration:**
-  > Next turn, Grass spikes to plus two. The model drops Tackle on the spot, fires Vine Whip, and one-shots both Geodude and Onix. Boulder Badge in 3,213 steps — same frozen 2.57 kilobytes.
+  > Weirdly enough, even Charmander got past Brock on the same weights. Wasn't pretty — Fire and Normal are both resisted, so STAB picked Ember. Five Embers beat Geodude and five beat Onix at Level 15, 22 HP left, 4,096 steps.
 
-#### Beat 031 (`6:33 – 6:45`, `12.2s`)
-- **Visual:** `[broll]` `08_charmander_hardmode_brock` (`start=0.0s`, `speed=0.9×`) — Badge: `CHARMANDER HARD MODE • --starter charmander`
-- **Voice Note:** Playful, dry setup on "hard mode?".
+#### beat_033 (`6:56 – 7:06`, `10.5s`)
+- **Visual:** `[broll]` `19_three_starters_triptych` (`6.00s → 15.66s` @ `0.92×`) — Badge: `3/3 STARTERS • SAME FROZEN 659 PARAMS`
+- **Voice Note:** Classic modest understatement.
 - **Narration:**
-  > Okay, Water and Grass are 4x against Rock. What about Charmander — hard mode? Same 659 frozen weights. Both Fire and Normal are resisted, so STAB tips the scale to Ember over Scratch.
-
-#### Beat 032 (`6:45 – 6:59`, `13.8s`)
-- **Visual:** `[broll]` `08_charmander_hardmode_brock` (`start=6.5s`, `speed=0.85×`) — Badge: `ALL 3 STARTERS CLEAR BROCK • 4,096 STEPS`
-- **Voice Note:** Quiet, earned payoff on "All three starters beat Brock on the exact same 659 weights."
-- **Narration:**
-  > In Gen 1, Ember hits Brock's tiny Special stat. Five Embers melt Geodude, five melt Onix, and Charmander wins with 22 HP left in 4,096 steps. All three starters beat Brock on the exact same 659 weights.
+  > Side by side: Squirtle, Bulbasaur, and Charmander all clearing Brock on the exact same frozen 2.57 kilobytes. Not bad for a handful of hand-written matrices.
 
 ---
 
-### ACT 7 • THE HONEST VERDICT (`6:59 – 7:52`)
+### ACT 7 • HONEST LIMITS & WHAT'S NEXT
 
-#### Beat 033 (`6:59 – 7:09`, `10.5s`)
-- **Visual:** `[graphic]` `card_honest_verdict` — Badge: `RADICAL HONESTY • AUDIT SCORECARD`
-- **Voice Note:** Grounded, candid engineer voice.
+#### beat_034 (`7:06 – 7:22`, `16.0s`)
+- **Visual:** `[graphic]` `card_honest_verdict` (1× unique) — Badge: `HONEST BOUNDARIES • GENERALIZED VS SUPPLIED`
+- **Voice Note:** Candid, balanced, zero spin.
 - **Narration:**
-  > Before anyone calls this AI solving Pokemon, let's put our cards on the table. There is a clear line between what generalized and what we supplied.
+  > To be fair, let's be clear about the limits. Pathfinding on any grid, moving NPCs, random starts, and Gen 1 battle picks generalized cleanly. What we supplied: read-only RAM, one goal coordinate per map, basic dialogue and menu taps, and compiled rules.
 
-#### Beat 034 (`7:09 – 7:21`, `11.5s`)
-- **Visual:** `[broll]` `02_synthetic_maze_montage` (`start=5.0s`, `speed=1.0×`) — Badge: `WHAT GENERALIZED • 100% NAV + BATTLE`
-- **Voice Note:** Balanced, factual summary.
+#### beat_035 (`7:22 – 7:37`, `14.8s`)
+- **Visual:** `[broll]` `05_viridian_forest_walkthrough` (`9.50s → 18.68s` @ `0.62×`) — Badge: `LOOPED WSP IN PRACTICE • ZERO TRAINING`
+- **Voice Note:** Warm, grounded reflection.
 - **Narration:**
-  > What generalized 100 percent: navigation on any map, any maze, moving NPCs, and every random start — plus battle decisions across every Gen 1 matchup, moveset, and Pokemon.
+  > Again, this isn't machine learning. Peter Whidden's RL agent learned what a tree is from raw pixels — a much harder problem. Ours simply shows Looped Weight-Space Programming running real game logic in PyTorch without training.
 
-#### Beat 035 (`7:21 – 7:37`, `16.8s`)
-- **Visual:** `[graphic]` `card_contrast` — Badge: `WHAT WAS GIVEN • READ-ONLY RAM + 1 GOAL/MAP`
-- **Voice Note:** Thoughtful, respectful bookend back to Peter Whidden.
+#### beat_036 (`7:37 – 7:51`, `13.8s`)
+- **Visual:** `[graphic]` `card_part2_teaser` (1× unique) — Badge: `NEXT EXPERIMENT • UNDER 1,000 PARAMS?`
+- **Voice Note:** Friendly, understated sign-off. Gentle pause before 'Next experiment:'.
 - **Narration:**
-  > What we gave it: clean read-only RAM access and one macro destination coordinate per map. Peter Whidden's RL agent had to learn what a tree is from raw pixels. We bypassed perception, then proved real game logic fits inside 659 hand-written weights.
-
-#### Beat 036 (`7:37 – 7:52`, `14.5s`)
-- **Visual:** `[broll]` `01_viridian_slowmo_wave` (`start=4.0s`, `speed=0.7×`) — Badge: `659 PARAMS • 174 NON-ZERO • 0 TRAINING`
-- **Voice Note:** Slow, resonant closing beat. Pause `0.5s` before "Next question:".
-- **Narration:**
-  > 659 dense parameters. 174 non-zero weights. 2.57 kilobytes. Zero training. The whole repo is open, audited, and runs on a laptop in seconds. Next question: how far can hand-written weights go before we actually need a gradient?
+  > 659 dense parameters, 174 non-zero, 2.57 kilobytes, zero training. The code is open if you want to poke around. Next experiment: a tiny Pokeball gate, party switching, and seeing how many gyms fit under 1,000 weights.
 
 ---
 
@@ -305,3 +283,10 @@
 3. **David Lindner, János Kramár, Sebastian Farquhar, Matthew Rahtz, Tom McGrath & Vladimir Mikulik (NeurIPS 2023, Google DeepMind):** *Tracr: Compiled Transformers as a Laboratory for Interpretability*.
 4. **Angeliki Giannou, Shashank Rajput, Jy-yong Sohn, Kangwook Lee, Jason D. Lee & Dimitris Papailiopoulos (ICML 2023):** *Looped Transformers as Programmable Computers*.
 5. **Mohamed Elsayed, Ahmed Heakl, Abdelrahman Shaker, Salman Khan & Fahad Shahbaz Khan:** *Looped Weight-Space Programming: LLM-Written Transformers for Long Algorithmic Reasoning* ([`mbzuai-oryx/LoopedWSP`](https://github.com/mbzuai-oryx/LoopedWSP)).
+
+---
+
+## Disclaimer (For YouTube Description)
+
+This video is an independent educational research demonstration and is not affiliated with, endorsed by, or sponsored by Nintendo, Game Freak, or The Pokémon Company.
+No ROM files, BIOS files, or copyrighted game assets are distributed or shared anywhere in this repository or video; all footage was captured locally using a legally owned copy on a local Game Boy emulator.

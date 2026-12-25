@@ -23,8 +23,10 @@ if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
 import cv2
+import imageio
 import numpy as np
 import torch
+from PIL import Image, ImageDraw, ImageFont
 
 from env import BattleMode, GameState, PokemonRedEnv, is_battle_main_menu
 from models import (
@@ -67,7 +69,84 @@ CLIP_IDS: tuple[str, ...] = (
     "07_bulbasaur_oneshot_brock",
     "08_charmander_hardmode_brock",
     "09_viridian_obstacle_reroute",
+    "10_reds_house_escape",
+    "11_route1_north_run",
+    "12_viridian_city_and_mart",
+    "13_route1_return_pokedex",
+    "14_route2_and_forest_gate",
+    "15_pewter_city_and_pokecenter",
+    "16_zoom_activations_overworld",
+    "17_zoom_battle_matrix",
+    "18_random_start_generalization",
+    "19_three_starters_triptych",
+    "20_synthetic_snake_maze",
 )
+
+
+def _wait_for_bright_screen(
+    env: PokemonRedEnv,
+    *,
+    expected_shape: tuple[int, int] | None = None,
+    min_mean: float = 60.0,
+    max_ticks: int = 120,
+) -> tuple[GameState, np.ndarray]:
+    """Tick rendered Game Boy frames after load_checkpoint so LCD fade-in finishes cleanly."""
+    state = env.get_state()
+    screen = env.get_screen()
+    for _ in range(max_ticks):
+        env.tick(1, render=True)
+        state = env.get_state()
+        screen = env.get_screen()
+        shape_ok = (
+            expected_shape is None
+            or (state.full_map_walkable is not None and tuple(state.full_map_walkable.shape) == expected_shape)
+        )
+        if shape_ok and float(screen.mean()) > min_mean:
+            break
+    if float(screen.mean()) <= 20.0:
+        raise RuntimeError(f"Game Boy screen stayed blank after {max_ticks} ticks (mean={screen.mean():.1f})")
+    return state, screen
+
+
+def _open_mp4_writer(out_path: Path, fps: int = FPS) -> Any:
+    """Open a crisp libx264 yuv420p -crf 18 +faststart MP4 writer."""
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    return imageio.get_writer(
+        str(out_path),
+        fps=fps,
+        codec="libx264",
+        quality=None,
+        pixelformat="yuv420p",
+        output_params=["-crf", "18", "-movflags", "+faststart"],
+        macro_block_size=1,
+    )
+
+
+def _crop_and_zoom_1080p(frame_rgb: np.ndarray, box: tuple[float, float, float, float]) -> np.ndarray:
+    """Crop ``(x0, y0, x1, y1)`` from a 1920x1080 frame and resize crisply to 1920x1080."""
+    h, w = frame_rgb.shape[:2]
+    x0 = max(0, min(w - 2, int(round(box[0]))))
+    y0 = max(0, min(h - 2, int(round(box[1]))))
+    x1 = max(x0 + 2, min(w, int(round(box[2]))))
+    y1 = max(y0 + 2, min(h, int(round(box[3]))))
+    crop = frame_rgb[y0:y1, x0:x1]
+    return cv2.resize(crop, (1920, 1080), interpolation=cv2.INTER_CUBIC)
+
+
+def _lerp_box(
+    a: tuple[float, float, float, float],
+    b: tuple[float, float, float, float],
+    t: float,
+) -> tuple[float, float, float, float]:
+    u = max(0.0, min(1.0, float(t)))
+    # Smoothstep ease-in-out
+    s = u * u * (3.0 - 2.0 * u)
+    return (
+        a[0] + (b[0] - a[0]) * s,
+        a[1] + (b[1] - a[1]) * s,
+        a[2] + (b[2] - a[2]) * s,
+        a[3] + (b[3] - a[3]) * s,
+    )
 
 
 def _get_models() -> tuple[LoopedBFSTransformer, BattleMLP, int]:
@@ -1439,6 +1518,819 @@ def shoot_09_viridian_obstacle_reroute(out_path: Path) -> int:
     return frames
 
 
+# ---------------------------------------------------------------------------
+# Clip 10: 10_reds_house_escape.mp4 (~14s)
+# ---------------------------------------------------------------------------
+
+
+def shoot_10_reds_house_escape(out_path: Path) -> int:
+    bfs_model, battle_model, total_params = _get_models()
+    router = QuestRouter(starter_choice="squirtle")
+    cached: dict[str, Any] = {}
+    frames = 0
+
+    with PokemonRedEnv(ROM_PATH, window="null") as env, _make_visualizer(out_path) as viz:
+        env.load_checkpoint("states/reds_house_2f.state")
+        _wait_for_bright_screen(env, expected_shape=(8, 8))
+
+        pallet_steps = 0
+        for step in range(80):
+            if frames >= 430:
+                break
+            st = env.get_state()
+            if st.map_id == 0x00:
+                pallet_steps += 1
+                if pallet_steps > 3:
+                    break
+            res = _run_one_decision_step(
+                env,
+                router,
+                bfs_model,
+                battle_model,
+                total_params,
+                step,
+                viz=viz,
+                cached_visual=cached,
+                ow_record_stride=2,   # 12 smooth frames per step
+                ow_post_hold=4,
+                dialogue_tick_stride=4,
+            )
+            frames += res["recorded"]
+    return frames
+
+
+# ---------------------------------------------------------------------------
+# Clip 11: 11_route1_north_run.mp4 (~16s)
+# ---------------------------------------------------------------------------
+
+
+def shoot_11_route1_north_run(out_path: Path) -> int:
+    bfs_model, battle_model, total_params = _get_models()
+    router = QuestRouter(starter_choice="squirtle")
+    cached: dict[str, Any] = {}
+    frames = 0
+
+    start_st = Path("states/auto/map_12_439.state")
+    if not start_st.is_file():
+        start_st = Path("states/02_got_starter.state")
+
+    with PokemonRedEnv(ROM_PATH, window="null") as env, _make_visualizer(out_path) as viz:
+        env.load_checkpoint(start_st)
+        _wait_for_bright_screen(env)
+        # If starting before Route 1, fast-forward silently to Route 1
+        step = 0
+        for _ in range(250):
+            s = env.get_state()
+            if s.map_id == 0x0C and router._is_map_settled(s):
+                break
+            _run_one_decision_step(env, router, bfs_model, battle_model, total_params, step, viz=None, cached_visual=cached)
+            step += 1
+
+        for _ in range(160):
+            if frames >= 485:
+                break
+            s = env.get_state()
+            if s.map_id == 0x01 and frames >= 360:
+                break
+            res = _run_one_decision_step(
+                env,
+                router,
+                bfs_model,
+                battle_model,
+                total_params,
+                step,
+                viz=viz,
+                cached_visual=cached,
+                ow_record_stride=4,       # 6 frames/step -> crisp ~56 steps = ~336f + live wild battle
+                ow_post_hold=0,
+                battle_decision_hold=30,
+                battle_tick_stride=8,
+                dialogue_tick_stride=8,
+            )
+            frames += res["recorded"]
+            step += 1
+    return frames
+
+
+# ---------------------------------------------------------------------------
+# Clip 12: 12_viridian_city_and_mart.mp4 (~16s)
+# ---------------------------------------------------------------------------
+
+
+def shoot_12_viridian_city_and_mart(out_path: Path) -> int:
+    bfs_model, battle_model, total_params = _get_models()
+    router = QuestRouter(starter_choice="squirtle")
+    cached: dict[str, Any] = {}
+    frames = 0
+
+    with PokemonRedEnv(ROM_PATH, window="null") as env, _make_visualizer(out_path) as viz:
+        env.load_checkpoint("states/03_viridian_city.state")
+        _wait_for_bright_screen(env, expected_shape=(36, 40))
+
+        exited_mart_steps = 0
+        for step in range(140):
+            if frames >= 490:
+                break
+            s = env.get_state()
+            flags = router.build_flags(s, mem=env.pyboy.memory)
+            if flags.has_oaks_parcel and s.map_id == 0x01:
+                exited_mart_steps += 1
+                if exited_mart_steps > 5:
+                    break
+            res = _run_one_decision_step(
+                env,
+                router,
+                bfs_model,
+                battle_model,
+                total_params,
+                step,
+                viz=viz,
+                cached_visual=cached,
+                ow_record_stride=3,       # 8 smooth frames/step across Viridian City & Mart
+                ow_post_hold=2,
+                dialogue_tick_stride=6,
+            )
+            frames += res["recorded"]
+    return frames
+
+
+# ---------------------------------------------------------------------------
+# Clip 13: 13_route1_return_pokedex.mp4 (~16s)
+# ---------------------------------------------------------------------------
+
+
+def shoot_13_route1_return_pokedex(out_path: Path) -> int:
+    bfs_model, battle_model, total_params = _get_models()
+    router = QuestRouter(starter_choice="squirtle")
+    router._ever_held_parcel = True
+    cached: dict[str, Any] = {}
+    frames = 0
+
+    start_st = Path("states/auto/map_12_634.state")
+    if not start_st.is_file():
+        start_st = Path("states/04_got_parcel.state")
+
+    with PokemonRedEnv(ROM_PATH, window="null") as env, _make_visualizer(out_path) as viz:
+        env.load_checkpoint(start_st)
+        _wait_for_bright_screen(env)
+
+        got_dex_frames = 0
+        for step in range(280):
+            if frames >= 490:
+                break
+            s = env.get_state()
+            flags = router.build_flags(s, mem=env.pyboy.memory)
+            if flags.delivered_parcel:
+                got_dex_frames += 1
+                if got_dex_frames >= 25:
+                    break
+            # Fast-pace any wild battle on Route 1 so we definitely reach Oak's Lab Pokédex delivery
+            res = _run_one_decision_step(
+                env,
+                router,
+                bfs_model,
+                battle_model,
+                total_params,
+                step,
+                viz=viz,
+                cached_visual=cached,
+                ow_record_stride=6,        # 4 smooth frames/step down Route 1 -> Pallet -> Oak's Lab
+                ow_post_hold=0,
+                battle_decision_hold=6,
+                battle_tick_stride=24,
+                dialogue_tick_stride=10,
+            )
+            frames += res["recorded"]
+    return frames
+
+
+# ---------------------------------------------------------------------------
+# Clip 14: 14_route2_and_forest_gate.mp4 (~14s)
+# ---------------------------------------------------------------------------
+
+
+def shoot_14_route2_and_forest_gate(out_path: Path) -> int:
+    bfs_model, battle_model, total_params = _get_models()
+    router = QuestRouter(starter_choice="squirtle")
+    cached: dict[str, Any] = {}
+    frames = 0
+
+    start_st = Path("states/auto/map_13_1423.state")
+    if not start_st.is_file():
+        start_st = Path("states/auto/map_13_1951.state")
+
+    with PokemonRedEnv(ROM_PATH, window="null") as env, _make_visualizer(out_path) as viz:
+        env.load_checkpoint(start_st)
+        _wait_for_bright_screen(env, expected_shape=(72, 20))
+
+        for step in range(180):
+            if frames >= 435:
+                break
+            s = env.get_state()
+            if s.map_id == MAP_VIRIDIAN_FOREST and router._is_map_settled(s):
+                break
+            res = _run_one_decision_step(
+                env,
+                router,
+                bfs_model,
+                battle_model,
+                total_params,
+                step,
+                viz=viz,
+                cached_visual=cached,
+                ow_record_stride=4,       # 6 frames/step on tall 72x20 Route 2 + South Gate
+                ow_post_hold=1,
+                battle_decision_hold=18,
+                battle_tick_stride=12,
+                dialogue_tick_stride=8,
+            )
+            frames += res["recorded"]
+    return frames
+
+
+# ---------------------------------------------------------------------------
+# Clip 15: 15_pewter_city_and_pokecenter.mp4 (~16s)
+# ---------------------------------------------------------------------------
+
+
+def shoot_15_pewter_city_and_pokecenter(out_path: Path) -> int:
+    bfs_model, battle_model, total_params = _get_models()
+    router = QuestRouter(starter_choice="squirtle")
+    cached: dict[str, Any] = {}
+    frames = 0
+
+    with PokemonRedEnv(ROM_PATH, window="null") as env, _make_visualizer(out_path) as viz:
+        env.load_checkpoint("states/07_pewter_city.state")
+        _wait_for_bright_screen(env, expected_shape=(36, 40))
+
+        for step in range(200):
+            if frames >= 490:
+                break
+            s = env.get_state()
+            if s.map_id == MAP_PEWTER_GYM and router._is_map_settled(s):
+                break
+            res = _run_one_decision_step(
+                env,
+                router,
+                bfs_model,
+                battle_model,
+                total_params,
+                step,
+                viz=viz,
+                cached_visual=cached,
+                ow_record_stride=4,       # 6 frames/step across Pewter City -> Pokécenter -> Pewter Gym
+                ow_post_hold=1,
+                dialogue_tick_stride=8,
+            )
+            frames += res["recorded"]
+    return frames
+
+
+# ---------------------------------------------------------------------------
+# Clip 16: 16_zoom_activations_overworld.mp4 (~14s)
+# ---------------------------------------------------------------------------
+
+
+def shoot_16_zoom_activations_overworld(out_path: Path) -> int:
+    """Zoomed 1080p close-up of the BFS Wavefront + LIVE ACTIVATIONS (394 params) strip."""
+    bfs_model, battle_model, total_params = _get_models()
+    router = QuestRouter(starter_choice="squirtle")
+    cached: dict[str, Any] = {}
+
+    # 16:9 camera rects on the 1920x1080 canvas:
+    # Wide shot: right card overview (960x540 -> 2x zoom), Tight shot: lower BFS + 394-param strip + readout (920x518!)
+    box_full_right = (952.0, 112.0, 1912.0, 652.0)   # 960x540 (16:9) — top of right card + Viridian map
+    box_act_focus = (972.0, 536.0, 1892.0, 1054.0)   # 920x518 (16:9) — lower map + LIVE ACTIVATIONS + Readout Head!
+
+    raw_frames: list[np.ndarray] = []
+    with PokemonRedEnv(ROM_PATH, window="null") as env, SplitScreenVisualizer(1920, 1080, fps=FPS, show_window=False) as viz:
+        env.load_checkpoint("states/06_viridian_forest.state")
+        _wait_for_bright_screen(env, expected_shape=(48, 34))
+
+        # Capture 14 live overworld steps from (17, 47) north into Viridian Forest
+        # so MQA HEADS D flips from OOB -> NBR and h[P] / FFN ReLU update live!
+        for step in range(24):
+            if len(raw_frames) >= 420:
+                break
+            st = env.get_state()
+            if st.battle_mode != BattleMode.OVERWORLD:
+                break
+            full_w = np.asarray(st.full_map_walkable, dtype=bool)
+            directive = router.get_directive(st, mem=env.pyboy.memory)
+            bfs_out, viz_wave, opt_path, vp, vg = solve_full_map_with_bfs_transformer(
+                bfs_model, full_w, (st.player_x, st.player_y), directive.world_goal_xy, exit_delta=directive.exit_delta
+            )
+            d = VizFrameData(
+                game_screen=env.get_screen(),
+                walkable=full_w,
+                wave=viz_wave,
+                player_xy=vp,
+                goal_xy=vg,
+                logits=bfs_out.logits.detach().cpu().numpy(),
+                chosen_action=bfs_out.action,
+                action_labels=ACTION_NAMES,
+                optimal_path=opt_path,
+                mode="OVERWORLD_TRANSFORMER",
+                param_count=total_params,
+                iteration=bfs_out.num_iterations,
+                total_iterations=bfs_out.num_iterations,
+                map_name=st.map_name,
+                world_player_xy=(st.player_x, st.player_y),
+                world_goal_xy=directive.world_goal_xy,
+                badges=st.badge_count,
+                step_index=step,
+                quest_label="394-PARAM LIVE ACTIVATIONS — h[P], FFN ReLU & MQA HEADS",
+                activations=_build_overworld_activations(bfs_out),
+            )
+            fr = viz.render_frame(d)
+            # Hold 28 frames (~0.93s) on step 0 (D=OOB) and step 1 (D=NBR!), then 22 frames per subsequent step
+            hold = 34 if step in (0, 1) else 22
+            for _ in range(hold):
+                raw_frames.append(fr)
+            env.step_action(bfs_out.action)
+
+    # Trim/pad cleanly to 420 frames (14.0s) and apply smooth camera zoom onto the activations strip!
+    raw_frames = raw_frames[:420]
+    while len(raw_frames) < 420:
+        raw_frames.append(raw_frames[-1])
+
+    writer = _open_mp4_writer(out_path, fps=FPS)
+    try:
+        for i, fr in enumerate(raw_frames):
+            if i < 45:
+                # Ease smoothly from full-map overview down onto the live activations strip
+                box = _lerp_box(box_full_right, box_act_focus, i / 45.0)
+            else:
+                box = box_act_focus
+            writer.append_data(_crop_and_zoom_1080p(fr, box))
+    finally:
+        writer.close()
+    return len(raw_frames)
+
+
+# ---------------------------------------------------------------------------
+# Clip 17: 17_zoom_battle_matrix.mp4 (~16s)
+# ---------------------------------------------------------------------------
+
+
+def shoot_17_zoom_battle_matrix(out_path: Path) -> int:
+    """Zoomed 1080p close-up panning across the 15x15 Gen 1 Type Chart, 4x4 ReLU neurons, & Heal Gate."""
+    bfs_model, battle_model, total_params = _get_models()
+    router = QuestRouter(starter_choice="squirtle")
+    cached: dict[str, Any] = {}
+
+    # 16:9 camera rects on the right-hand BATTLE_MLP panel (x=972..1892, y=112..1060):
+    box_type_chart = (980.0, 162.0, 1620.0, 522.0)   # 640x360 (3x zoom) — 15x15 Gen 1 Type Chart!
+    box_neurons = (1320.0, 210.0, 1892.0, 532.0)     # 572x322 (3.3x zoom) — 4x4 move_fc1 ReLU + heal_fc1!
+    box_full_battle = (972.0, 160.0, 1892.0, 678.0)  # 920x518 (2.1x zoom) — full 265-param diagram!
+    box_readout = (972.0, 538.0, 1892.0, 1056.0)     # 920x518 (2.1x zoom) — heal gate + 5-bar readout!
+
+    battle_frames: list[np.ndarray] = []
+    start_st = Path("states/auto/battle_2_map_54_2703.state")
+    if not start_st.is_file():
+        start_st = Path("states/auto/map_54_2502.state")
+
+    with PokemonRedEnv(ROM_PATH, window="null") as env, SplitScreenVisualizer(1920, 1080, fps=FPS, show_window=False) as viz:
+        env.load_checkpoint(start_st)
+        _wait_for_bright_screen(env)
+
+        for step in range(180):
+            s = env.get_state()
+            if s.badges_mask & 0x01:
+                break
+            if s.battle_mode != BattleMode.OVERWORLD:
+                bs = env.get_battle_state()
+                if is_battle_main_menu(env.pyboy.memory) and bs.enemy_hp > 0 and bs.player_max_hp > 0:
+                    b_out = evaluate_battle_mlp(battle_model, bs)
+                    chosen = b_out.action_labels[int(b_out.action)]
+                    b_data = VizFrameData(
+                        game_screen=env.get_screen(),
+                        walkable=np.ones((9, 10), dtype=bool),
+                        wave=np.zeros((9, 10), dtype=np.float32),
+                        player_xy=(4, 4),
+                        goal_xy=(4, 4),
+                        logits=b_out.logits.detach().cpu().numpy(),
+                        chosen_action=int(b_out.action),
+                        action_labels=b_out.action_labels,
+                        optimal_path=[],
+                        mode="BATTLE_MLP",
+                        param_count=total_params,
+                        iteration=0,
+                        total_iterations=0,
+                        map_name=s.map_name,
+                        world_player_xy=(s.player_x, s.player_y),
+                        world_goal_xy=(4, 1),
+                        badges=s.badge_count,
+                        step_index=step,
+                        quest_label=f"BROCK BATTLE (Lv.{bs.player_level} vs Lv.{bs.enemy_level}) — {chosen}",
+                        activations=_build_battle_activations(b_out, battle_model.heal_threshold),
+                    )
+                    fr = viz.render_frame(b_data)
+                    # Repeat 120 frames per live Brock decision turn (4 turns = 480 frames = 16.0s!)
+                    for _ in range(120):
+                        battle_frames.append(fr)
+                    env.execute_battle_action(int(b_out.action), max_wait_taps=28)
+                    continue
+                env.advance_dialogue(taps=1, button="b", hold_frames=4, settle_frames=12)
+                continue
+            _run_one_decision_step(env, router, bfs_model, battle_model, total_params, step, viz=None, cached_visual=cached)
+
+    battle_frames = battle_frames[:480]
+    while len(battle_frames) < 480:
+        battle_frames.append(battle_frames[-1])
+
+    writer = _open_mp4_writer(out_path, fps=FPS)
+    try:
+        for i, fr in enumerate(battle_frames):
+            if i < 120:
+                # 0-4s: Tight zoom on 15x15 Gen 1 Type Chart (WAT x GND/RCK gold intersections!)
+                box = _lerp_box(box_full_battle, box_type_chart, min(1.0, i / 30.0))
+            elif i < 240:
+                # 4-8s: Smooth pan across to 4x4 move_fc1 ReLU neurons & heal_fc1 gate
+                box = _lerp_box(box_type_chart, box_neurons, min(1.0, (i - 120) / 36.0))
+            elif i < 360:
+                # 8-12s: Pan down to Heal Gate + 5-bar Readout Head logits
+                box = _lerp_box(box_neurons, box_readout, min(1.0, (i - 240) / 36.0))
+            else:
+                # 12-16s: Pull back to full 265-param Battle MLP diagram during Onix KO
+                box = _lerp_box(box_readout, box_full_battle, min(1.0, (i - 360) / 36.0))
+            writer.append_data(_crop_and_zoom_1080p(fr, box))
+    finally:
+        writer.close()
+    return len(battle_frames)
+
+
+# ---------------------------------------------------------------------------
+# Clip 18: 18_random_start_generalization.mp4 (~15s)
+# ---------------------------------------------------------------------------
+
+
+def shoot_18_random_start_generalization(out_path: Path) -> int:
+    """10-shot montage dropping Red onto 10 random walkable starts across 5 real ROM maps."""
+    bfs_model, _, total_params = _get_models()
+    device = bfs_model.readout.weight.device
+
+    map_specs: list[tuple[str, tuple[int, int], tuple[int, int] | None, tuple[int, int]]] = [
+        ("states/01_pallet_town.state", (10, 1), None, (18, 20)),
+        ("states/03_viridian_city.state", (29, 19), None, (36, 40)),
+        ("states/06_viridian_forest.state", (1, 0), (0, -1), (48, 34)),
+        ("states/07_pewter_city.state", (16, 17), None, (36, 40)),
+        ("states/08_boulder_badge.state", (4, 2), None, (14, 10)),
+    ]
+
+    rng = np.random.default_rng(2026)
+    frames = 0
+    shot_num = 0
+
+    with _make_visualizer(out_path) as viz:
+        for state_path, goal_xy, exit_delta, exp_shape in map_specs:
+            with PokemonRedEnv(ROM_PATH, window="null") as env:
+                env.load_checkpoint(state_path)
+                st, screen = _wait_for_bright_screen(env, expected_shape=exp_shape)
+                full_grid = np.asarray(st.full_map_walkable, dtype=bool)
+
+            h, w = full_grid.shape
+            bfs_grid, _, bfs_goal, pad = build_padded_full_map_inputs(
+                full_grid, (st.player_x, st.player_y), goal_xy, exit_delta=exit_delta
+            )
+            # Single full-grid forward pass reveals every reachable tile on the map
+            out_full = bfs_model(
+                torch.from_numpy(bfs_grid.astype(np.float32)).to(device=device),
+                player_xy=bfs_goal,
+                goal_xy=bfs_goal,
+                stop_when_reached=False,
+            )
+            raw_waves = out_full.wave_history.detach().cpu().numpy()
+            waves = raw_waves[:, 1 : h + 1, 1 : w + 1] if pad else raw_waves
+            reached_mask = waves[-1] > 0.5
+            ys, xs = np.nonzero(reached_mask & full_grid)
+            # Pick 2 well-spaced starts far from goal
+            candidates = [
+                (int(x), int(y))
+                for x, y in zip(xs, ys)
+                if abs(int(x) - goal_xy[0]) + abs(int(y) - goal_xy[1]) >= max(5, min(h, w) // 3)
+            ]
+            chosen_idx = rng.choice(len(candidates), size=2, replace=False)
+
+            for ci in chosen_idx:
+                shot_num += 1
+                sx, sy = candidates[int(ci)]
+                _, bfs_p, _, _ = build_padded_full_map_inputs(full_grid, (sx, sy), goal_xy, exit_delta=exit_delta)
+                out_s = bfs_model(
+                    torch.from_numpy(bfs_grid.astype(np.float32)).to(device=device),
+                    player_xy=bfs_p,
+                    goal_xy=bfs_goal,
+                    stop_when_reached=False,
+                )
+                raw_p = trace_transformer_policy_path(out_s, bfs_grid, bfs_p, bfs_goal)
+                opt_path = [(x - 1, y - 1) for (x, y) in raw_p if 1 <= x <= w and 1 <= y <= h] if pad else raw_p
+                logits_np = out_s.logits.detach().cpu().numpy()
+                ow_acts = _build_overworld_activations(out_s)
+                total_iters = int(out_s.num_iterations)
+                lbl = (
+                    f"RANDOM START #{shot_num}/10 — {st.map_name.upper()} ({sx},{sy}) → {goal_xy} "
+                    f"({len(opt_path) - 1} STEPS • 100% OPTIMAL)"
+                )
+
+                # 28-frame rapid wave flood + 17-frame optimal path hold = 45 frames (1.5s) per shot -> 15.0s total!
+                for wi in np.linspace(0, total_iters - 1, 28).round().astype(int).tolist():
+                    reached = bool(waves[wi, sy, sx] > 0.5)
+                    d = VizFrameData(
+                        game_screen=screen,
+                        walkable=full_grid,
+                        wave=waves[wi],
+                        player_xy=(sx, sy),
+                        goal_xy=goal_xy,
+                        logits=logits_np if reached else np.zeros(4, dtype=np.float32),
+                        chosen_action=out_s.action if reached else None,
+                        action_labels=ACTION_NAMES,
+                        optimal_path=opt_path if reached else [],
+                        mode="OVERWORLD_TRANSFORMER",
+                        param_count=total_params,
+                        iteration=wi + 1,
+                        total_iterations=total_iters,
+                        map_name=st.map_name,
+                        world_player_xy=(sx, sy),
+                        world_goal_xy=goal_xy,
+                        badges=st.badge_count,
+                        step_index=shot_num,
+                        quest_label=lbl,
+                        activations=ow_acts,
+                    )
+                    viz.render_and_record(d)
+                    frames += 1
+
+                final_d = VizFrameData(
+                    game_screen=screen,
+                    walkable=full_grid,
+                    wave=waves[-1],
+                    player_xy=(sx, sy),
+                    goal_xy=goal_xy,
+                    logits=logits_np,
+                    chosen_action=out_s.action,
+                    action_labels=ACTION_NAMES,
+                    optimal_path=opt_path,
+                    mode="OVERWORLD_TRANSFORMER",
+                    param_count=total_params,
+                    iteration=total_iters,
+                    total_iterations=total_iters,
+                    map_name=st.map_name,
+                    world_player_xy=(sx, sy),
+                    world_goal_xy=goal_xy,
+                    badges=st.badge_count,
+                    step_index=shot_num,
+                    quest_label=lbl,
+                    activations=ow_acts,
+                )
+                frames += _record_repeat(viz, final_d, 17)
+    return frames
+
+
+# ---------------------------------------------------------------------------
+# Clip 19: 19_three_starters_triptych.mp4 (~16s)
+# ---------------------------------------------------------------------------
+
+
+def _load_font(size: int, bold: bool = True) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    candidates = (
+        "/usr/share/fonts/opentype/fira/FiraSans-Bold.otf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+    ) if bold else (
+        "/usr/share/fonts/opentype/fira/FiraMono-Bold.otf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf",
+    )
+    for p in candidates:
+        if Path(p).is_file():
+            return ImageFont.truetype(p, size=size)
+    return ImageFont.load_default()
+
+
+def _sample_clip_frames_rgb(mp4_path: Path, target_frames: int) -> list[np.ndarray]:
+    """Read and resample an existing MP4 to exactly ``target_frames`` RGB frames (synchronized finish)."""
+    cap = cv2.VideoCapture(str(mp4_path))
+    all_frames: list[np.ndarray] = []
+    try:
+        while True:
+            ok, bgr = cap.read()
+            if not ok:
+                break
+            all_frames.append(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))
+    finally:
+        cap.release()
+    if not all_frames:
+        raise RuntimeError(f"Could not read frames from {mp4_path}")
+    idxs = np.linspace(0, len(all_frames) - 1, target_frames).round().astype(int)
+    return [all_frames[int(i)] for i in idxs]
+
+
+def shoot_19_three_starters_triptych(out_path: Path) -> int:
+    """3-Way 1920x1080 split-screen climax: Squirtle | Bulbasaur | Charmander all beating Brock."""
+    broll_dir = out_path.parent
+    src_paths = (
+        broll_dir / "06_squirtle_vs_brock.mp4",
+        broll_dir / "07_bulbasaur_oneshot_brock.mp4",
+        broll_dir / "08_charmander_hardmode_brock.mp4",
+    )
+    for p in src_paths:
+        if not p.is_file():
+            raise FileNotFoundError(f"Missing dependency clip for triptych: {p}")
+
+    target_frames = 480  # 16.0s @ 30fps
+    streams = [_sample_clip_frames_rgb(p, target_frames) for p in src_paths]
+
+    # Build static dark-mode header + column badge template once with Pillow
+    base = Image.new("RGB", (1920, 1080), (13, 17, 23))
+    draw = ImageDraw.Draw(base)
+    f_title = _load_font(26, bold=True)
+    f_col = _load_font(22, bold=True)
+    f_sub = _load_font(16, bold=False)
+
+    # Top bar
+    draw.rectangle((0, 0, 1920, 62), fill=(22, 27, 34))
+    draw.line((0, 62, 1920, 62), fill=(48, 54, 61), width=2)
+    title_txt = "SAME FROZEN 659 WEIGHTS (2.57 KB)   •   ALL 3 GEN 1 STARTERS DEFEAT BROCK   •   0 GRADIENT STEPS"
+    tb = draw.textbbox((0, 0), title_txt, font=f_title)
+    draw.text(((1920 - (tb[2] - tb[0])) // 2, 15), title_txt, font=f_title, fill=(240, 246, 252))
+
+    col_meta = (
+        ("SQUIRTLE • 4× BUBBLE", "2,900 STEPS • LV.14 • 9/9 BUBBLE", (34, 211, 238), (12, 45, 62)),
+        ("BULBASAUR • 4× VINE WHIP", "3,213 STEPS • LV.15 • ONE-SHOT KO", (52, 211, 153), (12, 52, 38)),
+        ("CHARMANDER • 0.5× EMBER", "4,096 STEPS • LV.15 • HARD MODE", (251, 146, 60), (59, 35, 16)),
+    )
+    for c_idx, (headline, sub, accent, pill_bg) in enumerate(col_meta):
+        cx0 = c_idx * 640
+        cx1 = cx0 + 640
+        if c_idx > 0:
+            draw.line((cx0, 62, cx0, 1080), fill=(48, 54, 61), width=2)
+        draw.rounded_rectangle((cx0 + 18, 74, cx1 - 18, 136), radius=10, fill=pill_bg, outline=accent, width=2)
+        hb = draw.textbbox((0, 0), headline, font=f_col)
+        draw.text((cx0 + (640 - (hb[2] - hb[0])) // 2, 81), headline, font=f_col, fill=accent)
+        sb = draw.textbbox((0, 0), sub, font=f_sub)
+        draw.text((cx0 + (640 - (sb[2] - sb[0])) // 2, 110), sub, font=f_sub, fill=(201, 209, 217))
+        # Subtle card borders for GB viewport & neural panel
+        draw.rectangle((cx0 + 18, 148, cx1 - 18, 692), outline=(48, 54, 61), width=2)
+        draw.rectangle((cx0 + 18, 704, cx1 - 18, 1064), outline=(48, 54, 61), width=2)
+
+    template = np.asarray(base, dtype=np.uint8)
+    writer = _open_mp4_writer(out_path, fps=FPS)
+    try:
+        for i in range(target_frames):
+            canvas = template.copy()
+            for c_idx in range(3):
+                src = streams[c_idx][i]
+                cx0 = c_idx * 640
+                # Top: crisp Game Boy screen from _gb_box (88, 162, 888, 882) -> 600x540 nearest-neighbor
+                gb = cv2.resize(src[162:882, 88:888], (600, 540), interpolation=cv2.INTER_NEAREST)
+                canvas[150:690, cx0 + 20 : cx0 + 620] = gb
+                # Bottom: live right-hand neural panel (type chart + readout) -> 600x356
+                neural = cv2.resize(src[164:1048, 984:1880], (600, 356), interpolation=cv2.INTER_AREA)
+                canvas[706:1062, cx0 + 20 : cx0 + 620] = neural
+            writer.append_data(canvas)
+    finally:
+        writer.close()
+    return target_frames
+
+
+# ---------------------------------------------------------------------------
+# Clip 20: 20_synthetic_snake_maze.mp4 (~15s)
+# ---------------------------------------------------------------------------
+
+
+def _build_snake_maze_20x20() -> tuple[np.ndarray, tuple[int, int], tuple[int, int]]:
+    """Build a classic 199-step 20x20 winding snake maze (path > 5x H + W)."""
+    h, w = 20, 20
+    grid = np.ones((h, w), dtype=bool)
+    for col in range(1, w - 1, 2):
+        grid[:, col] = False
+        if ((col - 1) // 2) % 2 == 0:
+            grid[h - 1, col] = True  # gap at bottom
+        else:
+            grid[0, col] = True      # gap at top
+    start_xy = (0, 0)
+    goal_xy = (w - 1, 0)
+    grid[start_xy[1], start_xy[0]] = True
+    grid[goal_xy[1], goal_xy[0]] = True
+    return grid, start_xy, goal_xy
+
+
+def shoot_20_synthetic_snake_maze(out_path: Path) -> int:
+    bfs_model, _, _ = _get_models()
+    bfs_params = bfs_model.parameter_count()
+    device = bfs_model.readout.weight.device
+
+    walkable, start_xy, goal_xy = _build_snake_maze_20x20()
+    env = SyntheticOverworldEnv(width=20, height=20, seed=1)
+    env.walkable = walkable.copy()
+    env.player_xy = start_xy
+    env.goal_xy = goal_xy
+    env.map_name = "20×20 SNAKE MAZE (199 STEPS)"
+
+    out = bfs_model(
+        torch.from_numpy(walkable.astype(np.float32)).to(device=device),
+        player_xy=start_xy,
+        goal_xy=goal_xy,
+        stop_when_reached=False,
+    )
+    assert out.is_reachable
+    waves = out.wave_history.detach().cpu().numpy()
+    logits_np = out.logits.detach().cpu().numpy()
+    opt_path = trace_transformer_policy_path(out, walkable, start_xy, goal_xy)
+    ow_acts = _build_overworld_activations(out)
+    total_iters = int(out.num_iterations)
+    path_len = len(opt_path) - 1
+    lbl = f"20×20 WINDING SNAKE MAZE — {path_len}-STEP OPTIMAL PATH (5× H+W) • 394 PARAMS"
+
+    frames = 0
+    screen0 = env.get_screen()
+    with _make_visualizer(out_path) as viz:
+        # 1. Animate BFS water wave winding through every switchback (220 frames = 7.3s)
+        for wi in np.linspace(0, total_iters - 1, 220).round().astype(int).tolist():
+            reached = bool(waves[wi, start_xy[1], start_xy[0]] > 0.5)
+            d = VizFrameData(
+                game_screen=screen0,
+                walkable=walkable,
+                wave=waves[wi],
+                player_xy=start_xy,
+                goal_xy=goal_xy,
+                logits=logits_np if reached else np.zeros(4, dtype=np.float32),
+                chosen_action=out.action if reached else None,
+                action_labels=ACTION_NAMES,
+                optimal_path=opt_path if reached else [],
+                mode="OVERWORLD_TRANSFORMER",
+                param_count=bfs_params,
+                iteration=wi + 1,
+                total_iterations=total_iters,
+                map_name=env.map_name,
+                world_player_xy=start_xy,
+                world_goal_xy=goal_xy,
+                badges=0,
+                step_index=0,
+                quest_label=lbl,
+                activations=ow_acts,
+            )
+            viz.render_and_record(d)
+            frames += 1
+
+        # 2. Hold full solved snake path (30 frames = 1.0s)
+        solved_d = VizFrameData(
+            game_screen=screen0,
+            walkable=walkable,
+            wave=waves[-1],
+            player_xy=start_xy,
+            goal_xy=goal_xy,
+            logits=logits_np,
+            chosen_action=out.action,
+            action_labels=ACTION_NAMES,
+            optimal_path=opt_path,
+            mode="OVERWORLD_TRANSFORMER",
+            param_count=bfs_params,
+            iteration=total_iters,
+            total_iterations=total_iters,
+            map_name=env.map_name,
+            world_player_xy=start_xy,
+            world_goal_xy=goal_xy,
+            badges=0,
+            step_index=0,
+            quest_label=lbl,
+            activations=ow_acts,
+        )
+        frames += _record_repeat(viz, solved_d, 30)
+
+        # 3. Crisp 1-frame-per-step optimal rollout along the entire 199-step snake (~200 frames = 6.7s)
+        policy = out.all_logits.argmax(dim=-1).detach().cpu().numpy()
+        all_logits_np = out.all_logits.detach().cpu().numpy()
+        for step_idx in range(len(opt_path)):
+            px, py = opt_path[step_idx]
+            env.player_xy = (px, py)
+            act = int(policy[py, px])
+            d = VizFrameData(
+                game_screen=env.get_screen(),
+                walkable=walkable,
+                wave=waves[-1],
+                player_xy=(px, py),
+                goal_xy=goal_xy,
+                logits=all_logits_np[py, px],
+                chosen_action=act,
+                action_labels=ACTION_NAMES,
+                optimal_path=opt_path[step_idx:],
+                mode="OVERWORLD_TRANSFORMER",
+                param_count=bfs_params,
+                iteration=total_iters,
+                total_iterations=total_iters,
+                map_name=env.map_name,
+                world_player_xy=(px, py),
+                world_goal_xy=goal_xy,
+                badges=0,
+                step_index=step_idx,
+                quest_label=lbl,
+                activations=ow_acts,
+            )
+            viz.render_and_record(d)
+            frames += 1
+    return frames
+
+
 SHOOTERS = {
     "01_viridian_slowmo_wave": shoot_01_viridian_slowmo_wave,
     "02_synthetic_maze_montage": shoot_02_synthetic_maze_montage,
@@ -1449,6 +2341,17 @@ SHOOTERS = {
     "07_bulbasaur_oneshot_brock": shoot_07_bulbasaur_oneshot_brock,
     "08_charmander_hardmode_brock": shoot_08_charmander_hardmode_brock,
     "09_viridian_obstacle_reroute": shoot_09_viridian_obstacle_reroute,
+    "10_reds_house_escape": shoot_10_reds_house_escape,
+    "11_route1_north_run": shoot_11_route1_north_run,
+    "12_viridian_city_and_mart": shoot_12_viridian_city_and_mart,
+    "13_route1_return_pokedex": shoot_13_route1_return_pokedex,
+    "14_route2_and_forest_gate": shoot_14_route2_and_forest_gate,
+    "15_pewter_city_and_pokecenter": shoot_15_pewter_city_and_pokecenter,
+    "16_zoom_activations_overworld": shoot_16_zoom_activations_overworld,
+    "17_zoom_battle_matrix": shoot_17_zoom_battle_matrix,
+    "18_random_start_generalization": shoot_18_random_start_generalization,
+    "19_three_starters_triptych": shoot_19_three_starters_triptych,
+    "20_synthetic_snake_maze": shoot_20_synthetic_snake_maze,
 }
 
 

@@ -27,15 +27,30 @@ VALID_BROLL_IDS = {
     "07_bulbasaur_oneshot_brock",
     "08_charmander_hardmode_brock",
     "09_viridian_obstacle_reroute",
+    "10_reds_house_escape",
+    "11_route1_north_run",
+    "12_viridian_city_and_mart",
+    "13_route1_return_pokedex",
+    "14_route2_and_forest_gate",
+    "15_pewter_city_and_pokecenter",
+    "16_zoom_activations_overworld",
+    "17_zoom_battle_matrix",
+    "18_random_start_generalization",
+    "19_three_starters_triptych",
+    "20_synthetic_snake_maze",
 }
 
 VALID_GRAPHIC_IDS = {
     "card_contrast",
     "card_papers",
+    "card_token_anatomy",
     "card_attention_math",
+    "card_wram_memory_map",
     "card_audit_before_after",
     "card_compression",
+    "card_battle_mlp_diagram",
     "card_honest_verdict",
+    "card_part2_teaser",
 }
 
 BANNED_CLICHES = (
@@ -151,6 +166,54 @@ def test_script_json_schema_integrity_and_citations() -> None:
     assert "659" in full_text_lower
     assert "394" in full_text_lower
     assert "265" in full_text_lower
+
+
+def test_script_anti_repetition_and_non_overlapping_broll() -> None:
+    data = json.loads(SCRIPT_PATH.read_text(encoding="utf-8"))
+    beats = data["beats"]
+
+    graphic_counts: dict[str, int] = {}
+    broll_windows: dict[str, list[tuple[float, float, str]]] = {}
+    prev_source: str | None = None
+    consecutive_run = 0
+
+    for beat in beats:
+        beat_id = beat["id"]
+        visual = beat["visual"]
+        vtype = visual["type"]
+        source = visual["source"]
+
+        if source == prev_source:
+            consecutive_run += 1
+        else:
+            prev_source = source
+            consecutive_run = 1
+        assert consecutive_run <= 2, (
+            f"Visual source {source!r} repeated {consecutive_run} consecutive times at {beat_id}"
+        )
+
+        if vtype == "graphic":
+            graphic_counts[source] = graphic_counts.get(source, 0) + 1
+            assert graphic_counts[source] <= 1, (
+                f"Graphic card {source!r} used {graphic_counts[source]} times (max 1)"
+            )
+        elif vtype == "broll":
+            start = float(visual.get("start_sec", 0.0))
+            speed = float(visual.get("speed", 1.0))
+            dur = float(beat["duration_sec"])
+            end = start + dur * (speed if speed > 0 else 1.0)
+            broll_windows.setdefault(source, []).append((start, end, beat_id))
+
+    for source, windows in broll_windows.items():
+        assert len(windows) <= 2, (
+            f"B-roll clip {source!r} used {len(windows)} times (max 2): {windows}"
+        )
+        ordered = sorted(windows, key=lambda w: w[0])
+        for (s1, e1, id1), (s2, e2, id2) in zip(ordered, ordered[1:], strict=False):
+            assert e1 <= s2 + 1e-3, (
+                f"Overlapping B-roll windows on {source!r}: "
+                f"{id1} [{s1:.2f}, {e1:.2f}] overlaps {id2} [{s2:.2f}, {e2:.2f}]"
+            )
 
 
 def test_render_graphic_clip_and_burn_subtitle_overlay() -> None:
