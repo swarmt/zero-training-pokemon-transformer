@@ -2106,22 +2106,39 @@ def _load_font(size: int, bold: bool = True) -> ImageFont.FreeTypeFont | ImageFo
     return ImageFont.load_default()
 
 
-def _sample_clip_frames_rgb(mp4_path: Path, target_frames: int) -> list[np.ndarray]:
-    """Read and resample an existing MP4 to exactly ``target_frames`` RGB frames (synchronized finish)."""
+def _sample_battle_climax_frames_rgb(mp4_path: Path, target_frames: int) -> list[np.ndarray]:
+    """Extract the bright Brock-battle-through-victory segment (zero dark flashes) resampled to ``target_frames``."""
     cap = cv2.VideoCapture(str(mp4_path))
     all_frames: list[np.ndarray] = []
+    first_battle_idx: int | None = None
     try:
+        idx = 0
         while True:
             ok, bgr = cap.read()
             if not ok:
                 break
-            all_frames.append(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))
+            rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+            all_frames.append(rgb)
+            if first_battle_idx is None:
+                hdr = rgb[18:94, :]
+                amber_hdr = int(((hdr[:, :, 0] > 210) & (hdr[:, :, 1] > 140) & (hdr[:, :, 2] < 80)).sum())
+                gb_mean = float(rgb[162:882, 88:888].mean())
+                if amber_hdr > 300 and gb_mean >= 45.0:
+                    first_battle_idx = idx
+            idx += 1
     finally:
         cap.release()
     if not all_frames:
         raise RuntimeError(f"Could not read frames from {mp4_path}")
-    idxs = np.linspace(0, len(all_frames) - 1, target_frames).round().astype(int)
-    return [all_frames[int(i)] for i in idxs]
+
+    start_idx = first_battle_idx if first_battle_idx is not None else 0
+    bright_frames = [
+        fr for fr in all_frames[start_idx:] if float(fr[162:882, 88:888].mean()) >= 45.0
+    ]
+    if not bright_frames:
+        bright_frames = all_frames
+    idxs = np.linspace(0, len(bright_frames) - 1, target_frames).round().astype(int)
+    return [bright_frames[int(i)] for i in idxs]
 
 
 def shoot_19_three_starters_triptych(out_path: Path) -> int:
@@ -2137,7 +2154,7 @@ def shoot_19_three_starters_triptych(out_path: Path) -> int:
             raise FileNotFoundError(f"Missing dependency clip for triptych: {p}")
 
     target_frames = 480  # 16.0s @ 30fps
-    streams = [_sample_clip_frames_rgb(p, target_frames) for p in src_paths]
+    streams = [_sample_battle_climax_frames_rgb(p, target_frames) for p in src_paths]
 
     # Build static dark-mode header + column badge template once with Pillow
     base = Image.new("RGB", (1920, 1080), (13, 17, 23))
@@ -2154,9 +2171,9 @@ def shoot_19_three_starters_triptych(out_path: Path) -> int:
     draw.text(((1920 - (tb[2] - tb[0])) // 2, 15), title_txt, font=f_title, fill=(240, 246, 252))
 
     col_meta = (
-        ("SQUIRTLE • 4× BUBBLE", "2,900 STEPS • LV.14 • 9/9 BUBBLE", (34, 211, 238), (12, 45, 62)),
-        ("BULBASAUR • 4× VINE WHIP", "3,213 STEPS • LV.15 • ONE-SHOT KO", (52, 211, 153), (12, 52, 38)),
-        ("CHARMANDER • 0.5× EMBER", "4,096 STEPS • LV.15 • HARD MODE", (251, 146, 60), (59, 35, 16)),
+        ("SQUIRTLE • 4× BUBBLE", "2,900 STEPS • 9/9 BUBBLE", (34, 211, 238), (12, 45, 62)),
+        ("BULBASAUR • 4× VINE WHIP", "3,213 STEPS • VINE WHIP SWEEP", (52, 211, 153), (12, 52, 38)),
+        ("CHARMANDER • 0.5× EMBER", "4,096 STEPS • HARD MODE STAB", (251, 146, 60), (59, 35, 16)),
     )
     for c_idx, (headline, sub, accent, pill_bg) in enumerate(col_meta):
         cx0 = c_idx * 640

@@ -1403,7 +1403,7 @@ def _render_card_battle_mlp_diagram(sec: float, duration: float) -> np.ndarray:
         ("n0: DMG", "+1", "10 + eff + 0.58·STAB + log2(pwr)", ACCENT_EMERALD),
         ("n1: STAT", "+1", "Status fallback (+1.0 baseline)", ACCENT_CYAN),
         ("n2: INV", "-1000", "Masks 0-PP & empty move slots", ACCENT_RED),
-        ("n3: IMM", "-1", "Penalizes 0× type immunity (-40)", ACCENT_VIOLET),
+        ("n3: IMM", "-1", "0× immunity: ReLU(50−10) → −40", ACCENT_VIOLET),
     ]
     for ni, (nl, nw, nd, nc) in enumerate(neurons):
         ny = y_top + 86 + ni * 70
@@ -1604,18 +1604,28 @@ def render_graphic_clip(
         yield renderer(sec, dur)
 
 
+def _sanitize_overlay_text(text: str) -> str:
+    """Replace rare Unicode math symbols unsupported by FiraMono/FiraSans so zero tofu boxes render."""
+    return (
+        text.replace("\u2016", "||")   # ‖ -> ||
+        .replace("\u1d40", "^T")       # ᵀ -> ^T
+        .replace("\u2208", "in")       # ∈ -> in
+        .replace("\u2194", "/")        # ↔ -> /
+    )
+
+
 def burn_subtitle_overlay(
     frame_rgb: np.ndarray,
     lines: list[str],
     act_label: str = "",
     badge_text: str = "",
 ) -> np.ndarray:
-    """Overlay crisp lower-third subtitles and optional act/caption chips without mutating input."""
+    """Overlay crisp compact lower-third subtitles and top-margin act/caption pills without mutating input."""
     out = np.array(frame_rgb, dtype=np.uint8, copy=True)
     h, w = out.shape[:2]
-    clean_lines = [ln.strip() for ln in lines if ln and ln.strip()]
-    clean_act = act_label.strip() if act_label else ""
-    clean_badge = badge_text.strip() if badge_text else ""
+    clean_lines = [_sanitize_overlay_text(ln.strip()) for ln in lines if ln and ln.strip()]
+    clean_act = _sanitize_overlay_text(act_label.strip()) if act_label else ""
+    clean_badge = _sanitize_overlay_text(badge_text.strip()) if badge_text else ""
 
     if not clean_lines and not clean_act and not clean_badge:
         return out
@@ -1624,103 +1634,107 @@ def burn_subtitle_overlay(
     sy = h / 1080.0
     s = min(sx, sy)
 
-    # 1. Optional subtle Act label pill in top-center empty header slot (never overlaps HUD or cards)
-    if clean_act:
-        act_font = _font("mb", max(10, int(round(13 * s))))
-        tmp_draw = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
-        tw = tmp_draw.textlength(clean_act.upper(), font=act_font)
-        pw = int(round(tw + 28 * s))
-        ph = int(round(28 * s))
-        # Centered around x=930 (dead center of empty header gap between POKEMON RED and mode pill)
-        cx = int(round(926 * sx))
-        cy = int(round(56 * sy))
-        x0 = max(0, cx - pw // 2)
-        y0 = max(0, cy - ph // 2)
-        x1 = min(w, x0 + pw)
-        y1 = min(h, y0 + ph)
+    # 1. Top-center act_label & badge_text pills (sits cleanly inside empty header gap x=700..1160, y=24..84
+    #    on both gameplay B-roll and motion graphic cards — NEVER collides with bottom subtitles or HUD!)
+    if clean_act or clean_badge:
+        act_font = _font("mb", max(9, int(round(11 * s))))
+        badge_font = _font("mb", max(9, int(round(12 * s))))
+        meas = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+        max_pill_w = int(round(456 * sx))
 
-        base_roi = Image.fromarray(out[y0:y1, x0:x1]).convert("RGBA")
-        ov = Image.new("RGBA", (x1 - x0, y1 - y0), (0, 0, 0, 0))
+        def _fit_text(txt: str, fnt: ImageFont.FreeTypeFont | ImageFont.ImageFont, max_w: int) -> str:
+            t = txt.upper()
+            while len(t) > 6 and meas.textlength(t, font=fnt) > max_w:
+                t = t[:-2] + "…"
+            return t
+
+        act_txt = _fit_text(clean_act, act_font, max_pill_w - int(round(24 * s))) if clean_act else ""
+        badge_txt = _fit_text(clean_badge, badge_font, max_pill_w - int(round(24 * s))) if clean_badge else ""
+
+        act_w = int(round(meas.textlength(act_txt, font=act_font) + 22 * s)) if act_txt else 0
+        act_h = int(round(22 * s)) if act_txt else 0
+        badge_w = int(round(meas.textlength(badge_txt, font=badge_font) + 22 * s)) if badge_txt else 0
+        badge_h = int(round(24 * s)) if badge_txt else 0
+        vgap = int(round(5 * s)) if (act_txt and badge_txt) else 0
+
+        top_total_w = max(act_w, badge_w) + 4
+        top_total_h = act_h + badge_h + vgap
+        cx = int(round(932 * sx))
+        cy = int(round(54 * sy))
+        tx0 = max(0, cx - top_total_w // 2)
+        ty0 = max(0, cy - top_total_h // 2)
+        tx1 = min(w, tx0 + top_total_w)
+        ty1 = min(h, ty0 + top_total_h)
+
+        base_roi = Image.fromarray(out[ty0:ty1, tx0:tx1]).convert("RGBA")
+        ov = Image.new("RGBA", (tx1 - tx0, ty1 - ty0), (0, 0, 0, 0))
         od = ImageDraw.Draw(ov)
-        od.rounded_rectangle(
-            (0, 0, x1 - x0 - 1, y1 - y0 - 1),
-            radius=max(4, int(round(7 * s))),
-            fill=(13, 17, 23, 210),
-            outline=(48, 54, 61, 230),
-            width=1,
-        )
-        od.text(((x1 - x0) // 2, (y1 - y0) // 2), clean_act.upper(), font=act_font, fill=(139, 148, 158, 255), anchor="mm")
-        out[y0:y1, x0:x1] = np.asarray(Image.alpha_composite(base_roi, ov).convert("RGB"), dtype=np.uint8)
+        rcx = (tx1 - tx0) // 2
+        cur_y = 0
 
-    # 2. Lower-third subtitle pill (+ optional caption badge directly above it)
-    if clean_lines or clean_badge:
-        sub_font = _font("sb", max(14, int(round(34 * s))))
-        badge_font = _font("mb", max(10, int(round(13 * s))))
+        if act_txt:
+            ax0 = rcx - act_w // 2
+            ax1 = ax0 + act_w
+            od.rounded_rectangle(
+                (ax0, cur_y, ax1 - 1, cur_y + act_h - 1),
+                radius=max(4, int(round(6 * s))),
+                fill=(13, 17, 23, 215),
+                outline=(48, 54, 61, 230),
+                width=1,
+            )
+            od.text((rcx, cur_y + act_h // 2), act_txt, font=act_font, fill=(139, 148, 158, 255), anchor="mm")
+            cur_y += act_h + vgap
+
+        if badge_txt:
+            bx0 = rcx - badge_w // 2
+            bx1 = bx0 + badge_w
+            od.rounded_rectangle(
+                (bx0, cur_y, bx1 - 1, cur_y + badge_h - 1),
+                radius=max(4, int(round(6 * s))),
+                fill=(12, 34, 48, 224),
+                outline=(34, 211, 238, 215),
+                width=1,
+            )
+            od.text((rcx, cur_y + badge_h // 2), badge_txt, font=badge_font, fill=(34, 211, 238, 255), anchor="mm")
+
+        out[ty0:ty1, tx0:tx1] = np.asarray(Image.alpha_composite(base_roi, ov).convert("RGB"), dtype=np.uint8)
+
+    # 2. Compact lower-third subtitle pill anchored tightly to the bottom edge (y ≈ 986–1070)
+    if clean_lines:
+        sub_font = _font("sb", max(14, int(round(30 * s))))
         meas = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
 
-        pad_x = int(round(30 * s))
-        pad_y = int(round(14 * s))
-        line_h = int(round(42 * s))
-        bottom_margin = int(round(24 * s))
+        pad_x = int(round(24 * s))
+        pad_y = int(round(8 * s))
+        line_h = int(round(34 * s))
+        bottom_margin = int(round(10 * s))
 
-        pill_w = 0
-        pill_h = 0
-        if clean_lines:
-            max_tw = max(meas.textlength(ln, font=sub_font) for ln in clean_lines[:2])
-            pill_w = min(w - int(round(96 * sx)), int(round(max_tw + 2 * pad_x)))
-            pill_h = pad_y * 2 + line_h * min(2, len(clean_lines))
+        shown = clean_lines[:2]
+        max_tw = max(meas.textlength(ln, font=sub_font) for ln in shown)
+        pill_w = min(w - int(round(96 * sx)), int(round(max_tw + 2 * pad_x)))
+        pill_h = pad_y * 2 + line_h * len(shown)
 
-        badge_w = 0
-        badge_h = 0
-        badge_gap = int(round(8 * s))
-        if clean_badge:
-            btw = meas.textlength(clean_badge.upper(), font=badge_font)
-            badge_w = min(w - int(round(120 * sx)), int(round(btw + 24 * s)))
-            badge_h = int(round(26 * s))
-
-        total_h = pill_h + (badge_h + (badge_gap if pill_h > 0 else 0) if badge_h > 0 else 0)
-        total_w = max(pill_w, badge_w) + 4
         ry1 = min(h, h - bottom_margin)
-        ry0 = max(0, ry1 - total_h)
-        rx0 = max(0, (w - total_w) // 2)
-        rx1 = min(w, rx0 + total_w)
+        ry0 = max(0, ry1 - pill_h)
+        rx0 = max(0, (w - pill_w) // 2)
+        rx1 = min(w, rx0 + pill_w)
 
         base_roi = Image.fromarray(out[ry0:ry1, rx0:rx1]).convert("RGBA")
         ov = Image.new("RGBA", (rx1 - rx0, ry1 - ry0), (0, 0, 0, 0))
         od = ImageDraw.Draw(ov)
         roi_cx = (rx1 - rx0) // 2
-        cur_y = 0
 
-        if clean_badge:
-            bx0 = roi_cx - badge_w // 2
-            bx1 = bx0 + badge_w
-            od.rounded_rectangle(
-                (bx0, cur_y, bx1, cur_y + badge_h - 1),
-                radius=max(4, int(round(6 * s))),
-                fill=(12, 34, 48, 220),
-                outline=(34, 211, 238, 210),
-                width=1,
-            )
-            od.text((roi_cx, cur_y + badge_h // 2), clean_badge.upper(), font=badge_font, fill=(34, 211, 238, 255), anchor="mm")
-            cur_y += badge_h + (badge_gap if clean_lines else 0)
-
-        if clean_lines:
-            px0 = roi_cx - pill_w // 2
-            px1 = px0 + pill_w
-            py0 = cur_y
-            py1 = cur_y + pill_h - 1
-            od.rounded_rectangle(
-                (px0, py0, px1, py1),
-                radius=max(6, int(round(14 * s))),
-                fill=(13, 17, 23, 216),
-                outline=(56, 66, 78, 235),
-                width=max(1, int(round(1.5 * s))),
-            )
-            for idx, ln in enumerate(clean_lines[:2]):
-                ly = py0 + pad_y + idx * line_h + line_h // 2
-                # Subtle 1px drop shadow for crystal readability
-                od.text((roi_cx + 1, ly + 1), ln, font=sub_font, fill=(0, 0, 0, 210), anchor="mm")
-                od.text((roi_cx, ly), ln, font=sub_font, fill=(246, 250, 255, 255), anchor="mm")
+        od.rounded_rectangle(
+            (0, 0, rx1 - rx0 - 1, ry1 - ry0 - 1),
+            radius=max(6, int(round(12 * s))),
+            fill=(13, 17, 23, 218),
+            outline=(56, 66, 78, 235),
+            width=max(1, int(round(1.5 * s))),
+        )
+        for idx, ln in enumerate(shown):
+            ly = pad_y + idx * line_h + line_h // 2
+            od.text((roi_cx + 1, ly + 1), ln, font=sub_font, fill=(0, 0, 0, 210), anchor="mm")
+            od.text((roi_cx, ly), ln, font=sub_font, fill=(246, 250, 255, 255), anchor="mm")
 
         out[ry0:ry1, rx0:rx1] = np.asarray(Image.alpha_composite(base_roi, ov).convert("RGB"), dtype=np.uint8)
 

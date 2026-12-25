@@ -216,6 +216,44 @@ def test_script_anti_repetition_and_non_overlapping_broll() -> None:
             )
 
 
+def test_script_zero_em_dashes_canonical_subtitles_and_safe_glyphs() -> None:
+    data = json.loads(SCRIPT_PATH.read_text(encoding="utf-8"))
+    beats = data["beats"]
+
+    def _norm(text: str) -> str:
+        return " ".join(text.split()).lower()
+
+    for beat in beats:
+        beat_id = beat["id"]
+        text = str(beat["text"])
+        act = str(beat.get("act", ""))
+        badge = str(beat["visual"].get("caption_badge", ""))
+
+        assert "\u2014" not in text, f"Em-dash found in {beat_id} text: {text!r}"
+        assert "\u2016" not in badge, f"Unsupported glyph '‖' in {beat_id} caption_badge: {badge!r}"
+        assert "\u2016" not in act, f"Unsupported glyph '‖' in {beat_id} act: {act!r}"
+        assert "\u2016" not in text, f"Unsupported glyph '‖' in {beat_id} text: {text!r}"
+
+        for line in beat.get("subtitle_lines") or []:
+            assert "\u2014" not in line, f"Em-dash found in {beat_id} subtitle_lines: {line!r}"
+            assert "\u2016" not in line, f"Unsupported glyph '‖' in {beat_id} subtitle_lines: {line!r}"
+
+        timed = beat.get("subtitles") or []
+        assert timed, f"Expected timed subtitles array on {beat_id}"
+        joined_parts: list[str] = []
+        for seg in timed:
+            for line in seg.get("lines") or []:
+                assert "\u2014" not in line, f"Em-dash found in {beat_id} subtitles: {line!r}"
+                assert "\u2016" not in line, f"Unsupported glyph '‖' in {beat_id} subtitles: {line!r}"
+                joined_parts.append(line)
+
+        assert _norm(" ".join(joined_parts)) == _norm(text), (
+            f"Subtitle wording drift in {beat_id}:\n"
+            f"  text:      {text!r}\n"
+            f"  subtitles: {' '.join(joined_parts)!r}"
+        )
+
+
 def test_render_graphic_clip_and_burn_subtitle_overlay() -> None:
     from video.graphics import burn_subtitle_overlay, render_graphic_clip
 
