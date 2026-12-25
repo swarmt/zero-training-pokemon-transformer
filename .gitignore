@@ -1,0 +1,24 @@
+# ROMs and save states (copyrighted / local)
+roms/
+*.gb
+*.gbc
+*.gba
+*.sav
+*.ram
+states/
+*.state
+
+# Python & environments
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# Video / rendered outputs
+*.mp4
+*.avi
+*.gif
+outputs/
