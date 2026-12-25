@@ -1,10 +1,12 @@
 """Zero-training, weight-space-programmed Gen 1 Battle MLP (265 parameters).
 
 Every weight in this module is analytically constructed by hand with
-``requires_grad=False``. No optimizers, gradients, or learned parameters are
-used anywhere.
+``requires_grad=False``. No optimizers, gradients, learned parameters, or
+hardcoded move dictionaries are used anywhere — move types, base powers, and
+names are supplied directly as inputs (read straight from the loaded cartridge
+ROM by ``env.ram_map.read_rom_moves``).
 
-Compact weight-shared architecture (**265 dense parameters**):
+Compact weight-shared architecture (**265 dense params, 105 non-zero, 6 ReLUs, 0 buffers**):
 - ``type_chart = nn.Linear(15, 15, bias=False)`` (225 params): exact Gen 1
   ``log2(multiplier)`` matrix (``2.0 -> +1.0``, ``1.0 -> 0.0``, ``0.5 -> -1.0``,
   ``0.0 -> -50.0``), so multi-hot dual-type defenders naturally stack to ``4x``
@@ -25,12 +27,12 @@ Compact weight-shared architecture (**265 dense parameters**):
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import IntEnum
-from typing import Sequence
 
 import torch
-import torch.nn as nn
+from torch import nn
 
 
 class BattleAction(IntEnum):
@@ -87,7 +89,7 @@ TYPE_NAMES: tuple[str, ...] = (
 
 GEN1_TYPE_IDS: dict[str, int] = {name: idx for idx, name in enumerate(TYPE_NAMES)}
 
-# Mapping from Pokémon Red WRAM internal type bytes (0xD019/0xD01A, 0xCFEA/0xCFEB)
+# Mapping from Pokémon Red/Blue WRAM internal type bytes (0xD019/0xD01A, 0xCFEA/0xCFEB)
 # to compact 0..14 Gen1Type indices.
 GEN1_RAM_TYPE_TO_INDEX: dict[int, int] = {
     0x00: int(Gen1Type.NORMAL),
@@ -108,7 +110,7 @@ GEN1_RAM_TYPE_TO_INDEX: dict[int, int] = {
 }
 
 # ---------------------------------------------------------------------------
-# Authentic Gen 1 (Pokémon Red) 15x15 type effectiveness table
+# Authentic Gen 1 (Pokémon Red/Blue) 15x15 type effectiveness table
 # Key Gen 1 specifics vs later generations:
 #   - Bug is 2x vs Poison, and Poison is 2x vs Bug
 #   - Ghost is 0x (immune) vs Psychic
@@ -195,90 +197,6 @@ def build_gen1_type_chart() -> torch.Tensor:
 GEN1_TYPE_CHART: torch.Tensor = build_gen1_type_chart()
 
 
-@dataclass(frozen=True)
-class MoveInfo:
-    """Gen 1 move metadata verified against Pokémon Red (US) ROM move table."""
-
-    move_id: int
-    name: str
-    type_id: Gen1Type
-    power: int
-
-    @property
-    def is_damaging(self) -> bool:
-        return self.power > 0
-
-
-# Authentic Pokémon Red (US) move table (IDs, types, and powers verified against ROM 0x38000).
-# Note Gen 1 specifics: Gust (16), Sand-Attack (28), Bite (44), and Karate Chop (2) are NORMAL.
-GEN1_MOVES: dict[int, MoveInfo] = {
-    1: MoveInfo(1, "POUND", Gen1Type.NORMAL, 40),
-    2: MoveInfo(2, "KARATE CHOP", Gen1Type.NORMAL, 50),
-    5: MoveInfo(5, "MEGA PUNCH", Gen1Type.NORMAL, 80),
-    10: MoveInfo(10, "SCRATCH", Gen1Type.NORMAL, 40),
-    16: MoveInfo(16, "GUST", Gen1Type.NORMAL, 40),
-    17: MoveInfo(17, "WING ATTACK", Gen1Type.FLYING, 35),
-    20: MoveInfo(20, "BIND", Gen1Type.NORMAL, 15),
-    22: MoveInfo(22, "VINE WHIP", Gen1Type.GRASS, 35),
-    24: MoveInfo(24, "DOUBLE KICK", Gen1Type.FIGHTING, 60),  # 30 x 2 hits
-    28: MoveInfo(28, "SAND-ATTACK", Gen1Type.NORMAL, 0),
-    29: MoveInfo(29, "HEADBUTT", Gen1Type.NORMAL, 70),
-    30: MoveInfo(30, "HORN ATTACK", Gen1Type.NORMAL, 65),
-    31: MoveInfo(31, "FURY ATTACK", Gen1Type.NORMAL, 30),
-    33: MoveInfo(33, "TACKLE", Gen1Type.NORMAL, 35),
-    34: MoveInfo(34, "BODY SLAM", Gen1Type.NORMAL, 85),
-    39: MoveInfo(39, "TAIL WHIP", Gen1Type.NORMAL, 0),
-    40: MoveInfo(40, "POISON STING", Gen1Type.POISON, 15),
-    43: MoveInfo(43, "LEER", Gen1Type.NORMAL, 0),
-    44: MoveInfo(44, "BITE", Gen1Type.NORMAL, 60),
-    45: MoveInfo(45, "GROWL", Gen1Type.NORMAL, 0),
-    48: MoveInfo(48, "SUPERSONIC", Gen1Type.NORMAL, 0),
-    49: MoveInfo(49, "SONIC BOOM", Gen1Type.NORMAL, 20),
-    51: MoveInfo(51, "ACID", Gen1Type.POISON, 40),
-    52: MoveInfo(52, "EMBER", Gen1Type.FIRE, 40),
-    53: MoveInfo(53, "FLAMETHROWER", Gen1Type.FIRE, 95),
-    55: MoveInfo(55, "WATER GUN", Gen1Type.WATER, 40),
-    56: MoveInfo(56, "HYDRO PUMP", Gen1Type.WATER, 120),
-    57: MoveInfo(57, "SURF", Gen1Type.WATER, 95),
-    58: MoveInfo(58, "ICE BEAM", Gen1Type.ICE, 95),
-    64: MoveInfo(64, "PECK", Gen1Type.FLYING, 35),
-    67: MoveInfo(67, "LOW KICK", Gen1Type.FIGHTING, 50),
-    69: MoveInfo(69, "SEISMIC TOSS", Gen1Type.FIGHTING, 20),
-    71: MoveInfo(71, "ABSORB", Gen1Type.GRASS, 20),
-    72: MoveInfo(72, "MEGA DRAIN", Gen1Type.GRASS, 40),
-    73: MoveInfo(73, "LEECH SEED", Gen1Type.GRASS, 0),
-    75: MoveInfo(75, "RAZOR LEAF", Gen1Type.GRASS, 55),
-    77: MoveInfo(77, "POISONPOWDER", Gen1Type.POISON, 0),
-    79: MoveInfo(79, "SLEEP POWDER", Gen1Type.GRASS, 0),
-    81: MoveInfo(81, "STRING SHOT", Gen1Type.BUG, 0),
-    82: MoveInfo(82, "DRAGON RAGE", Gen1Type.DRAGON, 40),
-    84: MoveInfo(84, "THUNDERSHOCK", Gen1Type.ELECTRIC, 40),
-    85: MoveInfo(85, "THUNDERBOLT", Gen1Type.ELECTRIC, 95),
-    86: MoveInfo(86, "THUNDER WAVE", Gen1Type.ELECTRIC, 0),
-    88: MoveInfo(88, "ROCK THROW", Gen1Type.ROCK, 50),
-    89: MoveInfo(89, "EARTHQUAKE", Gen1Type.GROUND, 100),
-    91: MoveInfo(91, "DIG", Gen1Type.GROUND, 100),
-    93: MoveInfo(93, "CONFUSION", Gen1Type.PSYCHIC, 50),
-    94: MoveInfo(94, "PSYCHIC", Gen1Type.PSYCHIC, 90),
-    97: MoveInfo(97, "AGILITY", Gen1Type.PSYCHIC, 0),
-    98: MoveInfo(98, "QUICK ATTACK", Gen1Type.NORMAL, 40),
-    101: MoveInfo(101, "NIGHT SHADE", Gen1Type.GHOST, 20),
-    103: MoveInfo(103, "SCREECH", Gen1Type.NORMAL, 0),
-    106: MoveInfo(106, "HARDEN", Gen1Type.NORMAL, 0),
-    108: MoveInfo(108, "SMOKESCREEN", Gen1Type.NORMAL, 0),
-    110: MoveInfo(110, "WITHDRAW", Gen1Type.WATER, 0),
-    111: MoveInfo(111, "DEFENSE CURL", Gen1Type.NORMAL, 0),
-    116: MoveInfo(116, "FOCUS ENERGY", Gen1Type.NORMAL, 0),
-    117: MoveInfo(117, "BIDE", Gen1Type.NORMAL, 0),
-    122: MoveInfo(122, "LICK", Gen1Type.GHOST, 20),
-    145: MoveInfo(145, "BUBBLE", Gen1Type.WATER, 20),
-    154: MoveInfo(154, "FURY SWIPES", Gen1Type.NORMAL, 36),
-    158: MoveInfo(158, "HYPER FANG", Gen1Type.NORMAL, 80),
-    163: MoveInfo(163, "SLASH", Gen1Type.NORMAL, 70),
-    165: MoveInfo(165, "STRUGGLE", Gen1Type.NORMAL, 50),
-}
-
-
 def ram_type_to_index(type_value: int | str, *, types_are_ram_ids: bool = False) -> int:
     """Resolve a type identifier into a compact ``0..14`` ``Gen1Type`` index."""
     if isinstance(type_value, str):
@@ -300,44 +218,34 @@ def ram_type_to_index(type_value: int | str, *, types_are_ram_ids: bool = False)
     raise ValueError(f"Unknown Gen 1 type id: {raw}")
 
 
-def get_move_info(move_id: int) -> MoveInfo | None:
-    """Look up Gen 1 move metadata; returns ``None`` for empty slot ``0``."""
-    mid = int(move_id)
-    if mid <= 0:
-        return None
-    if mid in GEN1_MOVES:
-        return GEN1_MOVES[mid]
-    return MoveInfo(mid, f"MOVE {mid}", Gen1Type.NORMAL, 35)
-
-
 # ---------------------------------------------------------------------------
 # Flat encoded input feature layout (d_in = 108)
 # ---------------------------------------------------------------------------
 
-PLAYER_TYPE_OFFSET = 0                                   # [0..14]
-ENEMY_TYPE_OFFSET = PLAYER_TYPE_OFFSET + NUM_TYPES       # [15..29]
-MOVES_OFFSET = ENEMY_TYPE_OFFSET + NUM_TYPES             # [30..105]
-MOVE_STRIDE = NUM_TYPES + 4                              # 19 dims per move slot
-MOVE_LOG_POWER_REL = NUM_TYPES + 0                       # +15
-MOVE_IS_DAMAGING_REL = NUM_TYPES + 1                     # +16
-MOVE_IS_STATUS_REL = NUM_TYPES + 2                       # +17
-MOVE_ZERO_PP_REL = NUM_TYPES + 3                         # +18
-HP_RATIO_IDX = MOVES_OFFSET + NUM_MOVES * MOVE_STRIDE    # 106
-HAS_POTION_IDX = HP_RATIO_IDX + 1                        # 107
-INPUT_DIM = HAS_POTION_IDX + 1                           # 108
+PLAYER_TYPE_OFFSET = 0  # [0..14]
+ENEMY_TYPE_OFFSET = PLAYER_TYPE_OFFSET + NUM_TYPES  # [15..29]
+MOVES_OFFSET = ENEMY_TYPE_OFFSET + NUM_TYPES  # [30..105]
+MOVE_STRIDE = NUM_TYPES + 4  # 19 dims per move slot
+MOVE_LOG_POWER_REL = NUM_TYPES + 0  # +15
+MOVE_IS_DAMAGING_REL = NUM_TYPES + 1  # +16
+MOVE_IS_STATUS_REL = NUM_TYPES + 2  # +17
+MOVE_ZERO_PP_REL = NUM_TYPES + 3  # +18
+HP_RATIO_IDX = MOVES_OFFSET + NUM_MOVES * MOVE_STRIDE  # 106
+HAS_POTION_IDX = HP_RATIO_IDX + 1  # 107
+INPUT_DIM = HAS_POTION_IDX + 1  # 108
 
 # Analytical scoring weights programmed into type_chart, move_fc1/2, heal_fc1/2
 DAMAGING_BASE_BONUS = 10.0
 DAMAGING_GATE_PENALTY = 100.0
 STATUS_BASE_BONUS = 1.0
 STAB_LOG2_BONUS = math.log2(1.5)  # +0.5849625007211562
-SUPER_EFFECTIVE_LOG2 = 1.0        # +1.0 per 2x type (+2.0 for 4x)
-NOT_VERY_EFFECTIVE_LOG2 = -1.0    # -1.0 per 0.5x type (-2.0 for 0.25x)
-IMMUNITY_LOG2 = -50.0             # 0x immunity marker in type_chart
-IMMUNITY_THRESHOLD = 10.0         # triggers ReLU(-type_eff - 10) for 0x immunity
-ZERO_PP_PENALTY = -1000.0         # masks 0-PP and empty move slots
-HEAL_ACTIVE_SCORE = 30.0          # exceeds max possible move logit (~21)
-HEAL_RAMP_SLOPE = 1000.0          # sharp ReLU threshold at heal_threshold
+SUPER_EFFECTIVE_LOG2 = 1.0  # +1.0 per 2x type (+2.0 for 4x)
+NOT_VERY_EFFECTIVE_LOG2 = -1.0  # -1.0 per 0.5x type (-2.0 for 0.25x)
+IMMUNITY_LOG2 = -50.0  # 0x immunity marker in type_chart
+IMMUNITY_THRESHOLD = 10.0  # triggers ReLU(-type_eff - 10) for 0x immunity
+ZERO_PP_PENALTY = -1000.0  # masks 0-PP and empty move slots
+HEAL_ACTIVE_SCORE = 30.0  # exceeds max possible move logit (~21)
+HEAL_RAMP_SLOPE = 1000.0  # sharp ReLU threshold at heal_threshold
 
 
 @dataclass(frozen=True)
@@ -458,11 +366,13 @@ class BattleMLP(nn.Module):
         self,
         player_types: Sequence[int | str],
         enemy_types: Sequence[int | str],
-        move_ids: Sequence[int],
+        move_types: Sequence[int | str],
+        move_powers: Sequence[int],
         move_pps: Sequence[int],
         hp_ratio: float,
-        has_potion: bool | int | float,
+        has_potion: bool | float,
         *,
+        move_ids: Sequence[int] | None = None,
         types_are_ram_ids: bool = False,
     ) -> torch.Tensor:
         """Encode raw Gen 1 battle state into the flat ``(108,)`` feature tensor."""
@@ -482,20 +392,25 @@ class BattleMLP(nn.Module):
 
         for slot in range(NUM_MOVES):
             slot_base = MOVES_OFFSET + slot * MOVE_STRIDE
-            mid = int(move_ids[slot]) if slot < len(move_ids) else 0
             pp = int(move_pps[slot]) if slot < len(move_pps) else 0
-            info = get_move_info(mid)
-
-            if info is None:
+            has_slot_data = slot < len(move_types) and slot < len(move_powers)
+            empty_by_id = move_ids is not None and (
+                slot >= len(move_ids) or int(move_ids[slot]) <= 0
+            )
+            if not has_slot_data or empty_by_id:
                 feats[slot_base + MOVE_ZERO_PP_REL] = 1.0
                 continue
 
+            power = int(move_powers[slot])
             if pp <= 0:
                 feats[slot_base + MOVE_ZERO_PP_REL] = 1.0
+                if power <= 0:
+                    continue
 
-            if info.is_damaging:
-                feats[slot_base + int(info.type_id)] = 1.0
-                feats[slot_base + MOVE_LOG_POWER_REL] = math.log2(max(1, info.power))
+            if power > 0:
+                m_type = ram_type_to_index(move_types[slot], types_are_ram_ids=types_are_ram_ids)
+                feats[slot_base + m_type] = 1.0
+                feats[slot_base + MOVE_LOG_POWER_REL] = math.log2(max(1, power))
                 feats[slot_base + MOVE_IS_DAMAGING_REL] = 1.0
             else:
                 feats[slot_base + MOVE_IS_STATUS_REL] = 1.0
@@ -564,21 +479,26 @@ class BattleMLP(nn.Module):
         self,
         player_types: Sequence[int | str],
         enemy_types: Sequence[int | str],
-        move_ids: Sequence[int],
+        move_types: Sequence[int | str],
+        move_powers: Sequence[int],
         move_pps: Sequence[int],
         hp_ratio: float,
-        has_potion: bool | int | float,
+        has_potion: bool | float,
         *,
+        move_names: Sequence[str] | None = None,
+        move_ids: Sequence[int] | None = None,
         types_are_ram_ids: bool = False,
     ) -> BattleForwardOutput:
         """Encode battle state, run the compact Battle MLP, and return structured output."""
         features = self.encode_battle_features(
             player_types=player_types,
             enemy_types=enemy_types,
-            move_ids=move_ids,
+            move_types=move_types,
+            move_powers=move_powers,
             move_pps=move_pps,
             hp_ratio=hp_ratio,
             has_potion=has_potion,
+            move_ids=move_ids,
             types_are_ram_ids=types_are_ram_ids,
         )
         logits, acts = self._forward_with_activations(features)
@@ -586,9 +506,19 @@ class BattleMLP(nn.Module):
 
         labels: list[str] = []
         for slot in range(NUM_MOVES):
-            mid = int(move_ids[slot]) if slot < len(move_ids) else 0
-            info = get_move_info(mid)
-            labels.append(info.name if info is not None else "---")
+            if move_names is not None and slot < len(move_names) and move_names[slot]:
+                labels.append(str(move_names[slot]))
+            else:
+                empty_by_id = move_ids is not None and (
+                    slot >= len(move_ids) or int(move_ids[slot]) <= 0
+                )
+                has_slot = slot < len(move_powers) and slot < len(move_types)
+                pp = int(move_pps[slot]) if slot < len(move_pps) else 0
+                pwr = int(move_powers[slot]) if slot < len(move_powers) else 0
+                if empty_by_id or not has_slot or (pwr <= 0 and pp <= 0):
+                    labels.append("---")
+                else:
+                    labels.append(f"MOVE {slot + 1}")
         labels.append("HEAL/SW")
 
         clamped_hp = min(1.0, max(0.0, float(hp_ratio)))

@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from collections import deque
 import re
+from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import BinaryIO
@@ -12,7 +12,6 @@ import numpy as np
 import pytest
 
 from env import (
-    AutoCheckpointer,
     BADGE_NAMES,
     BADGES_ADDR,
     BAG_ITEMS_ADDR,
@@ -63,6 +62,7 @@ from env import (
     TILESET_TYPE_ADDR,
     TOP_MENU_ITEM_X_ADDR,
     TOP_MENU_ITEM_Y_ADDR,
+    AutoCheckpointer,
     BattleMode,
     BattleState,
     GameState,
@@ -462,7 +462,7 @@ def test_step_action_all_four_directions_and_invalid_action() -> None:
     env = PokemonRedEnv(pyboy_instance=mock)
 
     expected_buttons = [(0, "up"), (1, "down"), (2, "left"), (3, "right")]
-    for action_id, expected_btn in expected_buttons:
+    for action_id, _expected_btn in expected_buttons:
         state = env.step_action(action_id, hold_frames=6, settle_frames=10)
         assert isinstance(state, GameState)
 
@@ -1013,7 +1013,9 @@ def test_read_full_map_walkable_mock_and_fallback() -> None:
     # Fill interior blocks of wOverworldMap (with 3-block padding)
     for by in range(h_blk):
         for bx in range(w_blk):
-            mock.memory[OVERWORLD_MAP_ADDR + (by + 3) * padded_w + (bx + 3)] = 1 if (by == 0 and bx == 1) else 0
+            mock.memory[OVERWORLD_MAP_ADDR + (by + 3) * padded_w + (bx + 3)] = (
+                1 if (by == 0 and bx == 1) else 0
+            )
 
     # Active NPC (even with image_index=0xFF offscreen!) at map (5, 3) -> blocked
     s1 = SPRITE_STATE_DATA1_ADDR + 1 * SPRITE_SLOT_STRIDE
@@ -1067,7 +1069,12 @@ def test_real_rom_full_map_walkable_and_connectivity() -> None:
         assert st_pallet.full_map_walkable is not None
         assert st_pallet.full_map_walkable.shape == (18, 20)
         assert st_pallet.full_map_walkable[st_pallet.player_y, st_pallet.player_x]
-        assert _bfs_shortest_path(st_pallet.full_map_walkable, (st_pallet.player_x, st_pallet.player_y), (10, 0)) > 0
+        assert (
+            _bfs_shortest_path(
+                st_pallet.full_map_walkable, (st_pallet.player_x, st_pallet.player_y), (10, 0)
+            )
+            > 0
+        )
 
         # 2. Viridian Forest (48x34) — settle warp transition if checkpoint was saved on entry frame
         st_vf = env.load_checkpoint("states/06_viridian_forest.state")

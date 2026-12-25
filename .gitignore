@@ -21,4 +21,5 @@ build/
 *.mp4
 *.avi
 *.gif
+!docs/*.gif
 outputs/

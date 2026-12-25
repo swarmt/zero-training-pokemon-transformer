@@ -70,12 +70,7 @@ def generate_random_maze(
             for x in range(width):
                 if rng.random() < wall_prob:
                     grid[y, x] = False
-        walkables = [
-            (x, y)
-            for y in range(height)
-            for x in range(width)
-            if bool(grid[y, x].item())
-        ]
+        walkables = [(x, y) for y in range(height) for x in range(width) if bool(grid[y, x].item())]
         if len(walkables) < 20:
             continue
         player_xy = rng.choice(walkables)
@@ -149,8 +144,7 @@ def test_50_random_20x20_mazes_100_percent_shortest_path(
         assert 0 <= nx < 20 and 0 <= ny < 20, f"maze {maze_idx}: OOB first action"
         assert bool(walkable[ny, nx].item()), f"maze {maze_idx}: stepped into wall"
         assert dist[ny][nx] == opt_len - 1, (
-            f"maze {maze_idx}: first step did not reduce distance "
-            f"({dist[ny][nx]} != {opt_len - 1})"
+            f"maze {maze_idx}: first step did not reduce distance ({dist[ny][nx]} != {opt_len - 1})"
         )
 
         # 2. Verify step-by-step transformer rollout reaches goal in exact opt_len steps
@@ -292,13 +286,13 @@ def test_unreachable_goal(model: LoopedBFSTransformer) -> None:
 @pytest.mark.parametrize(
     ("height", "width", "player_xy", "goal_xy"),
     [
-        (9, 10, (4, 4), (9, 0)),   # PyBoy 9x10 metatile grid
-        (9, 10, (4, 4), (0, 8)),   # PyBoy 9x10 opposite corner
+        (9, 10, (4, 4), (9, 0)),  # PyBoy 9x10 metatile grid
+        (9, 10, (4, 4), (0, 8)),  # PyBoy 9x10 opposite corner
         (5, 13, (1, 2), (12, 4)),  # Wide rectangle
         (13, 5, (4, 1), (0, 12)),  # Tall rectangle
-        (1, 10, (0, 0), (9, 0)),   # 1D horizontal corridor
-        (10, 1, (0, 9), (0, 0)),   # 1D vertical corridor
-        (1, 1, (0, 0), (0, 0)),    # Degenerate 1x1 grid
+        (1, 10, (0, 0), (9, 0)),  # 1D horizontal corridor
+        (10, 1, (0, 9), (0, 0)),  # 1D vertical corridor
+        (1, 1, (0, 0), (0, 0)),  # Degenerate 1x1 grid
     ],
 )
 def test_non_square_and_pyboy_grids(

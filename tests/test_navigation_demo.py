@@ -3,10 +3,7 @@
 from __future__ import annotations
 
 import ast
-import json
-import urllib.request
 from pathlib import Path
-from typing import Any
 
 import cv2
 import numpy as np
@@ -14,8 +11,6 @@ import pytest
 
 from env import BattleMode, GameState, PokemonRedEnv
 from scripts.run_navigation_demo import (
-    SyntheticOverworldEnv,
-    _parse_args,
     run_navigation_demo,
     world_goal_to_local,
 )
@@ -119,7 +114,7 @@ class _ScriptedCheckpointEnv:
     def save_checkpoint(self, path: str | Path) -> Path:
         p = Path(path)
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_bytes(f"state-idx-{self._idx}".encode("utf-8"))
+        p.write_bytes(f"state-idx-{self._idx}".encode())
         self.saved_paths.append(p)
         return p
 
@@ -148,7 +143,9 @@ class _ScriptedCheckpointEnv:
         return None
 
 
-def _mk_state(map_id: int, x: int, y: int, battle_mode: BattleMode = BattleMode.OVERWORLD) -> GameState:
+def _mk_state(
+    map_id: int, x: int, y: int, battle_mode: BattleMode = BattleMode.OVERWORLD
+) -> GameState:
     return GameState(
         map_id=map_id,
         map_name=f"Map 0x{map_id:02X}",
@@ -215,8 +212,12 @@ def test_auto_checkpoint_map_battle_stuck_and_state_load(tmp_path: Path) -> None
     assert env.loaded_paths == [init_state_file]
     names = sorted(p.name for p in auto_dir.glob("*.state"))
     assert any(n.startswith("map_12_") for n in names), f"Missing map checkpoint in {names}"
-    assert any(n.startswith("battle_1_map_12_") for n in names), f"Missing wild battle checkpoint in {names}"
-    assert any(n.startswith("battle_2_map_12_") for n in names), f"Missing trainer battle checkpoint in {names}"
+    assert any(n.startswith("battle_1_map_12_") for n in names), (
+        f"Missing wild battle checkpoint in {names}"
+    )
+    assert any(n.startswith("battle_2_map_12_") for n in names), (
+        f"Missing trainer battle checkpoint in {names}"
+    )
     assert any(n.startswith("stuck_map_12_") for n in names), f"Missing stuck checkpoint in {names}"
     assert len(result["manual_checkpoints"]) == 1
     assert Path(result["manual_checkpoints"][0]).is_file()

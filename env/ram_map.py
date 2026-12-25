@@ -8,7 +8,7 @@ PyBoy v2.9+ ``PyBoyMemoryView`` and plain ``bytearray``/``bytes`` buffers for un
 from __future__ import annotations
 
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import IntEnum
 from typing import Any
 
@@ -36,9 +36,19 @@ PARTY_MON_LEVEL_OFFSET = 0x21  # u8 actual party level
 PARTY_MON_MAX_HP_OFFSET = 0x22  # u16 big-endian (+0x22..+0x23)
 
 # Map, tileset, tilemap, sprite, and UI addresses
+LAST_MAP_ADDR = 0xD365  # wLastMap (used to resolve dest_map == 0xFF warps)
 MAP_TILESET_ADDR = 0xD367  # wCurMapTileset
 MAP_HEIGHT_ADDR = 0xD368  # wCurMapHeight (in 2x2-metatile blocks)
 MAP_WIDTH_ADDR = 0xD369  # wCurMapWidth (in 2x2-metatile blocks)
+MAP_CONNECTIONS_ADDR = 0xD370  # wMapConnections bitmask (0x08=N, 0x04=S, 0x02=W, 0x01=E)
+MAP_CONN_NORTH_ADDR = 0xD371  # wMapConn1Ptr / North connected map ID
+MAP_CONN_SOUTH_ADDR = 0xD37C  # wMapConn2Ptr / South connected map ID
+MAP_CONN_WEST_ADDR = 0xD387  # wMapConn3Ptr / West connected map ID
+MAP_CONN_EAST_ADDR = 0xD392  # wMapConn4Ptr / East connected map ID
+NUM_WARPS_ADDR = 0xD3AE  # wNumberOfWarps
+WARP_ENTRIES_ADDR = 0xD3AF  # wWarpEntries: 4 bytes each (y, x, dest_warp, dest_map)
+WARP_MAX_COUNT = 32
+WARP_ENTRY_STRIDE = 4
 OVERWORLD_MAP_ADDR = 0xC6E8  # wOverworldMap: (H_blocks + 6) x (W_blocks + 6) padded block IDs
 TILESET_BANK_ADDR = 0xD52B  # wTilesetBank
 TILESET_BLOCKS_PTR_ADDR = 0xD52C  # wTilesetBlocksPtr (u16 LE pointer into wTilesetBank)
@@ -96,6 +106,14 @@ ENEMY_MON_TYPE1_ADDR = 0xCFEA
 ENEMY_MON_TYPE2_ADDR = 0xCFEB
 ENEMY_MON_LEVEL_ADDR = 0xCFF3
 ENEMY_MON_MAX_HP_ADDR = 0xCFF4  # u16 big-endian
+
+# Cartridge ROM read-only move tables (identical offsets on Pokémon Red & Blue US)
+ROM_MOVES_TABLE_OFFSET = (
+    0x38000  # Bank 0x0E Moves (165 x 6 bytes: id, effect, power, type, acc, pp)
+)
+ROM_MOVE_NAMES_OFFSET = 0xB0000  # MoveNames (165 x 0x50-terminated Gen 1 charmap strings)
+ROM_MOVE_COUNT = 165
+ROM_MOVE_ENTRY_STRIDE = 6
 
 # Gen 1 UI text box border tile IDs in wTileMap (0xC3A0)
 _TEXTBOX_TL = 0x79
@@ -263,6 +281,16 @@ class GameState:
 
 
 @dataclass(frozen=True)
+class WarpEntry:
+    """Decoded warp tile entry from ``wWarpEntries`` (``0xD3AF``)."""
+
+    x: int
+    y: int
+    dest_warp: int
+    dest_map: int
+
+
+@dataclass(frozen=True)
 class BattleState:
     """Active Pokémon Red battle state decoded from ``wBattleMon`` / ``wEnemyMon`` / bag WRAM."""
 
@@ -281,6 +309,9 @@ class BattleState:
     enemy_types: tuple[int, int]
     has_potion: bool
     potion_count: int
+    player_move_types: list[int] = field(default_factory=list)
+    player_move_powers: list[int] = field(default_factory=list)
+    player_move_names: list[str] = field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------
@@ -436,7 +467,11 @@ def read_npc_local_positions(
             local_y = ((y_px + 4) & 0xFF) // 16
             local_x = x_px // 16
 
-        if 0 <= local_y < grid_h and 0 <= local_x < grid_w and (local_x, local_y) != local_player_xy:
+        if (
+            0 <= local_y < grid_h
+            and 0 <= local_x < grid_w
+            and (local_x, local_y) != local_player_xy
+        ):
             positions.append((local_x, local_y))
 
     return positions
@@ -475,8 +510,67 @@ def read_battle_mode(mem: Any) -> BattleMode:
     return BattleMode.OVERWORLD
 
 
-def read_battle_state(mem: Any) -> BattleState:
-    """Decode active player/enemy battle mon WRAM and bag potion availability."""
+def _decode_gen1_string(rom_bytes: bytes, pos: int) -> tuple[str, int]:
+    """Decode one ``0x50``-terminated Gen 1 charmap string starting at ``pos``."""
+    chars: list[str] = []
+    n = len(rom_bytes)
+    while pos < n and rom_bytes[pos] != 0x50:
+        b = rom_bytes[pos]
+        if 0x80 <= b <= 0x99:
+            chars.append(chr(ord("A") + (b - 0x80)))
+        elif 0xA0 <= b <= 0xB9:
+            chars.append(chr(ord("a") + (b - 0xA0)))
+        elif b == 0x7F:
+            chars.append(" ")
+        elif b == 0xE3:
+            chars.append("-")
+        elif b == 0xE8:
+            chars.append(".")
+        elif b == 0xF4:
+            chars.append(",")
+        elif b == 0xE0:
+            chars.append("'")
+        elif 0xF6 <= b <= 0xFF:
+            chars.append(str(b - 0xF6))
+        pos += 1
+    return "".join(chars), pos + 1
+
+
+def read_rom_moves(rom_bytes: bytes) -> dict[int, tuple[int, int, str]]:
+    """Read all 165 Gen 1 moves strictly read-only from cartridge ROM bytes.
+
+    Reads base power (``+2``) and Gen 1 internal type byte (``+3``) from the
+    6-byte-per-move table at ``0x38000`` and ``0x50``-terminated Gen 1 move
+    names starting at ``0xB0000`` (verified on both Pokémon Red and Blue US).
+
+    Returns:
+        Mapping ``{move_id: (base_power, ram_type_id, name)}`` for ``1..165``.
+    """
+    min_moves_end = ROM_MOVES_TABLE_OFFSET + ROM_MOVE_COUNT * ROM_MOVE_ENTRY_STRIDE
+    if len(rom_bytes) < max(min_moves_end, ROM_MOVE_NAMES_OFFSET + ROM_MOVE_COUNT):
+        raise ValueError(f"ROM buffer too small ({len(rom_bytes)} bytes) to read Gen 1 move tables")
+
+    names: list[str] = []
+    pos = ROM_MOVE_NAMES_OFFSET
+    for _ in range(ROM_MOVE_COUNT):
+        name, pos = _decode_gen1_string(rom_bytes, pos)
+        names.append(name)
+
+    moves: dict[int, tuple[int, int, str]] = {}
+    for idx in range(ROM_MOVE_COUNT):
+        mid = idx + 1
+        off = ROM_MOVES_TABLE_OFFSET + idx * ROM_MOVE_ENTRY_STRIDE
+        base_power = int(rom_bytes[off + 2])
+        ram_type_id = int(rom_bytes[off + 3])
+        moves[mid] = (base_power, ram_type_id, names[idx])
+    return moves
+
+
+def read_battle_state(
+    mem: Any,
+    rom_moves: dict[int, tuple[int, int, str]] | None = None,
+) -> BattleState:
+    """Decode active player/enemy battle mon WRAM, bag potions, and optional ROM move stats."""
     battle_mode = read_battle_mode(mem)
 
     player_species = int(mem[BATTLE_MON_SPECIES_ADDR]) & 0xFF
@@ -512,6 +606,21 @@ def read_battle_state(mem: Any) -> BattleState:
     bag = read_bag_items(mem)
     potion_count = sum(qty for item_id, qty in bag if item_id == ITEM_POTION)
 
+    move_types_out: list[int] = []
+    move_powers_out: list[int] = []
+    move_names_out: list[str] = []
+    if rom_moves:
+        for mid in player_moves:
+            if mid > 0 and mid in rom_moves:
+                power, ram_type, name = rom_moves[mid]
+                move_types_out.append(ram_type)
+                move_powers_out.append(power)
+                move_names_out.append(name)
+            else:
+                move_types_out.append(0)
+                move_powers_out.append(0)
+                move_names_out.append("---")
+
     return BattleState(
         battle_mode=battle_mode,
         player_species=player_species,
@@ -528,6 +637,9 @@ def read_battle_state(mem: Any) -> BattleState:
         enemy_types=enemy_types,
         has_potion=potion_count > 0,
         potion_count=potion_count,
+        player_move_types=move_types_out,
+        player_move_powers=move_powers_out,
+        player_move_names=move_names_out,
     )
 
 
@@ -591,6 +703,84 @@ def read_hidden_sprite_slots(mem: Any) -> set[int]:
     return hidden
 
 
+def read_map_dims(mem: Any) -> tuple[int, int]:
+    """Return current map dimensions ``(height_tiles, width_tiles)`` = ``(2*H_blocks, 2*W_blocks)``."""
+    h_blocks = int(mem[MAP_HEIGHT_ADDR]) & 0xFF
+    w_blocks = int(mem[MAP_WIDTH_ADDR]) & 0xFF
+    return (2 * h_blocks, 2 * w_blocks)
+
+
+def read_map_warps(mem: Any) -> list[WarpEntry]:
+    """Decode active map warp tiles from ``wNumberOfWarps`` (``0xD3AE``) and ``wWarpEntries`` (``0xD3AF``).
+
+    Each 4-byte entry is ``(y, x, dest_warp, dest_map)``. When ``dest_map == 0xFF``
+    (Gen 1's "return to last outdoor map" sentinel), it is resolved to ``wLastMap`` (``0xD365``).
+    """
+    raw_count = int(mem[NUM_WARPS_ADDR]) & 0xFF
+    count = min(raw_count, WARP_MAX_COUNT)
+    last_map = int(mem[LAST_MAP_ADDR]) & 0xFF
+    warps: list[WarpEntry] = []
+    for idx in range(count):
+        base = WARP_ENTRIES_ADDR + idx * WARP_ENTRY_STRIDE
+        y = int(mem[base + 0]) & 0xFF
+        x = int(mem[base + 1]) & 0xFF
+        dest_warp = int(mem[base + 2]) & 0xFF
+        raw_dest_map = int(mem[base + 3]) & 0xFF
+        dest_map = last_map if raw_dest_map == 0xFF else raw_dest_map
+        warps.append(WarpEntry(x=x, y=y, dest_warp=dest_warp, dest_map=dest_map))
+    return warps
+
+
+def read_map_connections(mem: Any) -> dict[str, int]:
+    """Decode cardinal map edge connections from ``wMapConnections`` (``0xD370``).
+
+    Checks bits ``0x08=N, 0x04=S, 0x02=W, 0x01=E`` and reads the connected map ID
+    from ``N=0xD371, S=0xD37C, W=0xD387, E=0xD392``.
+    """
+    mask = int(mem[MAP_CONNECTIONS_ADDR]) & 0xFF
+    connections: dict[str, int] = {}
+    for direction, bit, addr in (
+        ("N", 0x08, MAP_CONN_NORTH_ADDR),
+        ("S", 0x04, MAP_CONN_SOUTH_ADDR),
+        ("W", 0x02, MAP_CONN_WEST_ADDR),
+        ("E", 0x01, MAP_CONN_EAST_ADDR),
+    ):
+        if mask & bit:
+            connections[direction] = int(mem[addr]) & 0xFF
+    return connections
+
+
+def read_visible_npcs(mem: Any) -> list[tuple[int, int, int]]:
+    """Return active non-hidden NPCs as ``[(x, y, sprite_slot), ...]`` in map coordinates.
+
+    Scans sprite slots ``1..15`` in ``wSpriteStateData1``/``2``, excludes sprites
+    marked hidden in ``wMissableObjectFlags`` via :func:`read_hidden_sprite_slots`,
+    converts ``(map_x - 4, map_y - 4)``, and filters to current map dimensions.
+    """
+    grid_h, grid_w = read_map_dims(mem)
+    if grid_h == 0 or grid_w == 0:
+        return []
+
+    hidden_slots = read_hidden_sprite_slots(mem)
+    npcs: list[tuple[int, int, int]] = []
+    for slot in range(1, SPRITE_COUNT):
+        if slot in hidden_slots:
+            continue
+        base1 = SPRITE_STATE_DATA1_ADDR + slot * SPRITE_SLOT_STRIDE
+        if (int(mem[base1 + 0x00]) & 0xFF) == 0:
+            continue
+        base2 = SPRITE_STATE_DATA2_ADDR + slot * SPRITE_SLOT_STRIDE
+        map_y = int(mem[base2 + 0x04]) & 0xFF
+        map_x = int(mem[base2 + 0x05]) & 0xFF
+        if map_y == 0 and map_x == 0:
+            continue
+        npc_y = map_y - 4
+        npc_x = map_x - 4
+        if 0 <= npc_y < grid_h and 0 <= npc_x < grid_w:
+            npcs.append((npc_x, npc_y, slot))
+    return npcs
+
+
 def read_full_map_walkable(mem: Any) -> np.ndarray:
     """Extract the full-map ``(2 * H_blocks, 2 * W_blocks)`` bool walkability grid from WRAM + ROM.
 
@@ -643,22 +833,8 @@ def read_full_map_walkable(mem: Any) -> np.ndarray:
             grid[gy + 1, gx + 1] = quad[3]
 
     # Overlay all active (non-hidden) NPC sprites across the entire map.
-    hidden_slots = read_hidden_sprite_slots(mem)
-    for slot in range(1, SPRITE_COUNT):
-        if slot in hidden_slots:
-            continue
-        base1 = SPRITE_STATE_DATA1_ADDR + slot * SPRITE_SLOT_STRIDE
-        if (int(mem[base1 + 0x00]) & 0xFF) == 0:
-            continue
-        base2 = SPRITE_STATE_DATA2_ADDR + slot * SPRITE_SLOT_STRIDE
-        map_y = int(mem[base2 + 0x04]) & 0xFF
-        map_x = int(mem[base2 + 0x05]) & 0xFF
-        if map_y == 0 and map_x == 0:
-            continue
-        npc_y = map_y - 4
-        npc_x = map_x - 4
-        if 0 <= npc_y < grid_h and 0 <= npc_x < grid_w:
-            grid[npc_y, npc_x] = False
+    for npc_x, npc_y, _slot in read_visible_npcs(mem):
+        grid[npc_y, npc_x] = False
 
     # Always keep the player's own tile walkable.
     player_x = int(mem[PLAYER_X_ADDR]) & 0xFF
@@ -693,9 +869,7 @@ def read_ram_state(
     else:
         walkable = np.asarray(local_walkable, dtype=bool)
 
-    full_walkable = (
-        None if full_map_walkable is None else np.asarray(full_map_walkable, dtype=bool)
-    )
+    full_walkable = None if full_map_walkable is None else np.asarray(full_map_walkable, dtype=bool)
 
     return GameState(
         map_id=map_id,

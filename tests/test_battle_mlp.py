@@ -1,4 +1,6 @@
-"""Unit tests for the zero-training, weight-space-programmed Gen 1 Battle MLP."""
+"""Unit tests for the zero-training, weight-space-programmed Gen 1 Battle MLP
+and read-only cartridge ROM move table decoding.
+"""
 
 from __future__ import annotations
 
@@ -9,8 +11,9 @@ from pathlib import Path
 import pytest
 import torch
 
+import models.battle_mlp as battle_mlp_mod
+from env import PokemonRedEnv, read_rom_moves
 from models import (
-    GEN1_MOVES,
     GEN1_RAM_TYPE_TO_INDEX,
     GEN1_TYPE_CHART,
     GEN1_TYPE_IDS,
@@ -19,9 +22,12 @@ from models import (
     BattleForwardOutput,
     BattleMLP,
     Gen1Type,
-    MoveInfo,
     ram_type_to_index,
 )
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+RED_ROM = REPO_ROOT / "roms" / "pokemon_red.gb"
+BLUE_ROM = REPO_ROOT / "roms" / "pokemon_blue.gb"
 
 
 @pytest.fixture(scope="module")
@@ -29,7 +35,7 @@ def mlp() -> BattleMLP:
     return BattleMLP(heal_threshold=0.35)
 
 
-def test_api_constants_and_param_count(mlp: BattleMLP) -> None:
+def test_api_constants_param_count_and_no_hardcoded_move_dict(mlp: BattleMLP) -> None:
     assert int(BattleAction.MOVE_1) == 0
     assert int(BattleAction.MOVE_2) == 1
     assert int(BattleAction.MOVE_3) == 2
@@ -42,29 +48,27 @@ def test_api_constants_and_param_count(mlp: BattleMLP) -> None:
     assert GEN1_TYPE_IDS["DRAGON"] == 14
     assert GEN1_TYPE_CHART.shape == (15, 15)
 
-    # Verify key Gen 1 moves match authentic pokered IDs
-    assert GEN1_MOVES[33] == MoveInfo(33, "TACKLE", Gen1Type.NORMAL, 35)
-    assert GEN1_MOVES[10] == MoveInfo(10, "SCRATCH", Gen1Type.NORMAL, 40)
-    assert GEN1_MOVES[22] == MoveInfo(22, "VINE WHIP", Gen1Type.GRASS, 35)
-    assert GEN1_MOVES[145] == MoveInfo(145, "BUBBLE", Gen1Type.WATER, 20)
-    assert GEN1_MOVES[55] == MoveInfo(55, "WATER GUN", Gen1Type.WATER, 40)
-    assert GEN1_MOVES[52] == MoveInfo(52, "EMBER", Gen1Type.FIRE, 40)
-    assert GEN1_MOVES[88] == MoveInfo(88, "ROCK THROW", Gen1Type.ROCK, 50)
+    # Zero hardcoded move table in models/battle_mlp.py!
+    assert not hasattr(battle_mlp_mod, "GEN1_MOVES")
+    assert "GEN1_MOVES" not in (REPO_ROOT / "models" / "battle_mlp.py").read_text(encoding="utf-8")
 
     assert mlp.parameter_count() == sum(p.numel() for p in mlp.parameters())
     assert mlp.parameter_count() == 265
+    assert sum(int((p != 0).sum().item()) for p in mlp.parameters()) == 105
+    assert list(mlp.buffers()) == []
 
 
 def test_squirtle_vs_brock_onix_picks_bubble_and_water_gun(mlp: BattleMLP) -> None:
     """Squirtle (WATER) vs Brock's Onix (ROCK/GROUND): 4x + STAB beats Tackle."""
-    # With Bubble (slot 2) vs Tackle (slot 0) and Tail Whip (slot 1)
     out = mlp.select_action(
         player_types=(Gen1Type.WATER, Gen1Type.WATER),
         enemy_types=(Gen1Type.ROCK, Gen1Type.GROUND),
-        move_ids=(33, 39, 145, 0),  # Tackle, Tail Whip, Bubble, empty
+        move_types=(Gen1Type.NORMAL, Gen1Type.NORMAL, Gen1Type.WATER, Gen1Type.NORMAL),
+        move_powers=(35, 0, 20, 0),
         move_pps=(35, 30, 30, 0),
         hp_ratio=1.0,
         has_potion=True,
+        move_names=("TACKLE", "TAIL WHIP", "BUBBLE", "---"),
     )
     assert isinstance(out, BattleForwardOutput)
     assert out.logits.shape == (5,)
@@ -72,17 +76,18 @@ def test_squirtle_vs_brock_onix_picks_bubble_and_water_gun(mlp: BattleMLP) -> No
     assert out.action == BattleAction.MOVE_3
     assert out.action_labels == ("TACKLE", "TAIL WHIP", "BUBBLE", "---", "HEAL/SW")
     assert out.heal_score == pytest.approx(0.0)
-    # Bubble (4x + STAB) >> Tackle (0.5x vs Rock) >> Tail Whip (status) >> empty (-1000)
     assert out.move_scores[2] > out.move_scores[0] > out.move_scores[1] > out.move_scores[3]
 
-    # When Squirtle also has Water Gun (power 40), it beats Bubble (power 20) by +1.0 (log2(40/20))
+    # Water Gun (power 40) beats Bubble (power 20) by +1.0 (log2(40/20))
     out_wg = mlp.select_action(
         player_types=(Gen1Type.WATER, Gen1Type.WATER),
         enemy_types=(Gen1Type.ROCK, Gen1Type.GROUND),
-        move_ids=(33, 39, 145, 55),  # Tackle, Tail Whip, Bubble, Water Gun
+        move_types=(Gen1Type.NORMAL, Gen1Type.NORMAL, Gen1Type.WATER, Gen1Type.WATER),
+        move_powers=(35, 0, 20, 40),
         move_pps=(35, 30, 30, 25),
         hp_ratio=1.0,
         has_potion=False,
+        move_names=("TACKLE", "TAIL WHIP", "BUBBLE", "WATER GUN"),
     )
     assert out_wg.action == BattleAction.MOVE_4
     assert float(out_wg.move_scores[3] - out_wg.move_scores[2]) == pytest.approx(1.0, abs=1e-4)
@@ -93,14 +98,16 @@ def test_bulbasaur_vs_brock_geodude_picks_vine_whip(mlp: BattleMLP) -> None:
     out = mlp.select_action(
         player_types=(Gen1Type.GRASS, Gen1Type.POISON),
         enemy_types=(Gen1Type.ROCK, Gen1Type.GROUND),
-        move_ids=(33, 45, 73, 22),  # Tackle, Growl, Leech Seed, Vine Whip
+        move_types=(Gen1Type.NORMAL, Gen1Type.NORMAL, Gen1Type.GRASS, Gen1Type.GRASS),
+        move_powers=(35, 0, 0, 35),
         move_pps=(35, 40, 10, 10),
         hp_ratio=0.9,
         has_potion=True,
+        move_names=("TACKLE", "GROWL", "LEECH SEED", "VINE WHIP"),
     )
     assert out.action == BattleAction.MOVE_4
     assert out.action_labels == ("TACKLE", "GROWL", "LEECH SEED", "VINE WHIP", "HEAL/SW")
-    # Exact log2 ratio check: Vine Whip (35 * 1.5 * 4) vs Tackle (35 * 0.5) => ratio = 12 => log2(12)
+    # Vine Whip (35 * 1.5 * 4) vs Tackle (35 * 0.5) => ratio = 12 => log2(12)
     diff = float(out.move_scores[3] - out.move_scores[0])
     assert diff == pytest.approx(math.log2(12.0), abs=1e-4)
 
@@ -110,33 +117,32 @@ def test_charmander_vs_caterpie_picks_ember(mlp: BattleMLP) -> None:
     out = mlp.select_action(
         player_types=(Gen1Type.FIRE, Gen1Type.FIRE),
         enemy_types=(Gen1Type.BUG, Gen1Type.BUG),
-        move_ids=(10, 45, 52, 0),  # Scratch, Growl, Ember, empty
+        move_types=(Gen1Type.NORMAL, Gen1Type.NORMAL, Gen1Type.FIRE, Gen1Type.NORMAL),
+        move_powers=(40, 0, 40, 0),
         move_pps=(35, 40, 25, 0),
         hp_ratio=0.85,
         has_potion=True,
+        move_names=("SCRATCH", "GROWL", "EMBER", "---"),
     )
     assert out.action == BattleAction.MOVE_3
     assert out.action_labels == ("SCRATCH", "GROWL", "EMBER", "---", "HEAL/SW")
-    # Charmander (FIRE) vs Caterpie (BUG): Ember (2x + STAB) beats Scratch
     diff = float(out.move_scores[2] - out.move_scores[0])
     assert diff == pytest.approx(math.log2(3.0), abs=1e-4)
 
 
 def test_quadruple_resistance_025x_vs_neutral(mlp: BattleMLP) -> None:
     """Dual-type 0.25x resistance stacks cleanly (-2.0 in log2 space)."""
-    # Bulbasaur (GRASS/POISON) vs Charizard-like (FIRE/FLYING) or Bug/Fire:
-    # Grass vs FIRE (0.5x) + FLYING (0.5x) = 0.25x (-2.0), even with STAB (+log2(1.5))
-    # Vine Whip (35 * 1.5 * 0.25 = 13.125) < Tackle (35 * 1.0 = 35.0)
     out = mlp.select_action(
         player_types=(Gen1Type.GRASS, Gen1Type.POISON),
         enemy_types=(Gen1Type.FIRE, Gen1Type.FLYING),
-        move_ids=(22, 33, 45, 0),  # Vine Whip (0.25x + STAB), Tackle (1x), Growl
+        move_types=(Gen1Type.GRASS, Gen1Type.NORMAL, Gen1Type.NORMAL, Gen1Type.NORMAL),
+        move_powers=(35, 35, 0, 0),
         move_pps=(10, 35, 40, 0),
         hp_ratio=1.0,
         has_potion=False,
+        move_names=("VINE WHIP", "TACKLE", "GROWL", "---"),
     )
     assert out.action == BattleAction.MOVE_2
-    # Exact log2 ratio: Tackle (35) vs Vine Whip (35 * 1.5 * 0.25) -> log2(8/3)
     diff = float(out.move_scores[1] - out.move_scores[0])
     assert diff == pytest.approx(math.log2(8.0 / 3.0), abs=1e-4)
 
@@ -146,7 +152,8 @@ def test_zero_pp_move_never_picked(mlp: BattleMLP) -> None:
     out = mlp.select_action(
         player_types=(Gen1Type.WATER, Gen1Type.WATER),
         enemy_types=(Gen1Type.ROCK, Gen1Type.GROUND),
-        move_ids=(55, 33, 39, 0),  # Water Gun (0 PP!), Tackle (35 PP), Tail Whip, empty
+        move_types=(Gen1Type.WATER, Gen1Type.NORMAL, Gen1Type.NORMAL, Gen1Type.NORMAL),
+        move_powers=(40, 35, 0, 0),
         move_pps=(0, 35, 30, 0),
         hp_ratio=1.0,
         has_potion=False,
@@ -159,7 +166,8 @@ def test_zero_pp_move_never_picked(mlp: BattleMLP) -> None:
     out_status = mlp.select_action(
         player_types=(Gen1Type.WATER, Gen1Type.WATER),
         enemy_types=(Gen1Type.ROCK, Gen1Type.GROUND),
-        move_ids=(55, 33, 39, 0),
+        move_types=(Gen1Type.WATER, Gen1Type.NORMAL, Gen1Type.NORMAL, Gen1Type.NORMAL),
+        move_powers=(40, 35, 0, 0),
         move_pps=(0, 0, 10, 0),
         hp_ratio=1.0,
         has_potion=False,
@@ -169,11 +177,11 @@ def test_zero_pp_move_never_picked(mlp: BattleMLP) -> None:
 
 def test_low_hp_heal_threshold_with_and_without_potion(mlp: BattleMLP) -> None:
     """Low HP + potion triggers HEAL_OR_SWITCH; low HP without potion still attacks."""
-    # Below 0.35 threshold WITH potion -> HEAL_OR_SWITCH
     out_heal = mlp.select_action(
         player_types=(Gen1Type.WATER, Gen1Type.WATER),
         enemy_types=(Gen1Type.ROCK, Gen1Type.GROUND),
-        move_ids=(55, 33, 39, 0),
+        move_types=(Gen1Type.WATER, Gen1Type.NORMAL, Gen1Type.NORMAL, Gen1Type.NORMAL),
+        move_powers=(40, 35, 0, 0),
         move_pps=(25, 35, 30, 0),
         hp_ratio=0.25,
         has_potion=True,
@@ -181,11 +189,11 @@ def test_low_hp_heal_threshold_with_and_without_potion(mlp: BattleMLP) -> None:
     assert out_heal.action == BattleAction.HEAL_OR_SWITCH
     assert out_heal.heal_score > float(out_heal.move_scores.max().item())
 
-    # Below 0.35 threshold WITHOUT potion -> still attacks with Water Gun
     out_no_pot = mlp.select_action(
         player_types=(Gen1Type.WATER, Gen1Type.WATER),
         enemy_types=(Gen1Type.ROCK, Gen1Type.GROUND),
-        move_ids=(55, 33, 39, 0),
+        move_types=(Gen1Type.WATER, Gen1Type.NORMAL, Gen1Type.NORMAL, Gen1Type.NORMAL),
+        move_powers=(40, 35, 0, 0),
         move_pps=(25, 35, 30, 0),
         hp_ratio=0.10,
         has_potion=False,
@@ -193,11 +201,11 @@ def test_low_hp_heal_threshold_with_and_without_potion(mlp: BattleMLP) -> None:
     assert out_no_pot.action == BattleAction.MOVE_1
     assert out_no_pot.heal_score == pytest.approx(0.0)
 
-    # Healthy (>= 0.35) WITH potion -> attacks normally
     out_healthy = mlp.select_action(
         player_types=(Gen1Type.WATER, Gen1Type.WATER),
         enemy_types=(Gen1Type.ROCK, Gen1Type.GROUND),
-        move_ids=(55, 33, 39, 0),
+        move_types=(Gen1Type.WATER, Gen1Type.NORMAL, Gen1Type.NORMAL, Gen1Type.NORMAL),
+        move_powers=(40, 35, 0, 0),
         move_pps=(25, 35, 30, 0),
         hp_ratio=0.35,
         has_potion=True,
@@ -208,11 +216,11 @@ def test_low_hp_heal_threshold_with_and_without_potion(mlp: BattleMLP) -> None:
 
 def test_immunities_are_avoided(mlp: BattleMLP) -> None:
     """0x immunities (Normal vs Ghost, Ground vs Flying, Electric vs Ground, Ghost vs Psychic)."""
-    # Normal vs Ghost (0x): pick Water Gun over Tackle
     out_ghost = mlp.select_action(
         player_types=(Gen1Type.NORMAL, Gen1Type.NORMAL),
         enemy_types=(Gen1Type.GHOST, Gen1Type.POISON),
-        move_ids=(33, 55, 39, 0),  # Tackle (immune), Water Gun (1x), Tail Whip
+        move_types=(Gen1Type.NORMAL, Gen1Type.WATER, Gen1Type.NORMAL, Gen1Type.NORMAL),
+        move_powers=(35, 40, 0, 0),
         move_pps=(35, 25, 30, 0),
         hp_ratio=1.0,
         has_potion=False,
@@ -220,11 +228,11 @@ def test_immunities_are_avoided(mlp: BattleMLP) -> None:
     assert out_ghost.action == BattleAction.MOVE_2
     assert float(out_ghost.move_scores[0].item()) < 0.0
 
-    # Ground vs Flying (0x): even Earthquake (power 100) loses to Tackle vs Pidgey
     out_fly = mlp.select_action(
         player_types=(Gen1Type.GROUND, Gen1Type.GROUND),
         enemy_types=(Gen1Type.NORMAL, Gen1Type.FLYING),
-        move_ids=(89, 33, 0, 0),  # Earthquake (immune), Tackle (1x)
+        move_types=(Gen1Type.GROUND, Gen1Type.NORMAL, Gen1Type.NORMAL, Gen1Type.NORMAL),
+        move_powers=(100, 35, 0, 0),
         move_pps=(10, 35, 0, 0),
         hp_ratio=1.0,
         has_potion=False,
@@ -232,11 +240,11 @@ def test_immunities_are_avoided(mlp: BattleMLP) -> None:
     assert out_fly.action == BattleAction.MOVE_2
     assert float(out_fly.move_scores[0].item()) < 0.0
 
-    # Electric vs Ground (0x): Pikachu picks Quick Attack over ThunderShock vs Onix
     out_ground = mlp.select_action(
         player_types=(Gen1Type.ELECTRIC, Gen1Type.ELECTRIC),
         enemy_types=(Gen1Type.ROCK, Gen1Type.GROUND),
-        move_ids=(84, 98, 45, 0),  # ThunderShock (immune), Quick Attack (0.5x), Growl
+        move_types=(Gen1Type.ELECTRIC, Gen1Type.NORMAL, Gen1Type.NORMAL, Gen1Type.NORMAL),
+        move_powers=(40, 40, 0, 0),
         move_pps=(30, 30, 40, 0),
         hp_ratio=1.0,
         has_potion=False,
@@ -244,11 +252,12 @@ def test_immunities_are_avoided(mlp: BattleMLP) -> None:
     assert out_ground.action == BattleAction.MOVE_2
     assert float(out_ground.move_scores[0].item()) < 0.0
 
-    # Gen 1 quirk: Ghost (Lick) is 0x vs Psychic!
+    # Gen 1 quirk: Ghost (Lick) is 0x vs Psychic
     out_psychic = mlp.select_action(
         player_types=(Gen1Type.GHOST, Gen1Type.POISON),
         enemy_types=(Gen1Type.PSYCHIC, Gen1Type.PSYCHIC),
-        move_ids=(122, 33, 0, 0),  # Lick (0x in Gen 1), Tackle (1x)
+        move_types=(Gen1Type.GHOST, Gen1Type.NORMAL, Gen1Type.NORMAL, Gen1Type.NORMAL),
+        move_powers=(20, 35, 0, 0),
         move_pps=(30, 35, 0, 0),
         hp_ratio=1.0,
         has_potion=False,
@@ -258,7 +267,7 @@ def test_immunities_are_avoided(mlp: BattleMLP) -> None:
 
 
 def test_gen1_ram_type_id_conversion_and_batched_forward(mlp: BattleMLP) -> None:
-    """Verify raw Pokémon Red WRAM type bytes (0x00..0x1A) and batched MLP forward."""
+    """Verify raw Pokémon Red/Blue WRAM type bytes (0x00..0x1A) and batched MLP forward."""
     assert ram_type_to_index(0x07, types_are_ram_ids=True) == int(Gen1Type.BUG)
     assert ram_type_to_index(0x08, types_are_ram_ids=True) == int(Gen1Type.GHOST)
     assert ram_type_to_index(0x14, types_are_ram_ids=True) == int(Gen1Type.FIRE)
@@ -270,7 +279,8 @@ def test_gen1_ram_type_id_conversion_and_batched_forward(mlp: BattleMLP) -> None
     out = mlp.select_action(
         player_types=(0x14, 0x14),
         enemy_types=(0x07, 0x07),
-        move_ids=(10, 52, 45, 0),  # Scratch, Ember, Growl
+        move_types=(0x00, 0x14, 0x00, 0x00),
+        move_powers=(40, 40, 0, 0),
         move_pps=(35, 25, 40, 0),
         hp_ratio=1.0,
         has_potion=False,
@@ -278,11 +288,11 @@ def test_gen1_ram_type_id_conversion_and_batched_forward(mlp: BattleMLP) -> None
     )
     assert out.action == BattleAction.MOVE_2
 
-    # Direct forward() works for both 1D (108,) and batched 2D (2, 108)
     f1 = mlp.encode_battle_features(
         (Gen1Type.WATER, Gen1Type.WATER),
         (Gen1Type.ROCK, Gen1Type.GROUND),
-        (33, 55, 0, 0),
+        (Gen1Type.NORMAL, Gen1Type.WATER, Gen1Type.NORMAL, Gen1Type.NORMAL),
+        (35, 40, 0, 0),
         (35, 25, 0, 0),
         1.0,
         False,
@@ -290,7 +300,8 @@ def test_gen1_ram_type_id_conversion_and_batched_forward(mlp: BattleMLP) -> None
     f2 = mlp.encode_battle_features(
         (Gen1Type.WATER, Gen1Type.WATER),
         (Gen1Type.ROCK, Gen1Type.GROUND),
-        (33, 55, 0, 0),
+        (Gen1Type.NORMAL, Gen1Type.WATER, Gen1Type.NORMAL, Gen1Type.NORMAL),
+        (35, 40, 0, 0),
         (35, 25, 0, 0),
         0.2,
         True,
@@ -305,14 +316,15 @@ def test_live_battle_activation_tensors(mlp: BattleMLP) -> None:
     """Verify live internal activation shapes/values on BattleForwardOutput (265 params)."""
     assert mlp.parameter_count() == 265
 
-    # Squirtle vs Brock's Onix (ROCK/GROUND) at low HP with Potion
     out = mlp.select_action(
         player_types=(Gen1Type.WATER, Gen1Type.WATER),
         enemy_types=(Gen1Type.ROCK, Gen1Type.GROUND),
-        move_ids=(145, 33, 39, 0),  # Bubble, Tackle, Tail Whip, empty
+        move_types=(Gen1Type.WATER, Gen1Type.NORMAL, Gen1Type.NORMAL, Gen1Type.NORMAL),
+        move_powers=(20, 35, 0, 0),
         move_pps=(30, 35, 30, 0),
         hp_ratio=0.20,
         has_potion=True,
+        move_names=("BUBBLE", "TACKLE", "TAIL WHIP", "---"),
     )
     assert out.type_chart_weights is not None
     assert out.type_chart_weights.shape == (15, 15)
@@ -335,24 +347,20 @@ def test_live_battle_activation_tensors(mlp: BattleMLP) -> None:
 
     assert out.enemy_type_eff is not None
     assert out.enemy_type_eff.shape == (15,)
-    assert float(out.enemy_type_eff[int(Gen1Type.WATER)].item()) == 2.0   # 4x
-    assert float(out.enemy_type_eff[int(Gen1Type.GRASS)].item()) == 2.0   # 4x
-    assert float(out.enemy_type_eff[int(Gen1Type.NORMAL)].item()) == -1.0 # 0.5x
-    assert float(out.enemy_type_eff[int(Gen1Type.ELECTRIC)].item()) == -50.0  # 0x
+    assert float(out.enemy_type_eff[int(Gen1Type.WATER)].item()) == 2.0
+    assert float(out.enemy_type_eff[int(Gen1Type.GRASS)].item()) == 2.0
+    assert float(out.enemy_type_eff[int(Gen1Type.NORMAL)].item()) == -1.0
+    assert float(out.enemy_type_eff[int(Gen1Type.ELECTRIC)].item()) == -50.0
 
     assert out.move_hidden is not None
     assert out.move_hidden.shape == (4, 4)
-    # Slot 0 (Bubble): DMG > 16, STAT=0, INV=0, IMM=0
     assert float(out.move_hidden[0, 0].item()) > 16.0
     assert float(out.move_hidden[0, 1:].abs().sum().item()) == 0.0
-    # Slot 2 (Tail Whip): STAT == 1.0
     assert float(out.move_hidden[2, 1].item()) == 1.0
-    # Slot 3 (empty): INV == 1.0
     assert float(out.move_hidden[3, 2].item()) == 1.0
 
     assert out.heal_hidden is not None
     assert out.heal_hidden.shape == (2,)
-    # Low HP (0.20 < 0.35) + Potion -> both heal neurons fire with diff == 1.0
     assert float((out.heal_hidden[0] - out.heal_hidden[1]).item()) == pytest.approx(1.0)
     assert out.hp_ratio == pytest.approx(0.20)
     assert out.has_potion is True
@@ -361,7 +369,8 @@ def test_live_battle_activation_tensors(mlp: BattleMLP) -> None:
     out_imm = mlp.select_action(
         player_types=(Gen1Type.ELECTRIC, Gen1Type.ELECTRIC),
         enemy_types=(Gen1Type.ROCK, Gen1Type.GROUND),
-        move_ids=(84, 98, 0, 0),
+        move_types=(Gen1Type.ELECTRIC, Gen1Type.NORMAL, Gen1Type.NORMAL, Gen1Type.NORMAL),
+        move_powers=(40, 40, 0, 0),
         move_pps=(30, 30, 0, 0),
         hp_ratio=0.90,
         has_potion=False,
@@ -373,6 +382,34 @@ def test_live_battle_activation_tensors(mlp: BattleMLP) -> None:
     assert out_imm.has_potion is False
 
 
+@pytest.mark.skipif(
+    not (RED_ROM.is_file() and BLUE_ROM.is_file()),
+    reason="Real Pokémon Red and Blue ROMs not both present",
+)
+def test_read_rom_moves_on_red_and_blue_and_env_integration() -> None:
+    """Verify read_rom_moves decodes all 165 Gen 1 moves straight from both Red & Blue ROMs."""
+    for rom_path in (RED_ROM, BLUE_ROM):
+        moves = read_rom_moves(rom_path.read_bytes())
+        assert len(moves) == 165
+        assert set(moves.keys()) == set(range(1, 166))
+        assert moves[1] == (40, 0x00, "POUND")
+        assert moves[10] == (40, 0x00, "SCRATCH")
+        assert moves[22] == (35, 0x16, "VINE WHIP")
+        assert moves[33] == (35, 0x00, "TACKLE")
+        assert moves[45] == (0, 0x00, "GROWL")
+        assert moves[52] == (40, 0x14, "EMBER")
+        assert moves[145] == (20, 0x15, "BUBBLE")
+        assert moves[165] == (50, 0x00, "STRUGGLE")
+
+    # Verify PokemonRedEnv loads _rom_moves automatically and populates BattleState
+    with PokemonRedEnv(rom_path=RED_ROM, window="null") as env:
+        assert len(env._rom_moves) == 165
+        bs = env.get_battle_state()
+        assert len(bs.player_move_types) == 4
+        assert len(bs.player_move_powers) == 4
+        assert len(bs.player_move_names) == 4
+
+
 def test_zero_training_weights_and_static_checks(mlp: BattleMLP) -> None:
     """Confirm requires_grad=False on all parameters and zero training code."""
     params = list(mlp.parameters())
@@ -380,16 +417,23 @@ def test_zero_training_weights_and_static_checks(mlp: BattleMLP) -> None:
     assert all(not p.requires_grad for p in params)
 
     feats = mlp.encode_battle_features(
-        (Gen1Type.WATER,), (Gen1Type.FIRE,), (55, 33, 0, 0), (25, 35, 0, 0), 1.0, False
+        (Gen1Type.WATER,),
+        (Gen1Type.FIRE,),
+        (Gen1Type.WATER, Gen1Type.NORMAL, Gen1Type.NORMAL, Gen1Type.NORMAL),
+        (40, 35, 0, 0),
+        (25, 35, 0, 0),
+        1.0,
+        False,
     )
     logits = mlp(feats)
     assert not logits.requires_grad
     assert logits.grad_fn is None
 
-    battle_path = Path(__file__).resolve().parent.parent / "models" / "battle_mlp.py"
+    battle_path = REPO_ROOT / "models" / "battle_mlp.py"
     src = battle_path.read_text(encoding="utf-8")
     assert ".backward" not in src
     assert "torch.optim" not in src
+    assert "GEN1_MOVES" not in src
 
     tree = ast.parse(src, filename=str(battle_path))
     for node in ast.walk(tree):

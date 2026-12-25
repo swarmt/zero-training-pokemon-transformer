@@ -264,17 +264,19 @@ def test_mp4_finalized_on_keyboard_interrupt(tmp_path: Path) -> None:
     out_mp4 = tmp_path / "interrupted.mp4"
     data = _make_frame_data(grid_shape=(9, 10))
 
-    with pytest.raises(KeyboardInterrupt):
-        with SplitScreenVisualizer(
+    with (
+        pytest.raises(KeyboardInterrupt),
+        SplitScreenVisualizer(
             width=1920,
             height=1080,
             fps=30,
             output_video_path=out_mp4,
             show_window=False,
-        ) as viz:
-            viz.render_and_record(data)
-            viz.render_and_record(data)
-            raise KeyboardInterrupt
+        ) as viz,
+    ):
+        viz.render_and_record(data)
+        viz.render_and_record(data)
+        raise KeyboardInterrupt
 
     assert viz.video_backend == "ffmpeg"
     assert out_mp4.is_file()
@@ -315,7 +317,9 @@ def test_poll_key_headless_and_hotkeys(
 
 
 def test_render_battle_mlp_5_bars_and_quest_label(visualizer: SplitScreenVisualizer) -> None:
-    base = _make_frame_data(grid_shape=(9, 10), mode="BATTLE_MLP", with_path=False, with_logits=False)
+    base = _make_frame_data(
+        grid_shape=(9, 10), mode="BATTLE_MLP", with_path=False, with_logits=False
+    )
     battle_labels = ("BUBBLE", "TACKLE", "TAIL WHIP", "---", "HEAL/SW")
     battle_logits = np.array([120.0, 40.0, 2.5, -1000.0, 0.0], dtype=np.float32)
 
@@ -423,13 +427,17 @@ def test_render_full_maps_and_performance(visualizer: SplitScreenVisualizer) -> 
 def test_render_overworld_and_battle_live_activations(visualizer: SplitScreenVisualizer) -> None:
     """Verify both 394-param overworld activation strip and 265-param battle neural canvas."""
     # 1. Overworld 48x34 full map + live 394-param activations
-    ow_data = _make_frame_data(grid_shape=(48, 34), mode="OVERWORLD_TRANSFORMER", with_path=True, with_logits=True)
+    ow_data = _make_frame_data(
+        grid_shape=(48, 34), mode="OVERWORLD_TRANSFORMER", with_path=True, with_logits=True
+    )
     ow_data.param_count = 659
     ow_data.quest_label = "Viridian Forest — Exit North (1, 0)"
     ow_plain = visualizer.render_frame(ow_data)
 
     ow_data.activations = {
-        "player_residual": np.array([0.0, 23.0, 529.0, 1.0, 0.0, 1.0, 0.0, 1.0, 2.0, 0.0], dtype=np.float32),
+        "player_residual": np.array(
+            [0.0, 23.0, 529.0, 1.0, 0.0, 1.0, 0.0, 1.0, 2.0, 0.0], dtype=np.float32
+        ),
         "player_ffn_hidden": np.array([2.0, 1.0, 1.0, 2.0], dtype=np.float32),
         "player_head_oob_weights": np.array([0.0, 1.0, 0.0, 0.0], dtype=np.float32),
     }
@@ -440,10 +448,10 @@ def test_render_overworld_and_battle_live_activations(visualizer: SplitScreenVis
 
     # 2. Battle 265-param neural activation view (15x15 type chart + 4x4 move ReLU + 2 heal ReLU)
     tc = np.zeros((15, 15), dtype=np.float32)
-    tc[9, 5] = 1.0   # WAT vs RCK = 2x
-    tc[9, 4] = 1.0   # WAT vs GND = 2x
+    tc[9, 5] = 1.0  # WAT vs RCK = 2x
+    tc[9, 4] = 1.0  # WAT vs GND = 2x
     tc[0, 5] = -1.0  # NOR vs RCK = 0.5x
-    tc[0, 7] = -50.0 # NOR vs GHO = 0x
+    tc[0, 7] = -50.0  # NOR vs GHO = 0x
 
     enemy_vec = np.zeros(15, dtype=np.float32)
     enemy_vec[4] = 1.0  # GND
@@ -454,7 +462,9 @@ def test_render_overworld_and_battle_live_activations(visualizer: SplitScreenVis
     move_oh[1, 0] = 1.0  # TACKLE (NOR)
     move_oh[2, 0] = 1.0  # TAIL WHIP (NOR)
 
-    battle_data = _make_frame_data(grid_shape=(14, 10), mode="BATTLE_MLP", with_path=False, with_logits=False)
+    battle_data = _make_frame_data(
+        grid_shape=(14, 10), mode="BATTLE_MLP", with_path=False, with_logits=False
+    )
     battle_data.param_count = 659
     battle_data.logits = np.array([16.9, 14.1, 1.0, -1000.0, 0.0], dtype=np.float32)
     battle_data.chosen_action = 0
@@ -499,7 +509,7 @@ def test_render_overworld_and_battle_live_activations(visualizer: SplitScreenVis
     assert not np.array_equal(battle_act, battle_heal)
 
     # Verify fast rendering (<15ms target, generous 40ms CI guard)
-    for sample in (ow_act_data := ow_data, battle_data):
+    for sample in (ow_data, battle_data):
         visualizer.render_frame(sample)
         n = 15
         t0 = time.perf_counter()

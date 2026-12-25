@@ -333,7 +333,9 @@ def run_navigation_demo(
             with env_lock:
                 env.load_checkpoint(state_path)
     elif synthetic:
-        env = SyntheticOverworldEnv(width=synthetic_size, height=synthetic_size, seed=synthetic_seed)
+        env = SyntheticOverworldEnv(
+            width=synthetic_size, height=synthetic_size, seed=synthetic_seed
+        )
         is_synthetic = True
     else:
         env = PokemonRedEnv(rom_path=rom_path, window=effective_window)
@@ -438,14 +440,12 @@ def run_navigation_demo(
                     walkable_t,
                     player_xy=local_player,
                     goal_xy=local_goal,
-                    stop_when_reached=True,
+                    stop_when_reached=False,
                 )
 
                 wave_hist = output.wave_history.cpu().numpy()
                 logits_np = output.logits.cpu().numpy()
-                opt_path = trace_transformer_policy_path(
-                    output, walkable, local_player, local_goal
-                )
+                opt_path = trace_transformer_policy_path(output, walkable, local_player, local_goal)
                 mode = (
                     "OVERWORLD_TRANSFORMER"
                     if state.battle_mode == BattleMode.OVERWORLD
@@ -568,7 +568,9 @@ def run_navigation_demo(
                     last_frame = fr
                     frames_rendered += 1
                     if server is not None:
-                        server.push_frame(fr, telemetry={**telemetry, "step": steps_taken, "reached_goal": True})
+                        server.push_frame(
+                            fr, telemetry={**telemetry, "step": steps_taken, "reached_goal": True}
+                        )
                     break
 
             if quit_requested or not loop_forever or not is_synthetic:
@@ -611,23 +613,52 @@ def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Run the Zero-Training Looped BFS Transformer navigation demo."
     )
-    parser.add_argument("--rom", type=Path, default=Path("roms/pokemon_red.gb"), help="Path to Pokémon Red (US) ROM")
-    parser.add_argument("--state", type=Path, default=None, help="Optional PyBoy .state checkpoint to load")
+    parser.add_argument(
+        "--rom", type=Path, default=Path("roms/pokemon_red.gb"), help="Path to Pokémon Red (US) ROM"
+    )
+    parser.add_argument(
+        "--state", type=Path, default=None, help="Optional PyBoy .state checkpoint to load"
+    )
     parser.add_argument("--goal-x", type=int, default=None, help="Target world X coordinate")
     parser.add_argument("--goal-y", type=int, default=None, help="Target world Y coordinate")
-    parser.add_argument("--synthetic", action="store_true", help="Run ROM-less synthetic Game Boy overworld showcase")
-    parser.add_argument("--synthetic-size", type=int, default=16, help="Grid size for --synthetic mode")
+    parser.add_argument(
+        "--synthetic",
+        action="store_true",
+        help="Run ROM-less synthetic Game Boy overworld showcase",
+    )
+    parser.add_argument(
+        "--synthetic-size", type=int, default=16, help="Grid size for --synthetic mode"
+    )
     parser.add_argument("--seed", type=int, default=7, help="Maze seed for --synthetic mode")
     parser.add_argument("--max-steps", type=int, default=80, help="Maximum navigation steps")
     parser.add_argument("--fps", type=int, default=30, help="Target render/stream/video FPS")
-    parser.add_argument("--no-animate-wave", action="store_true", help="Skip per-iteration BFS wave animation frames")
-    parser.add_argument("--wave-stride", type=int, default=2, help="Iteration stride when animating BFS waves")
-    parser.add_argument("--record", type=Path, default=None, help="Output MP4 path (e.g. outputs/demo.mp4)")
-    parser.add_argument("--screenshot", type=Path, default=None, help="Save initial 1080p showcase PNG")
+    parser.add_argument(
+        "--no-animate-wave",
+        action="store_true",
+        help="Skip per-iteration BFS wave animation frames",
+    )
+    parser.add_argument(
+        "--wave-stride", type=int, default=2, help="Iteration stride when animating BFS waves"
+    )
+    parser.add_argument(
+        "--record", type=Path, default=None, help="Output MP4 path (e.g. outputs/demo.mp4)"
+    )
+    parser.add_argument(
+        "--screenshot", type=Path, default=None, help="Save initial 1080p showcase PNG"
+    )
     parser.add_argument("--serve", action="store_true", help="Start LAN MJPEG HTTP live viewer")
-    parser.add_argument("--host", type=str, default="0.0.0.0", help="Web server bind host (default: 0.0.0.0 for LAN)")
-    parser.add_argument("--port", type=int, default=8080, help="Web server bind port (default: 8080)")
-    parser.add_argument("--window", type=str, default="null", help="PyBoy window backend (null or SDL2)")
+    parser.add_argument(
+        "--host",
+        type=str,
+        default="0.0.0.0",
+        help="Web server bind host (default: 0.0.0.0 for LAN)",
+    )
+    parser.add_argument(
+        "--port", type=int, default=8080, help="Web server bind port (default: 8080)"
+    )
+    parser.add_argument(
+        "--window", type=str, default="null", help="PyBoy window backend (null or SDL2)"
+    )
     parser.add_argument(
         "--headless",
         action="store_true",
@@ -656,13 +687,21 @@ def _parse_args() -> argparse.Namespace:
         default=Path("states/manual"),
         help="Output directory for manual S-hotkey .state checkpoints",
     )
-    parser.add_argument("--loop", action="store_true", help="Continuously generate new mazes in --synthetic --serve mode")
+    parser.add_argument(
+        "--loop",
+        action="store_true",
+        help="Continuously generate new mazes in --synthetic --serve mode",
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     args = _parse_args()
-    goal_xy = (args.goal_x, args.goal_y) if (args.goal_x is not None and args.goal_y is not None) else None
+    goal_xy = (
+        (args.goal_x, args.goal_y)
+        if (args.goal_x is not None and args.goal_y is not None)
+        else None
+    )
     result = run_navigation_demo(
         rom_path=args.rom,
         state_path=args.state,
