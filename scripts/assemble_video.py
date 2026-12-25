@@ -297,9 +297,7 @@ def build_beat_plans(
     srt_entries: list[SrtEntry] = []
     for idx, plan in enumerate(plans):
         next_start = (
-            plans[idx + 1].timeline_start_sec
-            if idx + 1 < len(plans)
-            else total_frames / float(fps)
+            plans[idx + 1].timeline_start_sec if idx + 1 < len(plans) else total_frames / float(fps)
         )
         for seg in plan.segments:
             cue_start = plan.timeline_start_sec + seg.start_sec
@@ -540,9 +538,7 @@ def _iter_beat_frames(
     # Guarantee exact planned frame count even if a graphic generator yields 1 frame short.
     while produced < plan.num_frames:
         fallback = (
-            last_frame
-            if last_frame is not None
-            else np.zeros((height, width, 3), dtype=np.uint8)
+            last_frame if last_frame is not None else np.zeros((height, width, 3), dtype=np.uint8)
         )
         if burn_subs:
             t_local = produced / float(fps)
@@ -559,6 +555,16 @@ def _iter_beat_frames(
         produced += 1
 
 
+def _load_graphics_backend(
+    script_data: dict[str, Any],
+    graphics_version: str = "v2",
+) -> tuple[Any, Any]:
+    """Load the obsidian-black 422-parameter graphics & subtitle overlay engine."""
+    from video.graphics_v2 import burn_subtitle_overlay, render_graphic_clip
+
+    return burn_subtitle_overlay, render_graphic_clip
+
+
 def assemble_video(
     script_path: Path,
     broll_dir: Path,
@@ -570,13 +576,16 @@ def assemble_video(
     max_beats: int | None = None,
     crossfade_sec: float = DEFAULT_CROSSFADE_SEC,
     preset: str = "fast",
+    graphics_version: str = "auto",
     verbose: bool = True,
 ) -> dict[str, Any]:
     """Assemble the complete draft or audio-synced YouTube MP4 and SRT file."""
-    from video.graphics import burn_subtitle_overlay, render_graphic_clip
-
     t0 = time.perf_counter()
     script_data = json.loads(script_path.read_text(encoding="utf-8"))
+    burn_subtitle_overlay, render_graphic_clip = _load_graphics_backend(
+        script_data,
+        graphics_version=graphics_version,
+    )
     fps = int(script_data.get("fps", 30))
     res = script_data.get("resolution", [1920, 1080])
     width, height = int(res[0]), int(res[1])
@@ -749,19 +758,19 @@ def assemble_video(
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Assemble draft or ElevenLabs-synced 1080p YouTube video from video/script.json.",
+        description="Assemble draft or ElevenLabs-synced 1080p YouTube video from video/script_384.json.",
     )
     parser.add_argument(
         "--script",
         type=Path,
-        default=Path("video/script.json"),
-        help="Path to storyboard script JSON (default: video/script.json)",
+        default=Path("video/script_384.json"),
+        help="Path to storyboard script JSON (default: video/script_384.json)",
     )
     parser.add_argument(
         "--broll-dir",
         type=Path,
-        default=Path("outputs/broll"),
-        help="Directory containing hero B-roll MP4 clips (default: outputs/broll)",
+        default=Path("outputs/broll_v2"),
+        help="Directory containing hero B-roll MP4 clips (default: outputs/broll_v2)",
     )
     parser.add_argument(
         "--audio-dir",
@@ -804,6 +813,12 @@ def build_arg_parser() -> argparse.ArgumentParser:
         default="fast",
         help="x264 encoder preset (default: fast)",
     )
+    parser.add_argument(
+        "--graphics-version",
+        choices=("auto", "v1", "v2"),
+        default="auto",
+        help="Graphics/subtitle module (default: auto-detect v1 vs obsidian v2)",
+    )
     return parser
 
 
@@ -819,6 +834,7 @@ def main(argv: list[str] | None = None) -> int:
         max_beats=args.max_beats,
         crossfade_sec=args.crossfade,
         preset=args.preset,
+        graphics_version=args.graphics_version,
         verbose=True,
     )
     return 0

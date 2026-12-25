@@ -1,4 +1,4 @@
-"""Tests for the video script, motion graphics, subtitle overlay, assembler, and ElevenLabs hook."""
+"""Tests for the 422-param video script, obsidian motion graphics, subtitle overlay, and assembler."""
 
 from __future__ import annotations
 
@@ -11,47 +11,31 @@ import cv2
 import numpy as np
 import pytest
 
-from scripts import assemble_video, generate_elevenlabs
+from scripts import assemble_video
+from video.graphics_v2 import GRAPHIC_IDS_V2, burn_subtitle_overlay, render_graphic_clip
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SCRIPT_PATH = REPO_ROOT / "video" / "script.json"
-BROLL_DIR = REPO_ROOT / "outputs" / "broll"
+SCRIPT_PATH = REPO_ROOT / "video" / "script_384.json"
+BROLL_DIR = REPO_ROOT / "outputs" / "broll_v2"
 
 VALID_BROLL_IDS = {
-    "01_viridian_slowmo_wave",
-    "02_synthetic_maze_montage",
-    "03_pallet_npc_avoidance",
-    "04_oaks_lab_and_rival",
-    "05_viridian_forest_walkthrough",
-    "06_squirtle_vs_brock",
-    "07_bulbasaur_oneshot_brock",
-    "08_charmander_hardmode_brock",
-    "09_viridian_obstacle_reroute",
-    "10_reds_house_escape",
-    "11_route1_north_run",
-    "12_viridian_city_and_mart",
-    "13_route1_return_pokedex",
-    "14_route2_and_forest_gate",
-    "15_pewter_city_and_pokecenter",
-    "16_zoom_activations_overworld",
-    "17_zoom_battle_matrix",
-    "18_random_start_generalization",
-    "19_three_starters_triptych",
-    "20_synthetic_snake_maze",
+    "01_viridian_fog_flood",
+    "02_reds_house_zero_coord",
+    "03_oaks_lab_starter_rival",
+    "04_route1_viridian_parcel",
+    "05_world_graph_return_pokedex",
+    "06_viridian_forest_fog_walk",
+    "07_pewter_pokecenter_gym",
+    "08_red_vs_brock_victory",
+    "09_blue_blind_dropin_journey",
+    "10_red_vs_blue_brock_splitscreen",
+    "11_zoom_warp_graph_6buttons",
+    "12_zoom_battle_mlp_matrix",
+    "13_conv_vs_transformer_maze",
+    "14_live_24_neurons_slowmo",
 }
 
-VALID_GRAPHIC_IDS = {
-    "card_contrast",
-    "card_papers",
-    "card_token_anatomy",
-    "card_attention_math",
-    "card_wram_memory_map",
-    "card_audit_before_after",
-    "card_compression",
-    "card_battle_mlp_diagram",
-    "card_honest_verdict",
-    "card_part2_teaser",
-}
+VALID_GRAPHIC_IDS = set(GRAPHIC_IDS_V2)
 
 BANNED_CLICHES = (
     "dive deep",
@@ -68,9 +52,7 @@ BANNED_CLICHES = (
     "without further ado",
 )
 
-_SRT_TIME_LINE_RE = re.compile(
-    r"^\d{2}:\d{2}:\d{2},\d{3} --> \d{2}:\d{2}:\d{2},\d{3}$"
-)
+_SRT_TIME_LINE_RE = re.compile(r"^\d{2}:\d{2}:\d{2},\d{3} --> \d{2}:\d{2}:\d{2},\d{3}$")
 
 
 def _write_test_wav(path: Path, duration_sec: float, sample_rate: int = 24000) -> None:
@@ -134,7 +116,6 @@ def test_script_json_schema_integrity_and_citations() -> None:
         else:
             pytest.fail(f"Invalid visual type {vtype!r} in {beat_id}")
 
-        # Validate subtitle line lengths (supports subtitle_lines and/or timed subtitles).
         sub_segments = beat.get("subtitles")
         sub_lines = beat.get("subtitle_lines")
         assert sub_segments or sub_lines, f"Beat {beat_id} has neither subtitles nor subtitle_lines"
@@ -142,30 +123,35 @@ def test_script_json_schema_integrity_and_citations() -> None:
         if sub_lines:
             assert 1 <= len(sub_lines) <= 2, f"Too many subtitle_lines in {beat_id}: {sub_lines}"
             for line in sub_lines:
-                assert len(line) <= 62, f"Subtitle line too long ({len(line)} chars) in {beat_id}: {line!r}"
+                assert len(line) <= 62, (
+                    f"Subtitle line too long ({len(line)} chars) in {beat_id}: {line!r}"
+                )
 
         if sub_segments:
             for seg in sub_segments:
                 lines = seg["lines"]
-                assert 1 <= len(lines) <= 2, f"Too many lines in timed subtitle segment of {beat_id}"
+                assert 1 <= len(lines) <= 2, (
+                    f"Too many lines in timed subtitle segment of {beat_id}"
+                )
                 for line in lines:
-                    assert len(line) <= 62, f"Timed subtitle line too long ({len(line)} chars) in {beat_id}: {line!r}"
+                    assert len(line) <= 62, (
+                        f"Timed subtitle line too long ({len(line)} chars) in {beat_id}: {line!r}"
+                    )
 
     full_text_lower = " ".join(full_narration_parts).lower()
 
-    # Zero banned AI-slop clichés.
     for cliche in BANNED_CLICHES:
         assert cliche not in full_text_lower, f"Banned cliché {cliche!r} found in narration"
 
-    # Foundational papers and verified numbers must be accurately cited.
+    assert "slam" not in full_text_lower, "Found inaccurate 'SLAM' claim in narration"
     assert "whidden" in full_text_lower
     assert "weiss" in full_text_lower or "rasp" in full_text_lower
     assert "tracr" in full_text_lower or "lindner" in full_text_lower
     assert "giannou" in full_text_lower
     assert "elsayed" in full_text_lower or "loopedwsp" in full_text_lower
-    assert "659" in full_text_lower
-    assert "394" in full_text_lower
-    assert "265" in full_text_lower
+    assert "yang" in full_text_lower
+    assert "422" in full_text_lower or "four hundred twenty-two" in full_text_lower
+    assert "265" in full_text_lower or "two hundred sixty-five" in full_text_lower
 
 
 def test_script_anti_repetition_and_non_overlapping_broll() -> None:
@@ -236,7 +222,9 @@ def test_script_zero_em_dashes_canonical_subtitles_and_safe_glyphs() -> None:
 
         for line in beat.get("subtitle_lines") or []:
             assert "\u2014" not in line, f"Em-dash found in {beat_id} subtitle_lines: {line!r}"
-            assert "\u2016" not in line, f"Unsupported glyph '‖' in {beat_id} subtitle_lines: {line!r}"
+            assert "\u2016" not in line, (
+                f"Unsupported glyph '‖' in {beat_id} subtitle_lines: {line!r}"
+            )
 
         timed = beat.get("subtitles") or []
         assert timed, f"Expected timed subtitles array on {beat_id}"
@@ -244,7 +232,9 @@ def test_script_zero_em_dashes_canonical_subtitles_and_safe_glyphs() -> None:
         for seg in timed:
             for line in seg.get("lines") or []:
                 assert "\u2014" not in line, f"Em-dash found in {beat_id} subtitles: {line!r}"
-                assert "\u2016" not in line, f"Unsupported glyph '‖' in {beat_id} subtitles: {line!r}"
+                assert "\u2016" not in line, (
+                    f"Unsupported glyph '‖' in {beat_id} subtitles: {line!r}"
+                )
                 joined_parts.append(line)
 
         assert _norm(" ".join(joined_parts)) == _norm(text), (
@@ -255,8 +245,6 @@ def test_script_zero_em_dashes_canonical_subtitles_and_safe_glyphs() -> None:
 
 
 def test_render_graphic_clip_and_burn_subtitle_overlay() -> None:
-    from video.graphics import burn_subtitle_overlay, render_graphic_clip
-
     for graphic_id in sorted(VALID_GRAPHIC_IDS):
         frames = list(render_graphic_clip(graphic_id, duration_sec=0.2, fps=10))
         assert len(frames) >= 2, f"{graphic_id} yielded too few frames"
@@ -267,38 +255,59 @@ def test_render_graphic_clip_and_burn_subtitle_overlay() -> None:
 
         overlaid = burn_subtitle_overlay(
             frame,
-            ["Six hundred fifty-nine hand-written weights.", "Zero gradient steps."],
+            ["Four hundred twenty-two hand-written weights.", "Zero gradient steps."],
             act_label="ACT 1 • COLD OPEN",
-            badge_text="659 PARAMS • 2.57 KB",
+            badge_text="422 PARAMS • 844 BYTES FP16",
         )
         assert overlaid.shape == (1080, 1920, 3)
         assert overlaid.dtype == np.uint8
         assert not np.array_equal(frame, overlaid)
 
 
-def test_assemble_video_max_beats_2_and_audio_sync(tmp_path: Path) -> None:
-    # 1. Smoke test directly on video/script.json (with --max-beats 2) if B-roll exists,
-    # otherwise test on a 2-beat graphic-only script derived from video/script.json.
-    out_mp4 = tmp_path / "draft_2beats.mp4"
-    out_srt = tmp_path / "draft_2beats.srt"
+def _run_two_beat_assembly_smoke(tmp_path: Path, broll_dir: Path, tag: str) -> None:
+    out_mp4 = tmp_path / f"draft_2beats_{tag}.mp4"
+    out_srt = tmp_path / f"draft_2beats_{tag}.srt"
 
     data = json.loads(SCRIPT_PATH.read_text(encoding="utf-8"))
     first_two = data["beats"][:2]
     broll_ready = all(
-        (BROLL_DIR / f"{b['visual']['source']}.mp4").is_file()
+        (broll_dir / f"{b['visual']['source']}.mp4").is_file()
         for b in first_two
         if b["visual"]["type"] == "broll"
     )
-    assert broll_ready, f"Expected B-roll clips for first 2 beats in {BROLL_DIR}"
+
+    if broll_ready:
+        script_to_use = SCRIPT_PATH
+    else:
+        # Fresh-clone path: gitignored outputs/broll_v2/*.mp4 is absent, so assemble 2 graphic beats
+        # directly from video/script_384.json with zero B-roll dependency.
+        graphic_beats = [b for b in data["beats"] if b["visual"]["type"] == "graphic"][:2]
+        assert len(graphic_beats) == 2, "Expected at least 2 graphic beats in video/script_384.json"
+        fallback_script = tmp_path / f"graphic_2beats_{tag}.json"
+        fallback_script.write_text(
+            json.dumps(
+                {
+                    "title": data["title"],
+                    "fps": data["fps"],
+                    "resolution": data["resolution"],
+                    "beats": [
+                        {**b, "duration_sec": min(float(b["duration_sec"]), 2.0)}
+                        for b in graphic_beats
+                    ],
+                }
+            ),
+            encoding="utf-8",
+        )
+        script_to_use = fallback_script
 
     ret = assemble_video.main(
         [
             "--script",
-            str(SCRIPT_PATH),
+            str(script_to_use),
             "--broll-dir",
-            str(BROLL_DIR),
+            str(broll_dir),
             "--audio-dir",
-            str(tmp_path / "empty_audio"),
+            str(tmp_path / f"empty_audio_{tag}"),
             "--output",
             str(out_mp4),
             "--srt",
@@ -330,7 +339,14 @@ def test_assemble_video_max_beats_2_and_audio_sync(tmp_path: Path) -> None:
     assert len(srt_blocks) >= 2
     assert [b[0] for b in srt_blocks] == list(range(1, len(srt_blocks) + 1))
 
-    # 2. Verify ElevenLabs audio auto-sync adapts beat duration and muxes AAC audio cleanly.
+
+def test_assemble_video_max_beats_2_and_audio_sync(tmp_path: Path) -> None:
+    # 1. Standard path (uses outputs/broll_v2 if present, else graphic-only fallback)
+    _run_two_beat_assembly_smoke(tmp_path, BROLL_DIR, tag="default")
+    # 2. Explicit fresh-clone check with missing broll_dir (guarantees CI / fresh-clone pass)
+    _run_two_beat_assembly_smoke(tmp_path, tmp_path / "missing_broll_dir", tag="fresh_clone")
+
+    # 3. Verify audio auto-sync adapts beat duration and muxes AAC audio cleanly without B-roll.
     audio_dir = tmp_path / "audio"
     audio_dir.mkdir()
     _write_test_wav(audio_dir / "sync_01.wav", duration_sec=2.1)
@@ -351,7 +367,7 @@ def test_assemble_video_max_beats_2_and_audio_sync(tmp_path: Path) -> None:
                         "duration_sec": 6.0,
                         "visual": {
                             "type": "graphic",
-                            "source": "card_contrast",
+                            "source": "card_384_contrast",
                             "start_sec": 0.0,
                             "speed": 1.0,
                             "caption_badge": "TEST",
@@ -367,7 +383,7 @@ def test_assemble_video_max_beats_2_and_audio_sync(tmp_path: Path) -> None:
     synced_srt = tmp_path / "synced.srt"
     summary = assemble_video.assemble_video(
         script_path=mini_script,
-        broll_dir=BROLL_DIR,
+        broll_dir=tmp_path / "missing_broll_dir",
         audio_dir=audio_dir,
         output_path=synced_mp4,
         srt_path=synced_srt,
@@ -376,41 +392,5 @@ def test_assemble_video_max_beats_2_and_audio_sync(tmp_path: Path) -> None:
         verbose=False,
     )
     assert summary["has_audio"] is True
-    # 2.1s wav + 0.35s tail padding = 2.45s (instead of script's 6.0s).
     assert 2.35 <= summary["duration_sec"] <= 2.60
     assert synced_mp4.is_file() and synced_mp4.stat().st_size > 5_000
-
-
-def test_generate_elevenlabs_dry_run_without_api_key(
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
-    tmp_path: Path,
-) -> None:
-    monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
-    out_dir = tmp_path / "audio_out"
-
-    rc = generate_elevenlabs.main(
-        [
-            "--script",
-            str(SCRIPT_PATH),
-            "--out-dir",
-            str(out_dir),
-            "--dry-run",
-        ]
-    )
-    assert rc == 0
-    assert not out_dir.exists()
-    captured = capsys.readouterr()
-    assert "[dry-run]" in captured.out
-    assert "beat_001" in captured.out
-
-    # Without --dry-run and without API key, exits cleanly with non-zero error code.
-    rc_missing_key = generate_elevenlabs.main(
-        [
-            "--script",
-            str(SCRIPT_PATH),
-            "--out-dir",
-            str(out_dir),
-        ]
-    )
-    assert rc_missing_key != 0

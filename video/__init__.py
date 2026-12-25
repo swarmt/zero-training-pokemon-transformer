@@ -1,1 +1,1 @@
-"""Video production package for the 659-parameter zero-training Pokemon Red showcase."""
+"""Video production package for the 422-parameter zero-training Pokemon Red & Blue showcase."""

@@ -22,6 +22,7 @@ from env.ram_map import (
     BattleMode,
     BattleState,
     GameState,
+    WarpEntry,
     extract_walkable_from_tilemap,
     is_battle_main_menu,
     is_dialogue_active,
@@ -29,9 +30,14 @@ from env.ram_map import (
     read_battle_mode,
     read_battle_state,
     read_full_map_walkable,
+    read_map_connections,
+    read_map_dims,
+    read_map_warps,
     read_npc_local_positions,
     read_passable_tiles,
     read_ram_state,
+    read_rom_moves,
+    read_visible_npcs,
     read_wram_tilemap,
 )
 
@@ -66,6 +72,7 @@ class PokemonRedEnv:
         self.emulation_speed = emulation_speed
         self._closed = False
         self.last_battle_action_executed: bool = False
+        self._rom_moves: dict[int, tuple[int, int, str]] = {}
 
         if pyboy_instance is not None:
             self.pyboy = pyboy_instance
@@ -76,6 +83,7 @@ class PokemonRedEnv:
                     f"Pokémon Red ROM not found at '{self.rom_path}'. "
                     "Place your ROM at 'roms/pokemon_red.gb' or provide a valid rom_path."
                 )
+            self._rom_moves = read_rom_moves(self.rom_path.read_bytes())
             from pyboy import PyBoy
 
             self.pyboy = PyBoy(
@@ -209,6 +217,22 @@ class PokemonRedEnv:
         local_walkable, _ = self.get_local_walkable_grid()
         return local_walkable
 
+    def get_map_warps(self) -> list[WarpEntry]:
+        """Return decoded warp tile entries for the current map from WRAM."""
+        return read_map_warps(self.pyboy.memory)
+
+    def get_map_connections(self) -> dict[str, int]:
+        """Return cardinal map edge connections (``N``/``S``/``W``/``E`` -> ``map_id``)."""
+        return read_map_connections(self.pyboy.memory)
+
+    def get_visible_npcs(self) -> list[tuple[int, int, int]]:
+        """Return active non-hidden NPCs as ``[(x, y, sprite_slot), ...]`` in map coords."""
+        return read_visible_npcs(self.pyboy.memory)
+
+    def get_map_dims(self) -> tuple[int, int]:
+        """Return current map dimensions ``(height_tiles, width_tiles)`` from WRAM."""
+        return read_map_dims(self.pyboy.memory)
+
     def get_state(self) -> GameState:
         """Read current WRAM fields, local grid, and full-map grid as a ``GameState``."""
         local_walkable, local_player_xy = self.get_local_walkable_grid()
@@ -222,8 +246,8 @@ class PokemonRedEnv:
         )
 
     def get_battle_state(self) -> BattleState:
-        """Read active battle state (player/enemy mons + potion count) from WRAM."""
-        return read_battle_state(self.pyboy.memory)
+        """Read active battle state (player/enemy mons + potion count + ROM move stats)."""
+        return read_battle_state(self.pyboy.memory, rom_moves=self._rom_moves or None)
 
     def get_bag_items(self) -> list[tuple[int, int]]:
         """Return list of ``(item_id, quantity)`` pairs currently in the player's bag."""
@@ -477,7 +501,8 @@ class AutoCheckpointer:
         ):
             saved.append(
                 env.save_checkpoint(
-                    self.output_dir / f"battle_{int(state.battle_mode)}_map_{state.map_id}_{step}.state"
+                    self.output_dir
+                    / f"battle_{int(state.battle_mode)}_map_{state.map_id}_{step}.state"
                 )
             )
 

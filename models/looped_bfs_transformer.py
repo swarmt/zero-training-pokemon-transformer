@@ -30,7 +30,7 @@ from dataclasses import dataclass
 from enum import IntEnum
 
 import torch
-import torch.nn as nn
+from torch import nn
 
 
 class Action(IntEnum):
@@ -46,9 +46,9 @@ ACTION_NAMES: tuple[str, str, str, str] = ("UP", "DOWN", "LEFT", "RIGHT")
 # (dx, dy) with y increasing downward (row index in (H, W) grids indexed [y, x]).
 ACTION_DELTAS: tuple[tuple[int, int], ...] = (
     (0, -1),  # UP
-    (0, 1),   # DOWN
+    (0, 1),  # DOWN
     (-1, 0),  # LEFT
-    (1, 0),   # RIGHT
+    (1, 0),  # RIGHT
 )
 
 # Compact channel indices for d_model = 10
@@ -107,13 +107,13 @@ class LoopedBFSTransformerBlock(nn.Module):
 
         # Multi-Query Attention: 4 query heads, 1 shared key head, 1 shared value head
         self.W_Q = nn.Linear(D_MODEL, N_HEADS * D_K, bias=False)  # 200 params
-        self.W_K = nn.Linear(D_MODEL, D_K, bias=False)            #  50 params
-        self.W_V = nn.Linear(D_MODEL, D_V, bias=False)            #  10 params
+        self.W_K = nn.Linear(D_MODEL, D_K, bias=False)  #  50 params
+        self.W_V = nn.Linear(D_MODEL, D_V, bias=False)  #  10 params
         self.W_O = nn.Linear(N_HEADS * D_V, D_MODEL, bias=False)  #  40 params
 
         # Minimal 4-neuron ReLU FFN
-        self.fc1 = nn.Linear(D_MODEL, D_FF, bias=True)            #  44 params
-        self.fc2 = nn.Linear(D_FF, D_MODEL, bias=False)           #  40 params
+        self.fc1 = nn.Linear(D_MODEL, D_FF, bias=True)  #  44 params
+        self.fc2 = nn.Linear(D_FF, D_MODEL, bias=False)  #  40 params
 
         self._init_analytical_weights()
         self.requires_grad_(False)
@@ -228,7 +228,7 @@ class LoopedBFSTransformerBlock(nn.Module):
         attn = self.compute_attention_weights(h) if attn_weights is None else attn_weights
         v = self.W_V(h).unsqueeze(-3)  # (..., 1, N, 1) broadcasts across n_heads
 
-        ctx = torch.matmul(attn, v)    # (..., n_heads, N, 1)
+        ctx = torch.matmul(attn, v)  # (..., n_heads, N, 1)
         ctx_concat = ctx.squeeze(-1).transpose(-2, -1)  # (..., N, n_heads)
 
         h = h + self.W_O(ctx_concat)
@@ -272,12 +272,17 @@ class LoopedBFSTransformer(nn.Module):
         self,
         walkable: torch.Tensor,
         player_xy: tuple[int, int],
-        goal_xy: tuple[int, int],
+        goal_xy: tuple[int, int] | None = None,
+        goal_mask: torch.Tensor | None = None,
     ) -> torch.Tensor:
         """Encode a 2D walkability grid into ``(H * W + 1, 10)`` token embeddings.
 
         Tokens ``0 .. H*W - 1`` correspond to row-major grid cells ``(y, x)``
         and token ``H * W`` is the out-of-bounds sink token.
+
+        Supports either a single ``goal_xy``, a multi-source ``goal_mask`` of
+        shape ``(H, W)`` (seeding ``CH_IS_GOAL``, ``CH_R``, and ``CH_V`` to
+        ``1.0`` on every cell where ``goal_mask > 0.5``), or both (union).
         """
         if walkable.ndim != 2:
             raise ValueError(f"walkable must be 2D (H, W), got shape {tuple(walkable.shape)}")
@@ -285,12 +290,22 @@ class LoopedBFSTransformer(nn.Module):
         if height <= 0 or width <= 0:
             raise ValueError(f"walkable grid must be non-empty, got shape {(height, width)}")
 
+        if goal_xy is None and goal_mask is None:
+            raise ValueError("Either goal_xy or goal_mask must be provided")
+
         px, py = int(player_xy[0]), int(player_xy[1])
-        gx, gy = int(goal_xy[0]), int(goal_xy[1])
         if not (0 <= px < width and 0 <= py < height):
             raise ValueError(f"player_xy={player_xy} out of bounds for grid {(height, width)}")
-        if not (0 <= gx < width and 0 <= gy < height):
-            raise ValueError(f"goal_xy={goal_xy} out of bounds for grid {(height, width)}")
+
+        if goal_xy is not None:
+            gx, gy = int(goal_xy[0]), int(goal_xy[1])
+            if not (0 <= gx < width and 0 <= gy < height):
+                raise ValueError(f"goal_xy={goal_xy} out of bounds for grid {(height, width)}")
+
+        if goal_mask is not None and tuple(goal_mask.shape) != (height, width):
+            raise ValueError(
+                f"goal_mask shape {tuple(goal_mask.shape)} does not match grid {(height, width)}"
+            )
 
         dtype = self.readout_v.weight.dtype
         device = self.readout_v.weight.device
@@ -310,12 +325,19 @@ class LoopedBFSTransformer(nn.Module):
         h[:num_cells, CH_IS_GRID] = 1.0
         h[:num_cells, CH_IS_WALKABLE] = (walkable.to(device=device) != 0).to(dtype).reshape(-1)
 
-        goal_idx = gy * width + gx
-        h[goal_idx, CH_IS_GOAL] = 1.0
-        # Seed initial BFS wavefront at the goal cell (t = 0 -> r=1, v=1) so after
-        # T iterations v_T(cell) = max(0, T + 1 - shortest_dist(cell, goal)).
-        h[goal_idx, CH_R] = 1.0
-        h[goal_idx, CH_V] = 1.0
+        # Seed initial BFS wavefront at all goal cells (t = 0 -> r=1, v=1) so after
+        # T iterations v_T(cell) = max(0, T + 1 - min_{g in G} shortest_dist(cell, g)).
+        if goal_mask is not None:
+            gm = (goal_mask.to(device=device).to(dtype) > 0.5).to(dtype).reshape(-1)
+            h[:num_cells, CH_IS_GOAL] = gm
+            h[:num_cells, CH_R] = gm
+            h[:num_cells, CH_V] = gm
+
+        if goal_xy is not None:
+            goal_idx = int(goal_xy[1]) * width + int(goal_xy[0])
+            h[goal_idx, CH_IS_GOAL] = 1.0
+            h[goal_idx, CH_R] = 1.0
+            h[goal_idx, CH_V] = 1.0
 
         # Out-of-bounds sink token at index H * W.
         h[num_cells, CH_IS_OOB] = 1.0
@@ -326,11 +348,15 @@ class LoopedBFSTransformer(nn.Module):
         self,
         walkable: torch.Tensor,
         player_xy: tuple[int, int],
-        goal_xy: tuple[int, int],
+        goal_xy: tuple[int, int] | None = None,
         num_steps: int | None = None,
         stop_when_reached: bool = False,
+        goal_mask: torch.Tensor | None = None,
     ) -> BFSForwardOutput:
         """Run the looped MQA Transformer block and read out optimal action logits.
+
+        Supports both single-source (``goal_xy``) and multi-source
+        (``goal_mask``) BFS using the exact same 394 hand-written parameters.
 
         Loop stopping semantics:
         - ``num_steps is not None`` and ``stop_when_reached=False``:
@@ -354,7 +380,7 @@ class LoopedBFSTransformer(nn.Module):
         num_cells = height * width
         px, py = int(player_xy[0]), int(player_xy[1])
 
-        h = self.encode_grid(walkable, player_xy, goal_xy)
+        h = self.encode_grid(walkable, player_xy, goal_xy, goal_mask=goal_mask)
         is_player_mask = torch.zeros((num_cells,), dtype=h.dtype, device=h.device)
         is_player_mask[py * width + px] = 1.0
 
@@ -416,7 +442,9 @@ class LoopedBFSTransformer(nn.Module):
         player_residual = h[player_idx].clone()
         player_head_oob_weights = attn_weights[:, player_idx, -1].clone()
         v_last_in = self.block.W_V(h_last_in)  # (N, 1)
-        ctx_player_last = torch.matmul(attn_weights[:, player_idx, :], v_last_in).squeeze(-1)  # (4,)
+        ctx_player_last = torch.matmul(attn_weights[:, player_idx, :], v_last_in).squeeze(
+            -1
+        )  # (4,)
         h1_player_last = h_last_in[player_idx] + self.block.W_O(ctx_player_last)
         player_ffn_hidden = torch.relu(self.block.fc1(h1_player_last))
 

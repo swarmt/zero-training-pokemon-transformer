@@ -814,9 +814,7 @@ class LiveStreamServer:
         """Encode an RGB uint8 frame to JPEG and broadcast it to all connected clients."""
         arr = np.asarray(frame_rgb)
         if arr.ndim != 3 or arr.shape[2] not in (3, 4):
-            raise ValueError(
-                f"frame_rgb must have shape (H, W, 3) or (H, W, 4), got {arr.shape}"
-            )
+            raise ValueError(f"frame_rgb must have shape (H, W, 3) or (H, W, 4), got {arr.shape}")
         if arr.shape[2] == 4:
             arr = arr[:, :, :3]
         if arr.dtype != np.uint8:
@@ -889,9 +887,7 @@ class LiveStreamServer:
     ) -> tuple[int, bytes] | None:
         """Wait until a newer frame is available (respecting max_fps) or server stops."""
         with self._condition:
-            while self._running and (
-                self._latest_jpeg is None or self._frame_seq <= last_seq
-            ):
+            while self._running and (self._latest_jpeg is None or self._frame_seq <= last_seq):
                 self._condition.wait(timeout=0.5)
 
             if not self._running or self._latest_jpeg is None:
